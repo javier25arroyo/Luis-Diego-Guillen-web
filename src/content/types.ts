@@ -1,0 +1,50 @@
+export type PubCategory = 'novelas' | 'divulgacion' | 'relatos' | 'ensayos' | 'colaboraciones'
+
+export interface Article {
+  id: string
+  slug: string
+  category: string
+  title: string
+  date: string
+  readTime: string
+  reads: number
+  excerpt: string
+  tags: string[]
+  body?: string
+}
+
+export interface Publication {
+  id: string
+  slug: string
+  cat: PubCategory
+  title: string
+  genre: string
+  year: string
+  pages: number
+  publisher: string
+  awards?: string
+  backcover: string
+  review?: string
+}
+
+export interface Podcast {
+  id: string
+  slug: string
+  category: string
+  title: string
+  date: string
+  duration: string
+  plays: number
+  excerpt: string
+}
+
+export interface Multimedia extends Podcast {}
+
+export interface Review {
+  id: string
+  title: string
+  source: string
+  date: string
+  about: string
+  url: string
+}

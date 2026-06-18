@@ -1,0 +1,56 @@
+import type { Article, Publication, Podcast, Multimedia, PubCategory } from '../types'
+import type { ContentRepository } from '../repository'
+import { REVIEWS } from '../../data/constants'
+import type { Review } from '../types'
+
+const articleModules = import.meta.glob('../../data/articles/*.mdx', { eager: true })
+const publicationModules = import.meta.glob('../../data/publications/*.mdx', { eager: true })
+const podcastModules = import.meta.glob('../../data/podcasts/*.mdx', { eager: true })
+const multimediaModules = import.meta.glob('../../data/multimedia/*.mdx', { eager: true })
+
+function fromModules<T>(modules: Record<string, unknown>): T[] {
+  return Object.values(modules).map((m) => (m as { frontmatter: T }).frontmatter)
+}
+
+export class MdxAdapter implements ContentRepository {
+  async getArticles(): Promise<Article[]> {
+    return fromModules<Article>(articleModules)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  }
+
+  async getArticle(slug: string): Promise<Article | null> {
+    return fromModules<Article>(articleModules).find((a) => a.slug === slug) ?? null
+  }
+
+  async getPublications(cat?: PubCategory): Promise<Publication[]> {
+    const all = fromModules<Publication>(publicationModules)
+      .sort((a, b) => Number(b.year) - Number(a.year))
+    return cat ? all.filter((p) => p.cat === cat) : all
+  }
+
+  async getPublication(slug: string): Promise<Publication | null> {
+    return fromModules<Publication>(publicationModules).find((p) => p.slug === slug) ?? null
+  }
+
+  async getPodcasts(): Promise<Podcast[]> {
+    return fromModules<Podcast>(podcastModules)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  }
+
+  async getPodcast(slug: string): Promise<Podcast | null> {
+    return fromModules<Podcast>(podcastModules).find((p) => p.slug === slug) ?? null
+  }
+
+  async getMultimedia(): Promise<Multimedia[]> {
+    return fromModules<Multimedia>(multimediaModules)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  }
+
+  async getMultimediaItem(slug: string): Promise<Multimedia | null> {
+    return fromModules<Multimedia>(multimediaModules).find((m) => m.slug === slug) ?? null
+  }
+
+  async getReviews(): Promise<Review[]> {
+    return REVIEWS
+  }
+}

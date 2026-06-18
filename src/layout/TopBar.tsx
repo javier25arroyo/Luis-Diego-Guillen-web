@@ -1,0 +1,43 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Icon } from '../components/Icon'
+import { useTheme } from '../hooks/useTheme'
+import type { ColorScheme } from '../hooks/useTheme'
+import { SITE } from '../data/constants'
+
+export function TopBar() {
+  const [q, setQ] = useState('')
+  const navigate = useNavigate()
+  const { tweaks, setTweak } = useTheme()
+
+  const cycleScheme = () => {
+    const next: Record<ColorScheme, ColorScheme> = { light: 'dark', dark: 'system', system: 'light' }
+    setTweak('colorScheme', next[tweaks.colorScheme])
+  }
+
+  const schemeIcon = tweaks.colorScheme === 'dark' ? 'moon' : tweaks.colorScheme === 'light' ? 'sun' : 'spark'
+
+  return (
+    <div className="border-b border-hair-soft" style={{ background: 'var(--surface)' }}>
+      <div className="mx-auto flex items-center justify-between gap-4 h-10" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
+        <div className="flex items-center gap-2 text-muted font-mono" style={{ fontSize: 11 }}>
+          <Icon name="mail" size={13} />
+          <span className="hidden sm:inline">{SITE.email}</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <div className="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style={{ background: 'var(--page)' }}>
+            <Icon name="search" size={13} className="text-muted" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…"
+              className="bg-transparent border-none outline-none text-sm" style={{ width: 120, color: 'var(--ink)' }} />
+          </div>
+          <button title={`Tema: ${tweaks.colorScheme}`} onClick={cycleScheme}
+            className="text-muted transition-colors hover:text-ink" style={{ lineHeight: 1 }}>
+            <Icon name={schemeIcon} size={15} />
+          </button>
+          <button className="nav-link" style={{ fontSize: 12 }} onClick={() => navigate('/politica')}>Política del sitio</button>
+          <button className="btn btn-primary" style={{ padding: '0.4em 1em', fontSize: 12 }} onClick={() => navigate('/suscribase')}>Suscríbase</button>
+        </div>
+      </div>
+    </div>
+  )
+}
