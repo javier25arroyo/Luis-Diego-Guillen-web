@@ -25,3 +25,7 @@ Desktop.ini
 
 # TypeScript / build artifacts
 *.tsbuildinfo
+*.example
+
+# Local Sanity Studio workspace
+studio-luis-diego-guillen-web/
