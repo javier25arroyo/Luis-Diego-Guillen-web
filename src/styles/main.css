@@ -30,7 +30,7 @@
   --surface-2:     #2D2A26;
   --ink:           #F8F6F1;
   --ink-2:         #A89E92;
-  --muted:         #6A655C;
+  --muted:         #8F877B;
   --hairline:      rgba(248, 246, 241, 0.10);
   --hairline-soft: rgba(248, 246, 241, 0.06);
   --accent:        #C0784E;
@@ -266,6 +266,25 @@
   }
   .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(168,98,59,0.12); }
   .field::placeholder { color: var(--muted); }
+
+  /* Nav shell */
+  .site-nav {
+    background: var(--page);
+    border-bottom: 1px solid var(--hairline-soft);
+    color: var(--ink);
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .site-nav--scrolled {
+    background: color-mix(in oklab, var(--surface) 94%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom-color: var(--hairline);
+  }
+  @supports not (background: color-mix(in oklab, white 90%, transparent)) {
+    .site-nav--scrolled {
+      background: var(--surface);
+    }
+  }
 
   /* Nav underline */
   .nav-link { position: relative; color: var(--ink-2); text-decoration: none; font-size: 0.9rem; transition: color 180ms var(--ease); cursor: pointer; }

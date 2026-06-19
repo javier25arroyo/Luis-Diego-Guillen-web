@@ -18,12 +18,7 @@ export function Nav() {
   const navItems = NAV.filter((n) => n.id !== 'inicio')
 
   return (
-    <header className="sticky top-0 z-40" style={{
-      background: scrolled ? 'rgba(248,246,241,0.85)' : 'var(--page)',
-      backdropFilter: scrolled ? 'blur(14px)' : 'none',
-      borderBottom: '1px solid var(--hairline-soft)',
-      transition: 'background 300ms',
-    }}>
+    <header className={`site-nav sticky top-0 z-40 ${scrolled ? 'site-nav--scrolled' : ''}`}>
       <div className="mx-auto flex items-center justify-between h-[68px]" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
         <button className="flex items-baseline gap-2.5 group" onClick={() => navigate('/')}>
           <span className="display-s" style={{ fontSize: '1.35rem', letterSpacing: '-0.02em' }}>Luis Diego Guillén</span>
