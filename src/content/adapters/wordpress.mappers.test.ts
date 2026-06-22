@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest'
+import type {
+  WordPressArticleAcf,
+  WordPressMediaAcf,
+  WordPressPost,
+  WordPressPublicationAcf,
+  WordPressReviewAcf,
+} from './wordpress.types'
+import {
+  mapWordPressArticle,
+  mapWordPressMediaItem,
+  mapWordPressPublication,
+  mapWordPressReview,
+} from './wordpress.mappers'
+
+describe('WordPress mappers', () => {
+  it('maps an article REST response to the local Article model', () => {
+    const post: WordPressPost<WordPressArticleAcf> = {
+      id: 101,
+      slug: 'el-cerebro-que-se-cuenta-historias',
+      date: '2026-06-08T10:00:00',
+      title: { rendered: 'El cerebro que se cuenta historias' },
+      excerpt: { rendered: '<p>Por que la mente humana construye narrativas.</p>' },
+      content: { rendered: '<p>Contenido del articulo</p>' },
+      acf: {
+        category: 'Psicologia y cognicion',
+        read_time: '9 min',
+        reads: '1284',
+        tags: ['cognicion', 'narrativa', 'sesgos'],
+      },
+    }
+
+    expect(mapWordPressArticle(post)).toEqual({
+      id: '101',
+      slug: 'el-cerebro-que-se-cuenta-historias',
+      category: 'Psicologia y cognicion',
+      title: 'El cerebro que se cuenta historias',
+      date: '2026-06-08',
+      readTime: '9 min',
+      reads: 1284,
+      excerpt: 'Por que la mente humana construye narrativas.',
+      tags: ['cognicion', 'narrativa', 'sesgos'],
+      body: '<p>Contenido del articulo</p>',
+    })
+  })
+
+  it('maps a publication REST response to the local Publication model', () => {
+    const post: WordPressPost<WordPressPublicationAcf> = {
+      id: 201,
+      slug: 'el-espiritu-de-la-ciencia',
+      date: '2024-01-01T00:00:00',
+      title: { rendered: 'El espiritu de la ciencia' },
+      acf: {
+        cat: 'divulgacion',
+        genre: 'Divulgacion cientifica',
+        year: 2024,
+        pages: '312',
+        publisher: 'Editorial Summa',
+        awards: '',
+        backcover: 'Un recorrido por la ciencia como forma de conocimiento.',
+        review: 'Una defensa lucida de la razon.',
+      },
+    }
+
+    expect(mapWordPressPublication(post)).toEqual({
+      id: '201',
+      slug: 'el-espiritu-de-la-ciencia',
+      cat: 'divulgacion',
+      title: 'El espiritu de la ciencia',
+      genre: 'Divulgacion cientifica',
+      year: '2024',
+      pages: 312,
+      publisher: 'Editorial Summa',
+      awards: undefined,
+      backcover: 'Un recorrido por la ciencia como forma de conocimiento.',
+      review: 'Una defensa lucida de la razon.',
+    })
+  })
+
+  it('maps podcast and multimedia REST responses to the local media model', () => {
+    const post: WordPressPost<WordPressMediaAcf> = {
+      id: 301,
+      slug: 'que-hace-que-algo-sea-ciencia',
+      date: '2026-05-24T08:00:00',
+      title: { rendered: 'Que hace que algo sea ciencia' },
+      excerpt: { rendered: '<p>Conversacion sobre demarcacion.</p>' },
+      acf: {
+        category: 'El espiritu de la ciencia',
+        duration: '42 min',
+        plays: '3120',
+      },
+    }
+
+    expect(mapWordPressMediaItem(post)).toEqual({
+      id: '301',
+      slug: 'que-hace-que-algo-sea-ciencia',
+      category: 'El espiritu de la ciencia',
+      title: 'Que hace que algo sea ciencia',
+      date: '2026-05-24',
+      duration: '42 min',
+      plays: 3120,
+      excerpt: 'Conversacion sobre demarcacion.',
+    })
+  })
+
+  it('maps a review REST response to the local Review model', () => {
+    const post: WordPressPost<WordPressReviewAcf> = {
+      id: 401,
+      slug: 'una-defensa-lucida',
+      date: '2026-05-01T08:00:00',
+      title: { rendered: 'Una defensa lucida de la razon' },
+      acf: {
+        source: 'Revista de Cultura Cientifica',
+        date_label: 'mayo 2026',
+        about: 'El espiritu de la ciencia',
+        url: 'https://example.com/resena',
+      },
+    }
+
+    expect(mapWordPressReview(post)).toEqual({
+      id: '401',
+      title: 'Una defensa lucida de la razon',
+      source: 'Revista de Cultura Cientifica',
+      date: 'mayo 2026',
+      about: 'El espiritu de la ciencia',
+      url: 'https://example.com/resena',
+    })
+  })
+})
