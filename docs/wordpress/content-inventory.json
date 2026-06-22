@@ -1,0 +1,162 @@
+{
+  "articles": [
+    {
+      "file": "a1.mdx",
+      "id": "a1",
+      "slug": "el-cerebro-que-se-cuenta-historias",
+      "title": "El cerebro que se cuenta historias",
+      "date": "2026-06-08",
+      "category": "Psicología y cognición"
+    },
+    {
+      "file": "a2.mdx",
+      "id": "a2",
+      "slug": "alfabetizacion-cientifica-y-democracia",
+      "title": "Alfabetización científica y democracia",
+      "date": "2026-06-01",
+      "category": "Ciencia, cultura y sociedad"
+    },
+    {
+      "file": "a3.mdx",
+      "id": "a3",
+      "slug": "la-duda-como-metodo",
+      "title": "La duda como método",
+      "date": "2026-05-22",
+      "category": "El espíritu de la ciencia"
+    },
+    {
+      "file": "a4.mdx",
+      "id": "a4",
+      "slug": "por-que-creemos-lo-que-creemos",
+      "title": "Por qué creemos lo que creemos",
+      "date": "2026-05-14",
+      "category": "Psicología y cognición"
+    },
+    {
+      "file": "a5.mdx",
+      "id": "a5",
+      "slug": "pseudociencia-la-sombra-del-conocimiento",
+      "title": "Pseudociencia: la sombra del conocimiento",
+      "date": "2026-05-06",
+      "category": "Ciencia, cultura y sociedad"
+    },
+    {
+      "file": "a6.mdx",
+      "id": "a6",
+      "slug": "una-sola-especie-mil-relatos",
+      "title": "Una sola especie, mil relatos",
+      "date": "2026-04-28",
+      "category": "Comprendiendo la gran familia humana"
+    }
+  ],
+  "publications": [
+    {
+      "file": "p1.mdx",
+      "id": "p1",
+      "slug": "el-espiritu-de-la-ciencia",
+      "title": "El espíritu de la ciencia",
+      "date": "",
+      "category": "divulgacion"
+    },
+    {
+      "file": "p2.mdx",
+      "id": "p2",
+      "slug": "la-memoria-del-agua-dulce",
+      "title": "La memoria del agua dulce",
+      "date": "",
+      "category": "novelas"
+    },
+    {
+      "file": "p3.mdx",
+      "id": "p3",
+      "slug": "cognicion-y-conocimiento",
+      "title": "Cognición y conocimiento",
+      "date": "",
+      "category": "ensayos"
+    },
+    {
+      "file": "p4.mdx",
+      "id": "p4",
+      "slug": "pequenas-certezas",
+      "title": "Pequeñas certezas",
+      "date": "",
+      "category": "relatos"
+    },
+    {
+      "file": "p5.mdx",
+      "id": "p5",
+      "slug": "comprender-la-mente",
+      "title": "Comprender la mente",
+      "date": "",
+      "category": "divulgacion"
+    },
+    {
+      "file": "p6.mdx",
+      "id": "p6",
+      "slug": "voces-de-la-razon",
+      "title": "Voces de la razón (vol. colectivo)",
+      "date": "",
+      "category": "colaboraciones"
+    }
+  ],
+  "podcasts": [
+    {
+      "file": "pod1.mdx",
+      "id": "pod1",
+      "slug": "que-hace-que-algo-sea-ciencia",
+      "title": "¿Qué hace que algo sea ciencia?",
+      "date": "2026-05-24",
+      "category": "El espíritu de la ciencia"
+    },
+    {
+      "file": "pod2.mdx",
+      "id": "pod2",
+      "slug": "la-mente-bajo-la-lupa",
+      "title": "La mente bajo la lupa",
+      "date": "2026-05-10",
+      "category": "Psicología y cognición"
+    },
+    {
+      "file": "pod3.mdx",
+      "id": "pod3",
+      "slug": "desinformacion-en-la-era-digital",
+      "title": "Desinformación en la era digital",
+      "date": "2026-04-26",
+      "category": "Ciencia, cultura y sociedad"
+    },
+    {
+      "file": "pod4.mdx",
+      "id": "pod4",
+      "slug": "el-asombro-como-punto-de-partida",
+      "title": "El asombro como punto de partida",
+      "date": "2026-04-12",
+      "category": "El espíritu de la ciencia"
+    }
+  ],
+  "multimedia": [
+    {
+      "file": "m1.mdx",
+      "id": "m1",
+      "slug": "el-universo-a-escala",
+      "title": "El universo a escala",
+      "date": "2026-05-18",
+      "category": "La ciencia en imágenes"
+    },
+    {
+      "file": "m2.mdx",
+      "id": "m2",
+      "slug": "ilusiones-de-la-percepcion",
+      "title": "Ilusiones de la percepción",
+      "date": "2026-04-30",
+      "category": "Psicología y cognición"
+    },
+    {
+      "file": "m3.mdx",
+      "id": "m3",
+      "slug": "el-arbol-de-la-vida",
+      "title": "El árbol de la vida",
+      "date": "2026-04-16",
+      "category": "Comprendiendo la gran familia humana"
+    }
+  ]
+}
