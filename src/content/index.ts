@@ -1,10 +1,20 @@
 import { MdxAdapter } from './adapters/mdx'
 import { SanityAdapter } from './adapters/sanity'
+import { WordPressAdapter } from './adapters/wordpress'
 import type { ContentRepository } from './repository'
 
-export const repository: ContentRepository =
-  import.meta.env.VITE_CMS === 'sanity'
-    ? new SanityAdapter()
-    : new MdxAdapter()
+function createRepository(): ContentRepository {
+  if (import.meta.env.VITE_CMS === 'wordpress') {
+    return new WordPressAdapter()
+  }
+
+  if (import.meta.env.VITE_CMS === 'sanity') {
+    return new SanityAdapter()
+  }
+
+  return new MdxAdapter()
+}
+
+export const repository: ContentRepository = createRepository()
 
 export type { ContentRepository }
