@@ -735,17 +735,12 @@ Replace `src/content/index.ts` with:
 
 ```ts
 import { MdxAdapter } from './adapters/mdx'
-import { SanityAdapter } from './adapters/sanity'
 import { WordPressAdapter } from './adapters/wordpress'
 import type { ContentRepository } from './repository'
 
 function createRepository(): ContentRepository {
   if (import.meta.env.VITE_CMS === 'wordpress') {
     return new WordPressAdapter()
-  }
-
-  if (import.meta.env.VITE_CMS === 'sanity') {
-    return new SanityAdapter()
   }
 
   return new MdxAdapter()
@@ -790,16 +785,12 @@ git commit -m "feat: activar fuente de contenido WordPress"
 Create `.env.example` with:
 
 ```dotenv
-# Content source: mdx, sanity, or wordpress.
+# Content source: mdx or wordpress.
 VITE_CMS=mdx
 
 # WordPress headless REST API base URL.
 # Use the wp/v2 base path, not the public site URL.
 VITE_WORDPRESS_API_URL=https://cms.example.com/wp-json/wp/v2
-
-# Existing Sanity support remains available while WordPress migration is validated.
-VITE_SANITY_PROJECT_ID=
-VITE_SANITY_DATASET=production
 ```
 
 - [ ] **Step 2: Verify the file is not ignored**
@@ -1254,4 +1245,3 @@ Expected:
 ```
 
 If `dist/index.html` changed only because `pnpm build` regenerated it, either commit it if this repo intentionally tracks `dist`, or leave it out if generated artifacts are not part of source control. Do not overwrite unrelated user changes.
-

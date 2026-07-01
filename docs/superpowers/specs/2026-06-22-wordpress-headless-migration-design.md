@@ -91,7 +91,6 @@ Se agregara un nuevo adaptador `src/content/adapters/wordpress.ts` que implement
 El selector de repositorio en `src/content/index.ts` debera soportar:
 
 - `VITE_CMS=wordpress`: usa WordPress.
-- `VITE_CMS=sanity`: conserva compatibilidad actual con Sanity.
 - cualquier otro valor o variable ausente: usa MDX local.
 
 El adaptador WordPress debera:
