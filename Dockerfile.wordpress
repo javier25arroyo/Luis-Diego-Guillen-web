@@ -1,0 +1,9 @@
+FROM wordpress:php8.3-apache
+
+# Route PHP mail() calls to the local Mailpit service.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends msmtp; \
+    rm -rf /var/lib/apt/lists/*
+
+COPY wordpress-config/msmtprc /etc/msmtprc

@@ -1,0 +1,5 @@
+[mysqld]
+max_allowed_packet = 64M
+innodb_buffer_pool_size = 256M
+innodb_redo_log_capacity = 134217728
+sql_mode = ""
