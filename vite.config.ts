@@ -7,6 +7,14 @@ import remarkFrontmatter from 'remark-frontmatter'
 import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 
 export default defineConfig({
+  server: {
+    proxy: {
+      '/wp-json': {
+        target: 'http://localhost:18000',
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [
     { enforce: 'pre', ...mdx({ remarkPlugins: [remarkFrontmatter, remarkMdxFrontmatter] }) },
     react(),

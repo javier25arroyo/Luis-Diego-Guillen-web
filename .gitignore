@@ -26,6 +26,18 @@ id_ecdsa
 id_ed25519
 *.kdbx
 
+# Credentials and tokens
+credentials*
+*.credentials
+*.token
+tokens.*
+.netrc
+wp-config.php
+*.htpasswd
+auth.json
+.secrets/
+secrets/
+
 # Database dumps and backups
 *.sql
 *.sql.gz
@@ -57,3 +69,4 @@ studio-luis-diego-guillen-web/
 
 # Local Superpowers artifacts
 docs/superpowers/
+/.claude

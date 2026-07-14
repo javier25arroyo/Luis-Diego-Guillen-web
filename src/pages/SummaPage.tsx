@@ -23,7 +23,7 @@ export function SummaPage() {
             <h1 className="font-display mb-6" style={{ fontSize: 'clamp(2.5rem,6vw,4.5rem)', lineHeight: 1.04, letterSpacing: '-0.025em', color: 'var(--page)' }}>
               Summa <em style={{ fontStyle: 'italic', color: 'var(--accent-soft)' }}>Scientiae</em>
             </h1>
-            <p className="text-lg leading-relaxed" style={{ color: 'rgba(248,246,241,0.75)' }}>
+            <p className="text-lg leading-relaxed" style={{ color: 'color-mix(in oklab, var(--page) 75%, transparent)' }}>
               Un proyecto de divulgación y alfabetización científica orientado a fortalecer la comprensión pública de la ciencia como forma de conocimiento, práctica social y herramienta para tomar decisiones informadas.
             </p>
           </div>

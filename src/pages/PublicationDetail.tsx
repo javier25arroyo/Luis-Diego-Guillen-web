@@ -47,7 +47,7 @@ export function PublicationDetail() {
         <div className="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
           <Reveal>
             <div className="lg:sticky" style={{ top: 90 }}>
-              <div className="rounded-token overflow-hidden" style={{ aspectRatio: '2/3', boxShadow: '0 24px 50px -20px rgba(28,26,23,0.4)' }}>
+              <div className="rounded-token overflow-hidden" style={{ aspectRatio: '2/3', boxShadow: '0 24px 50px -20px var(--hairline)' }}>
                 <PH label="portada" ratio="2/3" className="h-full !rounded-none" style={{ background: 'linear-gradient(160deg, #2c2922 0%, #1C1A17 100%)' }} />
               </div>
             </div>

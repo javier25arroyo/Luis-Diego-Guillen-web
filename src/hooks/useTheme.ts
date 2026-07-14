@@ -71,17 +71,21 @@ export function useTweakState(defaults: Tweaks): [Tweaks, <K extends keyof Tweak
       r.setProperty('--surface-2', tone.surface2)
       r.setProperty('--hairline', tone.hair)
       r.setProperty('--hairline-soft', tone.hairSoft)
+      const ac = ACCENTS[tweaks.accent]
+      r.setProperty('--accent', tweaks.accent)
+      r.setProperty('--accent-soft', ac.soft)
+      r.setProperty('--accent-deep', ac.deep)
     } else {
       r.removeProperty('--page')
       r.removeProperty('--surface')
       r.removeProperty('--surface-2')
       r.removeProperty('--hairline')
       r.removeProperty('--hairline-soft')
+      const ac = ACCENTS[tweaks.accent]
+      r.setProperty('--accent', ac.soft)
+      r.setProperty('--accent-soft', ac.darkSoft)
+      r.setProperty('--accent-deep', tweaks.accent)
     }
-    const ac = ACCENTS[tweaks.accent]
-    r.setProperty('--accent', tweaks.accent)
-    r.setProperty('--accent-soft', ac.soft)
-    r.setProperty('--accent-deep', ac.deep)
     r.setProperty('--font-display', FONTS[tweaks.displayFont])
     r.setProperty('--radius', tweaks.radius === 'Suave' ? '12px' : '4px')
   }, [tweaks])

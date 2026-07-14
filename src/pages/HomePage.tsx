@@ -19,12 +19,12 @@ function BookCard({ pub, onClick }: { pub: Publication; onClick: () => void }) {
   const [h, setH] = useState(false)
   return (
     <button className="text-left group" onClick={onClick} onMouseEnter={() => setH(true)} onMouseLeave={() => setH(false)}>
-      <div className="relative overflow-hidden rounded-token mb-3" style={{ aspectRatio: '2/3', boxShadow: '0 14px 30px -16px rgba(28,26,23,0.3)' }}>
+      <div className="relative overflow-hidden rounded-token mb-3" style={{ aspectRatio: '2/3', boxShadow: '0 14px 30px -16px var(--hairline)' }}>
         <div className="ph absolute inset-0 !rounded-none flex-col gap-2 p-5 justify-end items-start" style={{ background: 'linear-gradient(160deg, #2c2922 0%, #1C1A17 100%)' }}>
           <span className="font-display" style={{ fontSize: '1.05rem', color: 'var(--page)', lineHeight: 1.15 }}>{pub.title}</span>
-          <span className="font-mono" style={{ fontSize: 9, color: 'rgba(248,246,241,0.5)' }}>{pub.year}</span>
+          <span className="font-mono" style={{ fontSize: 9, color: 'color-mix(in oklab, var(--page) 50%, transparent)' }}>{pub.year}</span>
         </div>
-        <div className="absolute inset-0 flex items-center justify-center transition-opacity duration-300" style={{ background: 'rgba(168,98,59,0.92)', opacity: h ? 1 : 0 }}>
+        <div className="absolute inset-0 flex items-center justify-center transition-opacity duration-300" style={{ background: 'color-mix(in oklab, var(--accent) 92%, transparent)', opacity: h ? 1 : 0 }}>
           <span className="flex items-center gap-2 font-mono" style={{ fontSize: 12, color: 'var(--page)', letterSpacing: '0.05em' }}>Ver ficha <Icon name="arrow" size={14} /></span>
         </div>
       </div>
@@ -150,10 +150,10 @@ export function HomePage() {
           <div className="p-10 lg:p-14 flex flex-col justify-center">
             <Eyebrow className="mb-5" style={{ color: 'var(--accent-soft)' }}>Proyecto</Eyebrow>
             <h2 className="font-display mb-5" style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', lineHeight: 1.08, color: 'var(--page)' }}>Summa <em style={{ fontStyle: 'italic', color: 'var(--accent-soft)' }}>Scientiae</em></h2>
-            <p className="leading-relaxed mb-7" style={{ color: 'rgba(248,246,241,0.72)', maxWidth: 440 }}>Un proyecto de divulgación y alfabetización científica: fortalecer la comprensión pública de la ciencia como forma de conocimiento, práctica social y herramienta para decidir mejor.</p>
+            <p className="leading-relaxed mb-7" style={{ color: 'color-mix(in oklab, var(--page) 72%, transparent)', maxWidth: 440 }}>Un proyecto de divulgación y alfabetización científica: fortalecer la comprensión pública de la ciencia como forma de conocimiento, práctica social y herramienta para decidir mejor.</p>
             <div><button className="btn" style={{ background: 'var(--accent)', color: 'var(--page)' }} onClick={() => navigate('/summa')}>Conocer el proyecto <Icon name="arrow" size={16} /></button></div>
           </div>
-          <div className="grid grid-cols-2 gap-px" style={{ background: 'rgba(248,246,241,0.1)' }}>
+          <div className="grid grid-cols-2 gap-px" style={{ background: 'color-mix(in oklab, var(--page) 10%, transparent)' }}>
             {SUMMA_AREAS.slice(0, 4).map((s, idx) => (
               <button key={s.id} className="bg-ink-block p-7 text-left transition-colors" style={{ background: 'var(--ink)' }} onClick={() => navigate('/summa')}>
                 <span className="font-mono block mb-2" style={{ fontSize: 10, color: 'var(--accent-soft)' }}>0{idx + 1}</span>

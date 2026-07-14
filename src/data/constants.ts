@@ -67,10 +67,10 @@ export const BG_TONES = {
 } as const
 
 export const ACCENTS = {
-  '#A8623B': { soft: '#C0784E', deep: '#834829' },
-  '#6E7A5E': { soft: '#849070', deep: '#55604A' },
-  '#B5503C': { soft: '#C76A54', deep: '#8E3E2E' },
-  '#1C1A17': { soft: '#46423a', deep: '#000000' },
+  '#A8623B': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
+  '#6E7A5E': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
+  '#B5503C': { soft: '#C76A54', deep: '#8E3E2E', darkSoft: '#D88B74' },
+  '#1C1A17': { soft: '#46423a', deep: '#000000', darkSoft: '#6A635A' },
 } as const
 
 export const FONTS = {
