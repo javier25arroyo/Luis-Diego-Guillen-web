@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { Eyebrow } from '../components/Eyebrow'
 import { PH } from '../components/PH'
 import { Reveal } from '../components/Reveal'
+import { Signature } from '../components/Signature'
 import { STATS } from '../data/constants'
 
 const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
@@ -47,10 +48,25 @@ export function AuthorPage() {
             <div className="mt-10 flex flex-wrap gap-3">
               <Button icon="arrow" onClick={() => navigate('/articulos')}>Leer sus artículos</Button>
               <Button variant="ghost" icon="arrow" onClick={() => navigate('/publicaciones')}>Ver publicaciones</Button>
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-    </div>
+           </div>
+         </Reveal>
+       </div>
+     </Section>
+
+      <Section className="pb-20">
+        <div className="flex justify-end">
+          <div className="text-right">
+            <div className="font-mono text-muted mb-2" style={{ fontSize: 10, letterSpacing: '0.12em' }}>FIRMADO EN EL MOMENTO</div>
+            <Signature
+              className="ml-auto"
+              style={{ maxWidth: 240, color: 'var(--accent)' }}
+              duration={2.8}
+              delay={0.2}
+            />
+            <div className="font-display mt-2" style={{ fontSize: '0.95rem', color: 'var(--ink-2)' }}>Luis Diego Guillén</div>
+         </div>
+       </div>
+     </Section>
+   </div>
   )
 }

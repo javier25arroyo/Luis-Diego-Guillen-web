@@ -187,7 +187,7 @@ Cuando WordPress ya este instalado y los CPTs respondan por REST, configura `.en
 
 ```dotenv
 VITE_CMS=wordpress
-VITE_WORDPRESS_API_URL=http://localhost:18100/wp-json/wp/v2
+VITE_WORDPRESS_API_URL=/wp-json/wp/v2
 ```
 
 Luego levanta el frontend:
@@ -195,6 +195,8 @@ Luego levanta el frontend:
 ```powershell
 pnpm dev
 ```
+
+Ese valor funciona porque Vite hace proxy de `/wp-json` hacia `http://localhost:18000`, que es el puerto expuesto por el stack local de `wordpress-docker-local-dev`.
 
 ### 4. Comandos utiles del CMS local
 
@@ -234,7 +236,7 @@ El archivo [\.env.example](/D:/GitHub/Trabajo.Freelance/WebSite%20-%20t%C3%ADo%2
 
 ```dotenv
 VITE_CMS=mdx
-VITE_WORDPRESS_API_URL=https://cms.example.com/wp-json/wp/v2
+VITE_WORDPRESS_API_URL=/wp-json/wp/v2
 ```
 
 ### 3. Crea tu archivo local de entorno
@@ -442,7 +444,7 @@ Usa:
 
 ```dotenv
 VITE_CMS=wordpress
-VITE_WORDPRESS_API_URL=https://cms.example.com/wp-json/wp/v2
+VITE_WORDPRESS_API_URL=/wp-json/wp/v2
 ```
 
 ### 2. Que significa cada variable
@@ -459,10 +461,10 @@ Es la base de la API.
 
 Debe apuntar al path `wp/v2`, no al home de WordPress y no a `wp-admin`.
 
-Correcto:
+Correcto para este proyecto en desarrollo local:
 
 ```dotenv
-VITE_WORDPRESS_API_URL=https://cms.midominio.com/wp-json/wp/v2
+VITE_WORDPRESS_API_URL=/wp-json/wp/v2
 ```
 
 Incorrecto:
@@ -471,6 +473,8 @@ Incorrecto:
 VITE_WORDPRESS_API_URL=https://cms.midominio.com
 VITE_WORDPRESS_API_URL=https://cms.midominio.com/wp-admin
 ```
+
+Si en produccion el frontend y WordPress viven en dominios distintos, ahi si necesitas una URL absoluta y CORS correcto en el servidor de WordPress o del reverse proxy.
 
 ### 3. Levanta de nuevo el frontend
 
@@ -639,6 +643,9 @@ Si hoy no conoces nada de WordPress, sigue este orden:
 ## Parte 12: documentos que debes tener a mano
 
 Usa esta guia como documento principal de arranque y apóyate en estos otros archivos:
+
+- [checklist-verificar-contenedor-y-puerto.md](./checklist-verificar-contenedor-y-puerto.md)
+  Checklist corta para confirmar que Docker esta arriba y que WordPress escucha en el puerto correcto.
 
 - [docs/wordpress/content-model.md](/D:/GitHub/Trabajo.Freelance/WebSite%20-%20t%C3%ADo%20Diego/docs/wordpress/content-model.md:1)
   Aqui estan los tipos de contenido y nombres de campos exactos.
