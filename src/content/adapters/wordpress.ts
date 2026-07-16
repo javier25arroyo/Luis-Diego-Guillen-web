@@ -1,9 +1,11 @@
 import type { Article, Multimedia, Podcast, PubCategory, Publication, Review } from '../types'
 import type { ContentRepository } from '../repository'
+import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
 import {
   mapWordPressArticle,
   mapWordPressMediaItem,
   mapWordPressPublication,
+  mapWordPressSiteContent,
   mapWordPressReview,
 } from './wordpress.mappers'
 import type {
@@ -11,18 +13,37 @@ import type {
   WordPressMediaAcf,
   WordPressPost,
   WordPressPublicationAcf,
+  WordPressSiteContentAcf,
   WordPressReviewAcf,
 } from './wordpress.types'
 
 type Mapper<TPost, TResult> = (post: TPost) => TResult
 
 const DEFAULT_PER_PAGE = 100
+const SITE_PAGES = ['ajustes-del-sitio', 'configuracion-del-sitio', 'site-settings']
 
 export class WordPressAdapter implements ContentRepository {
   private baseUrl: string
 
   constructor(baseUrl = import.meta.env.VITE_WORDPRESS_API_URL ?? '') {
     this.baseUrl = baseUrl.replace(/\/$/, '')
+  }
+
+  async getSiteContent(): Promise<SiteContent> {
+    if (!this.baseUrl) return DEFAULT_SITE_CONTENT
+
+    for (const slug of SITE_PAGES) {
+      try {
+        const posts = await this.request<WordPressPost<WordPressSiteContentAcf>[]>(
+          `pages?_embed=1&slug=${encodeURIComponent(slug)}&per_page=1`,
+        )
+        if (posts[0]) return mapWordPressSiteContent(posts[0])
+      } catch {
+        // Try the next candidate slug.
+      }
+    }
+
+    return DEFAULT_SITE_CONTENT
   }
 
   async getArticles(): Promise<Article[]> {

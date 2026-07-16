@@ -54,13 +54,11 @@ export function ArticleDetail() {
       <Section className="pb-12 max-w-4xl"><PH label="imagen principal" ratio="21/9" /></Section>
       <Section className="pb-12">
         <div className="prose mx-auto">
-          <p>{article.excerpt} Esta es una entrada de muestra que ilustra cómo se estructura un artículo completo: con subtítulos, párrafos, citas y enlaces internos y externos.</p>
-          <p>La idea madre del proyecto es sencilla y exigente a la vez: comprender la ciencia ayuda a comprender el mundo. No basta con acumular hechos; hace falta una actitud —la disposición a dudar, a contrastar, a cambiar de opinión ante la evidencia.</p>
-          <h2>El método como forma de honestidad</h2>
-          <p>El escepticismo organizado no es cinismo. Es la práctica de poner a prueba nuestras propias creencias antes que las ajenas.</p>
-          <blockquote>Comprender la ciencia no es acumular datos: es una forma de ciudadanía.</blockquote>
-          <h3>Distinguir el conocimiento confiable</h3>
-          <p>Frente a la pseudociencia, el prejuicio y la desinformación, las herramientas del pensamiento crítico son nuestra mejor defensa.</p>
+          {article.body ? (
+            <div dangerouslySetInnerHTML={{ __html: article.body }} />
+          ) : (
+            <p>{article.excerpt}</p>
+          )}
           <div className="flex flex-wrap gap-2 mt-8 not-prose">
             {article.tags.map((t) => <span key={t} className="chip">#{t}</span>)}
           </div>

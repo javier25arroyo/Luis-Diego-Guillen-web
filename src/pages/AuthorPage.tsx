@@ -5,7 +5,7 @@ import { Eyebrow } from '../components/Eyebrow'
 import { PH } from '../components/PH'
 import { Reveal } from '../components/Reveal'
 import { Signature } from '../components/Signature'
-import { STATS } from '../data/constants'
+import { useSiteContent } from '../hooks/useSiteContent'
 
 const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`mx-auto ${className}`} style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>{children}</section>
@@ -13,6 +13,7 @@ const Section = ({ children, className = '' }: { children: React.ReactNode; clas
 
 export function AuthorPage() {
   const navigate = useNavigate()
+  const site = useSiteContent()
   return (
     <div>
       <Section className="pt-14 pb-6">
@@ -22,23 +23,23 @@ export function AuthorPage() {
         <div className="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
           <Reveal>
             <div className="lg:sticky" style={{ top: 90 }}>
-              <PH label="retrato del autor" ratio="3/4" className="mb-4" />
+              <PH label={site.author.portraitLabel} ratio="3/4" className="mb-4" />
               <div className="grid grid-cols-2 gap-3">
-                <PH label="en actividad" ratio="1/1" />
-                <PH label="conferencia" ratio="1/1" />
+                <PH label={site.author.galleryLabels[0] ?? 'en actividad'} ratio="1/1" />
+                <PH label={site.author.galleryLabels[1] ?? 'conferencia'} ratio="1/1" />
               </div>
             </div>
           </Reveal>
           <Reveal delay={120}>
-            <Eyebrow className="mb-5">El autor</Eyebrow>
-            <h1 className="display-l mb-6">Luis Diego Guillén</h1>
+            <Eyebrow className="mb-5">{site.author.eyebrow}</Eyebrow>
+            <h1 className="display-l mb-6">{site.author.name}</h1>
             <div className="prose">
-              <p>Psicólogo, científico cognitivo y escritor. Su trabajo se sitúa en el cruce entre la <em>psicología del conocimiento</em>, la divulgación científica y la alfabetización cultural.</p>
-              <p>A lo largo de su trayectoria ha defendido una idea madre: comprender la ciencia ayuda a comprender el mundo. No como una colección de datos, sino como una forma de pensar —crítica, rigurosa y abierta al asombro— capaz de distinguir el conocimiento confiable del prejuicio, la desinformación y el pensamiento mágico.</p>
-              <p>Es el impulsor del proyecto <button onClick={() => navigate('/summa')} style={{ cursor: 'pointer', color: 'var(--accent)', textDecoration: 'none', borderBottom: '1px solid var(--accent)' }}>Summa Scientiae</button>, dedicado a fortalecer la comprensión pública de la ciencia como práctica social y herramienta para tomar decisiones informadas.</p>
+              {site.author.intro.map((paragraph, index) => (
+                <p key={`${index}-${paragraph}`}>{paragraph}</p>
+              ))}
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-px mt-12 rounded-token overflow-hidden" style={{ background: 'var(--hairline)' }}>
-              {STATS.map((s) => (
+              {site.author.stats.map((s) => (
                 <div key={s.label} className="bg-surface p-6 text-center">
                   <div className="font-display text-accent" style={{ fontSize: '2.2rem', lineHeight: 1 }}>{s.value}</div>
                   <div className="font-mono text-muted mt-2" style={{ fontSize: 10 }}>{s.label}</div>
@@ -46,8 +47,8 @@ export function AuthorPage() {
               ))}
             </div>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Button icon="arrow" onClick={() => navigate('/articulos')}>Leer sus artículos</Button>
-              <Button variant="ghost" icon="arrow" onClick={() => navigate('/publicaciones')}>Ver publicaciones</Button>
+              <Button icon="arrow" onClick={() => navigate('/articulos')}>{site.author.articlesCta}</Button>
+              <Button variant="ghost" icon="arrow" onClick={() => navigate('/publicaciones')}>{site.author.publicationsCta}</Button>
            </div>
          </Reveal>
        </div>
@@ -63,7 +64,7 @@ export function AuthorPage() {
               duration={2.8}
               delay={0.2}
             />
-            <div className="font-display mt-2" style={{ fontSize: '0.95rem', color: 'var(--ink-2)' }}>Luis Diego Guillén</div>
+            <div className="font-display mt-2" style={{ fontSize: '0.95rem', color: 'var(--ink-2)' }}>{site.author.signatureLabel}</div>
          </div>
        </div>
      </Section>

@@ -37,6 +37,72 @@ describe('WordPressAdapter', () => {
     expect(articles[0]?.slug).toBe('el-cerebro-que-se-cuenta-historias')
   })
 
+  it('fetches site content from the configured WordPress pages endpoint', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: 1,
+          slug: 'ajustes-del-sitio',
+          date: '2026-07-01T00:00:00',
+          acf: {
+            site_name: 'Sitio administrable',
+            roles: 'Autor de prueba',
+            tagline: 'Una etiqueta editable',
+            email: 'editor@example.com',
+            license: 'Licencia de prueba',
+            nav_items: [{ id: 'inicio', label: 'Inicio', to: '/' }],
+            home_hero_eyebrow: 'Encabezado',
+            home_hero_title: 'Linea 1\nLinea 2',
+            home_hero_lead: 'Lead editable',
+            home_featured_title: 'Destacado',
+            home_featured_slug: 'destacado',
+            home_image_label: 'Imagen',
+            home_news: [{ id: 'n1', date: '1 jul 2026', text: 'Nueva noticia' }],
+            home_stats: [{ value: '1', label: 'Dato' }],
+            author_eyebrow: 'Autor',
+            author_name: 'Nombre editable',
+            author_intro: ['P1', 'P2'],
+            author_stats: [{ value: '2', label: 'Stats' }],
+            author_signature: 'Firma',
+            author_portrait_label: 'Retrato',
+            author_gallery_labels: ['A', 'B'],
+            author_articles_cta: 'Articulos',
+            author_publications_cta: 'Publicaciones',
+            summa_eyebrow: 'Summa',
+            summa_title: 'Summa editable',
+            summa_intro: 'Intro editable',
+            summa_areas: [{ id: 's1', kind: 'entrada', title: 'Area', desc: 'Desc' }],
+            summa_resources_title: 'Recursos',
+            footer_eyebrow: 'Pie',
+            footer_summary: 'Resumen',
+            footer_features: [{ label: 'Obra', to: '/publicaciones', icon: 'book' }],
+            footer_columns: [{ title: 'Explorar', links: [{ label: 'Articulos', to: '/articulos' }] }],
+            footer_subscribe_label: 'Suscribirse',
+            footer_email_label: 'Correo',
+            footer_legal: 'Legal',
+            footer_integrity: 'Integridad',
+            contact_eyebrow: 'Contacto',
+            contact_title: 'Hablemos',
+            contact_intro: 'Intro contacto',
+            contact_policy: 'Política',
+          },
+        },
+      ],
+    } as Response)
+
+    const adapter = new WordPressAdapter('https://cms.example.com/wp-json/wp/v2')
+    const site = await adapter.getSiteContent()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://cms.example.com/wp-json/wp/v2/pages?_embed=1&slug=ajustes-del-sitio&per_page=1',
+      { headers: { Accept: 'application/json' } },
+    )
+    expect(site.siteName).toBe('Sitio administrable')
+    expect(site.home.news[0]?.text).toBe('Nueva noticia')
+    expect(site.footer.columns[0]?.links[0]?.label).toBe('Articulos')
+  })
+
   it('returns null when a detail endpoint returns an empty collection', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,

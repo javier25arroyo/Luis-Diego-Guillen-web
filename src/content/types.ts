@@ -36,6 +36,7 @@ export interface Podcast {
   duration: string
   plays: number
   excerpt: string
+  body?: string
 }
 
 export interface Multimedia extends Podcast {}

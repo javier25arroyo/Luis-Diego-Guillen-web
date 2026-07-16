@@ -22,6 +22,8 @@ export interface WordPressPost<TAcf = Record<string, unknown>> {
   _embedded?: WordPressEmbedded
 }
 
+export interface WordPressPage<TAcf = Record<string, unknown>> extends WordPressPost<TAcf> {}
+
 export interface WordPressArticleAcf {
   category?: string
   read_time?: string
@@ -52,4 +54,97 @@ export interface WordPressReviewAcf {
   date_label?: string
   about?: string
   url?: string
+}
+
+export interface WordPressSiteNavItem {
+  id?: string
+  label?: string
+  to?: string
+}
+
+export interface WordPressSiteNewsItem {
+  id?: string
+  date?: string
+  text?: string
+}
+
+export interface WordPressSiteStatItem {
+  value?: string
+  label?: string
+}
+
+export interface WordPressSiteAreaItem {
+  id?: string
+  kind?: 'entrada' | 'recurso'
+  title?: string
+  desc?: string
+}
+
+export interface WordPressSiteFooterLink {
+  label?: string
+  to?: string
+}
+
+export interface WordPressSiteFooterColumn {
+  title?: string
+  links?: WordPressSiteFooterLink[]
+}
+
+export interface WordPressSiteFooterFeature {
+  label?: string
+  to?: string
+  icon?: 'book' | 'headphones' | 'play'
+}
+
+export interface WordPressSiteContentAcf {
+  site_name?: string
+  roles?: string
+  tagline?: string
+  email?: string
+  license?: string
+  nav_items?: WordPressSiteNavItem[]
+  home_hero_eyebrow?: string
+  home_hero_title?: string
+  home_hero_lead?: string
+  home_featured_title?: string
+  home_featured_slug?: string
+  home_image_label?: string
+  home_news?: WordPressSiteNewsItem[]
+  home_stats?: WordPressSiteStatItem[]
+  home_articles_eyebrow?: string
+  home_publications_eyebrow?: string
+  home_summa_eyebrow?: string
+  home_summa_title?: string
+  home_summa_lead?: string
+  home_podcasts_eyebrow?: string
+  home_multimedia_eyebrow?: string
+  home_newsletter_eyebrow?: string
+  home_newsletter_title?: string
+  home_newsletter_lead?: string
+  author_eyebrow?: string
+  author_name?: string
+  author_intro?: string[]
+  author_stats?: WordPressSiteStatItem[]
+  author_signature?: string
+  author_portrait_label?: string
+  author_gallery_labels?: string[]
+  author_articles_cta?: string
+  author_publications_cta?: string
+  summa_eyebrow?: string
+  summa_title?: string
+  summa_intro?: string
+  summa_areas?: WordPressSiteAreaItem[]
+  summa_resources_title?: string
+  footer_eyebrow?: string
+  footer_summary?: string
+  footer_features?: WordPressSiteFooterFeature[]
+  footer_columns?: WordPressSiteFooterColumn[]
+  footer_subscribe_label?: string
+  footer_email_label?: string
+  footer_legal?: string
+  footer_integrity?: string
+  contact_eyebrow?: string
+  contact_title?: string
+  contact_intro?: string
+  contact_policy?: string
 }

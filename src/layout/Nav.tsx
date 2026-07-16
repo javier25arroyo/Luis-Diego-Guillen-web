@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { Button } from '../components/Button'
-import { NAV } from '../data/constants'
+import { useSiteContent } from '../hooks/useSiteContent'
 
 export function Nav() {
   const navigate = useNavigate()
+  const site = useSiteContent()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -15,13 +16,13 @@ export function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const navItems = NAV.filter((n) => n.id !== 'inicio')
+  const navItems = site.nav.filter((n) => n.id !== 'inicio')
 
   return (
     <header className={`site-nav sticky top-0 z-40 ${scrolled ? 'site-nav--scrolled' : ''}`}>
       <div className="mx-auto flex items-center justify-between h-[68px]" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
         <button className="flex items-baseline gap-2.5 group" onClick={() => navigate('/')}>
-          <span className="display-s" style={{ fontSize: '1.35rem', letterSpacing: '-0.02em' }}>Luis Diego Guillén</span>
+          <span className="display-s" style={{ fontSize: '1.35rem', letterSpacing: '-0.02em' }}>{site.siteName}</span>
         </button>
         <nav className="hidden lg:flex items-center gap-7">
           {navItems.map((n) => (

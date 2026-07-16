@@ -2,6 +2,7 @@ import type { Article, Publication, Podcast, Multimedia, PubCategory } from '../
 import type { ContentRepository } from '../repository'
 import { REVIEWS } from '../../data/constants'
 import type { Review } from '../types'
+import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
 
 const articleModules = import.meta.glob('../../data/articles/*.mdx', { eager: true })
 const publicationModules = import.meta.glob('../../data/publications/*.mdx', { eager: true })
@@ -13,6 +14,10 @@ function fromModules<T>(modules: Record<string, unknown>): T[] {
 }
 
 export class MdxAdapter implements ContentRepository {
+  async getSiteContent(): Promise<SiteContent> {
+    return DEFAULT_SITE_CONTENT
+  }
+
   async getArticles(): Promise<Article[]> {
     return fromModules<Article>(articleModules)
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

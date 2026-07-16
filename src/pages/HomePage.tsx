@@ -8,8 +8,8 @@ import { PH } from '../components/PH'
 import { Reveal } from '../components/Reveal'
 import { SectionHead } from '../components/SectionHead'
 import { useContent } from '../hooks/useContent'
+import { useSiteContent } from '../hooks/useSiteContent'
 import type { Article, Publication, Podcast, Multimedia } from '../content/types'
-import { NEWS, SUMMA_AREAS } from '../data/constants'
 
 const Section = ({ children, className = '', style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) => (
   <section className={`mx-auto ${className}`} style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24, ...style }}>{children}</section>
@@ -58,6 +58,7 @@ function SimpleList({ items, kind, onItem }: { items: (Podcast | Multimedia)[]; 
 export function HomePage() {
   const navigate = useNavigate()
   const repo = useContent()
+  const site = useSiteContent()
   const [articles, setArticles] = useState<Article[]>([])
   const [publications, setPublications] = useState<Publication[]>([])
   const [podcasts, setPodcasts] = useState<Podcast[]>([])
@@ -76,28 +77,35 @@ export function HomePage() {
       <Section className="pt-20 pb-16 lg:pt-28 lg:pb-24">
         <div className="grid lg:grid-cols-[1.25fr_0.75fr] gap-12 items-center">
           <div>
-            <Reveal><Eyebrow className="mb-6">Psicólogo · Científico cognitivo · Escritor</Eyebrow></Reveal>
+            <Reveal><Eyebrow className="mb-6">{site.home.heroEyebrow}</Eyebrow></Reveal>
             <Reveal delay={80}>
-              <h1 className="display-xl mb-7">Pensar la ciencia<br />para <em>comprender</em><br />el mundo</h1>
+              <h1 className="display-xl mb-7">
+                {site.home.heroTitle.split('\n').map((line, index) => (
+                  <span key={`${index}-${line}`}>
+                    {index > 0 && <br />}
+                    {line}
+                  </span>
+                ))}
+              </h1>
             </Reveal>
             <Reveal delay={160}>
-              <p className="lede measure mb-9">Una revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático. Comprender la ciencia para comprender el mundo.</p>
+              <p className="lede measure mb-9">{site.home.heroLead}</p>
             </Reveal>
             <Reveal delay={240}>
               <div className="flex flex-wrap gap-3">
                 <Button icon="arrow" onClick={() => navigate('/articulos')}>Explorar artículos</Button>
-                <Button variant="ghost" onClick={() => navigate('/summa')}>Proyecto Summa Scientiae</Button>
+                <Button variant="ghost" onClick={() => navigate('/summa')}>{site.home.summaTitle}</Button>
               </div>
             </Reveal>
           </div>
           <Reveal delay={200}>
-            <div className="relative">
-              <PH label="retrato del autor" ratio="3/4" />
+            <button className="relative text-left w-full" onClick={() => navigate(`/articulos/${site.home.heroFeaturedSlug}`)}>
+              <PH label={site.home.heroImageLabel} ratio="3/4" />
               <div className="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
                 <div className="font-mono text-muted" style={{ fontSize: 10 }}>EN PORTADA</div>
-                <div className="display-s" style={{ fontSize: '1rem' }}>El espíritu de la ciencia</div>
+                <div className="display-s" style={{ fontSize: '1rem' }}>{site.home.heroFeaturedTitle}</div>
               </div>
-            </div>
+            </button>
           </Reveal>
         </div>
       </Section>
@@ -107,7 +115,7 @@ export function HomePage() {
         <Section className="py-4 flex items-center gap-6 overflow-hidden">
           <span className="eyebrow shrink-0">Últimas noticias</span>
           <div className="flex gap-10 overflow-hidden flex-1">
-            {NEWS.map((n) => (
+            {site.home.news.map((n) => (
               <div key={n.id} className="flex items-center gap-3 shrink-0">
                 <span className="font-mono text-muted" style={{ fontSize: 11 }}>{n.date}</span>
                 <span className="text-sm text-ink-2">{n.text}</span>
@@ -120,7 +128,7 @@ export function HomePage() {
 
       {/* Artículos */}
       <Section className="py-20">
-        <SectionHead eyebrow="Lecturas" title="Artículos recientes" action="Ver todos" onAction={() => navigate('/articulos')} />
+        <SectionHead eyebrow={site.home.articlesEyebrow} title="Artículos recientes" action="Ver todos" onAction={() => navigate('/articulos')} />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
           {articles.slice(0, 3).map((a, i) => (
             <Reveal key={a.id} delay={i * 80}>
@@ -133,7 +141,7 @@ export function HomePage() {
       {/* Publicaciones */}
       <div style={{ background: 'var(--surface)' }} className="border-y border-hair-soft">
         <Section className="py-20">
-          <SectionHead eyebrow="Obra" title="Publicaciones destacadas" action="Toda la obra" onAction={() => navigate('/publicaciones')} />
+          <SectionHead eyebrow={site.home.publicationsEyebrow} title="Publicaciones destacadas" action="Toda la obra" onAction={() => navigate('/publicaciones')} />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {publications.slice(0, 4).map((p, i) => (
               <Reveal key={p.id} delay={i * 70}>
@@ -148,13 +156,13 @@ export function HomePage() {
       <Section className="py-20">
         <div className="bg-ink-block rounded-token overflow-hidden grid lg:grid-cols-2" style={{ color: 'var(--page)' }}>
           <div className="p-10 lg:p-14 flex flex-col justify-center">
-            <Eyebrow className="mb-5" style={{ color: 'var(--accent-soft)' }}>Proyecto</Eyebrow>
-            <h2 className="font-display mb-5" style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', lineHeight: 1.08, color: 'var(--page)' }}>Summa <em style={{ fontStyle: 'italic', color: 'var(--accent-soft)' }}>Scientiae</em></h2>
-            <p className="leading-relaxed mb-7" style={{ color: 'color-mix(in oklab, var(--page) 72%, transparent)', maxWidth: 440 }}>Un proyecto de divulgación y alfabetización científica: fortalecer la comprensión pública de la ciencia como forma de conocimiento, práctica social y herramienta para decidir mejor.</p>
+            <Eyebrow className="mb-5" style={{ color: 'var(--accent-soft)' }}>{site.home.summaEyebrow}</Eyebrow>
+            <h2 className="font-display mb-5" style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', lineHeight: 1.08, color: 'var(--page)' }}>{site.home.summaTitle}</h2>
+            <p className="leading-relaxed mb-7" style={{ color: 'color-mix(in oklab, var(--page) 72%, transparent)', maxWidth: 440 }}>{site.home.summaLead}</p>
             <div><button className="btn" style={{ background: 'var(--accent)', color: 'var(--page)' }} onClick={() => navigate('/summa')}>Conocer el proyecto <Icon name="arrow" size={16} /></button></div>
           </div>
           <div className="grid grid-cols-2 gap-px" style={{ background: 'color-mix(in oklab, var(--page) 10%, transparent)' }}>
-            {SUMMA_AREAS.slice(0, 4).map((s, idx) => (
+            {site.summa.areas.slice(0, 4).map((s, idx) => (
               <button key={s.id} className="bg-ink-block p-7 text-left transition-colors" style={{ background: 'var(--ink)' }} onClick={() => navigate('/summa')}>
                 <span className="font-mono block mb-2" style={{ fontSize: 10, color: 'var(--accent-soft)' }}>0{idx + 1}</span>
                 <span className="display-s block" style={{ fontSize: '1.05rem', color: 'var(--page)' }}>{s.title}</span>
@@ -167,11 +175,11 @@ export function HomePage() {
       {/* Podcasts + Multimedia */}
       <Section className="py-20 grid lg:grid-cols-2 gap-14">
         <div>
-          <SectionHead eyebrow="Escuchar" title="Podcasts" action="Todos" onAction={() => navigate('/podcasts')} />
+          <SectionHead eyebrow={site.home.podcastsEyebrow} title="Podcasts" action="Todos" onAction={() => navigate('/podcasts')} />
           <SimpleList items={podcasts.slice(0, 3)} kind="podcast" onItem={(it) => navigate(`/podcasts/${it.slug}`)} />
         </div>
         <div>
-          <SectionHead eyebrow="Ver" title="Multimedia" action="Todo" onAction={() => navigate('/multimedia')} />
+          <SectionHead eyebrow={site.home.multimediaEyebrow} title="Multimedia" action="Todo" onAction={() => navigate('/multimedia')} />
           <SimpleList items={multimedia.slice(0, 3)} kind="multimedia" onItem={(it) => navigate(`/multimedia/${it.slug}`)} />
         </div>
       </Section>
@@ -179,9 +187,9 @@ export function HomePage() {
       {/* Newsletter */}
       <Section className="pb-24">
         <div className="bg-surface-2 rounded-token p-10 lg:p-14 text-center border border-hair-soft">
-          <Eyebrow className="mb-4">Manténgase al día</Eyebrow>
-          <h2 className="display-l mb-4">Reciba cada nueva <em>lectura</em></h2>
-          <p className="text-ink-2 mb-8 mx-auto measure">Artículos, episodios y publicaciones, directo a su correo. Sin ruido, sin uso comercial de sus datos.</p>
+          <Eyebrow className="mb-4">{site.home.newsletterEyebrow}</Eyebrow>
+          <h2 className="display-l mb-4">{site.home.newsletterTitle}</h2>
+          <p className="text-ink-2 mb-8 mx-auto measure">{site.home.newsletterLead}</p>
           <form className="flex flex-wrap gap-3 justify-center max-w-md mx-auto" onSubmit={(e) => e.preventDefault()}>
             <input className="field flex-1" type="email" placeholder="Su correo electrónico" style={{ minWidth: 220 }} />
             <Button type="submit">Suscríbase</Button>

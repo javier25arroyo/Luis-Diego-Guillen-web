@@ -3,7 +3,7 @@ import { Breadcrumb } from '../components/Breadcrumb'
 import { Button } from '../components/Button'
 import { Eyebrow } from '../components/Eyebrow'
 import { Icon } from '../components/Icon'
-import { SITE } from '../data/constants'
+import { useSiteContent } from '../hooks/useSiteContent'
 
 const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`mx-auto ${className}`} style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>{children}</section>
@@ -11,6 +11,7 @@ const Section = ({ children, className = '' }: { children: React.ReactNode; clas
 
 export function ContactPage() {
   const [sent, setSent] = useState(false)
+  const site = useSiteContent()
   return (
     <div>
       <Section className="pt-14 pb-6">
@@ -18,15 +19,15 @@ export function ContactPage() {
       </Section>
       <Section className="pb-24 grid lg:grid-cols-[1fr_1.1fr] gap-14">
         <div>
-          <Eyebrow className="mb-5">Conversemos</Eyebrow>
-          <h1 className="display-l mb-6">Contáctenos</h1>
-          <p className="lede measure mb-8">El diálogo crítico y el desacuerdo razonado son bienvenidos. Escriba para conversar, preguntar o proponer.</p>
+          <Eyebrow className="mb-5">{site.contact.eyebrow}</Eyebrow>
+          <h1 className="display-l mb-6">{site.contact.title}</h1>
+          <p className="lede measure mb-8">{site.contact.intro}</p>
           <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-3 text-ink-2"><Icon name="mail" size={18} className="text-accent" /> {SITE.email}</div>
+            <div className="flex items-center gap-3 text-ink-2"><Icon name="mail" size={18} className="text-accent" /> {site.email}</div>
           </div>
           <div className="mt-10 p-6 bg-surface-2 rounded-token border border-hair-soft">
             <Eyebrow className="mb-3">Convivencia</Eyebrow>
-            <p className="text-sm text-ink-2 leading-relaxed">No se permiten ataques personales, hostigamiento, lenguaje discriminatorio, desinformación maliciosa ni spam. Cuidamos el intercambio.</p>
+            <p className="text-sm text-ink-2 leading-relaxed">{site.contact.policy}</p>
           </div>
         </div>
         <div className="bg-surface border border-hair-soft rounded-token p-8 lg:p-10">

@@ -1,6 +1,8 @@
 import type { Article, Publication, Podcast, Multimedia, Review, PubCategory } from './types'
+import type { SiteContent } from './site-content'
 
 export interface ContentRepository {
+  getSiteContent(): Promise<SiteContent>
   getArticles(): Promise<Article[]>
   getArticle(slug: string): Promise<Article | null>
   getPublications(cat?: PubCategory): Promise<Publication[]>

@@ -100,6 +100,7 @@ describe('WordPress mappers', () => {
       duration: '42 min',
       plays: 3120,
       excerpt: 'Conversacion sobre demarcacion.',
+      body: undefined,
     })
   })
 

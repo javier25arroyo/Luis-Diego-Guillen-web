@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Eyebrow } from '../components/Eyebrow'
-import { NEWS } from '../data/constants'
+import { useSiteContent } from '../hooks/useSiteContent'
 
 export function NewsCarousel() {
+  const site = useSiteContent()
   const [i, setI] = useState(0)
 
   useEffect(() => {
-    const t = setInterval(() => setI((p) => (p + 1) % NEWS.length), 4500)
+    const t = setInterval(() => setI((p) => (p + 1) % site.home.news.length), 4500)
     return () => clearInterval(t)
-  }, [])
+  }, [site.home.news.length])
+
+  if (!site.home.news.length) return null
 
   return (
     <div className="lg:hidden border-b border-hair-soft overflow-hidden" style={{ background: 'var(--surface-2)' }}>
@@ -17,7 +20,7 @@ export function NewsCarousel() {
         <div className="overflow-hidden flex-1">
           <p className="text-sm text-ink-2 whitespace-nowrap overflow-hidden text-ellipsis"
             key={i} style={{ animation: 'riseIn 0.5s var(--ease)' }}>
-            {NEWS[i].text}
+            {site.home.news[i]?.text}
           </p>
         </div>
       </div>

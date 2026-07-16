@@ -68,8 +68,11 @@ export function MediaDetail({ kind }: MediaDetailProps) {
       </Section>
       <Section className="pb-12">
         <div className="prose mx-auto">
-          <p>{item.excerpt}</p>
-          <p>Esta es una pieza de muestra. {kind === 'podcast' ? 'El episodio' : 'La pieza'} explora el tema con rigor y claridad.</p>
+          {item.body ? (
+            <div dangerouslySetInnerHTML={{ __html: item.body }} />
+          ) : (
+            <p>{item.excerpt}</p>
+          )}
         </div>
       </Section>
       <Section className="pb-12 max-w-4xl"><div className="mx-auto" style={{ maxWidth: 'var(--measure)' }}><AuthorBox /></div></Section>

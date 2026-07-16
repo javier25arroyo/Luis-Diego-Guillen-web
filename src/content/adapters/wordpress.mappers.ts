@@ -1,9 +1,17 @@
 import type { Article, Multimedia, Podcast, PubCategory, Publication, Review } from '../types'
+import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
 import type {
   WordPressArticleAcf,
   WordPressMediaAcf,
   WordPressPost,
   WordPressPublicationAcf,
+  WordPressSiteAreaItem,
+  WordPressSiteContentAcf,
+  WordPressSiteFooterColumn,
+  WordPressSiteFooterFeature,
+  WordPressSiteNavItem,
+  WordPressSiteNewsItem,
+  WordPressSiteStatItem,
   WordPressReviewAcf,
 } from './wordpress.types'
 
@@ -62,6 +70,137 @@ function tagList(value: string[] | string | undefined): string[] {
   return []
 }
 
+function mapList<TSource, TResult>(
+  items: TSource[] | undefined,
+  mapper: (item: TSource, index: number) => TResult,
+  fallback: TResult[],
+): TResult[] {
+  if (!items?.length) return fallback
+  return items.map(mapper)
+}
+
+function mapNavItem(item: WordPressSiteNavItem, index: number) {
+  return {
+    id: item.id?.trim() || `nav-${index}`,
+    label: item.label?.trim() || '',
+    to: item.to?.trim() || '/',
+  }
+}
+
+function mapNewsItem(item: WordPressSiteNewsItem, index: number) {
+  return {
+    id: item.id?.trim() || `news-${index}`,
+    date: item.date?.trim() || '',
+    text: item.text?.trim() || '',
+  }
+}
+
+function mapStatItem(item: WordPressSiteStatItem, index: number) {
+  return {
+    value: item.value?.trim() || '',
+    label: item.label?.trim() || `stat-${index}`,
+  }
+}
+
+function mapSummaAreaItem(item: WordPressSiteAreaItem, index: number) {
+  return {
+    id: item.id?.trim() || `summa-${index}`,
+    kind: item.kind ?? 'entrada',
+    title: item.title?.trim() || '',
+    desc: item.desc?.trim() || '',
+  }
+}
+
+function mapFooterFeature(item: WordPressSiteFooterFeature, index: number) {
+  return {
+    label: item.label?.trim() || '',
+    to: item.to?.trim() || '/',
+    icon: item.icon ?? (index === 0 ? 'book' : index === 1 ? 'headphones' : 'play'),
+  }
+}
+
+function mapFooterColumn(item: WordPressSiteFooterColumn, index: number) {
+  return {
+    title: item.title?.trim() || `col-${index}`,
+    links: mapList(item.links, (link, _linkIndex) => ({
+      label: link.label?.trim() || '',
+      to: link.to?.trim() || '/',
+    }), [] as { label: string; to: string }[]),
+  }
+}
+
+export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContentAcf>): SiteContent {
+  const acf = post.acf ?? {}
+  return {
+    ...DEFAULT_SITE_CONTENT,
+    siteName: acf.site_name?.trim() || DEFAULT_SITE_CONTENT.siteName,
+    roles: acf.roles?.trim() || DEFAULT_SITE_CONTENT.roles,
+    tagline: acf.tagline?.trim() || DEFAULT_SITE_CONTENT.tagline,
+    email: acf.email?.trim() || DEFAULT_SITE_CONTENT.email,
+    license: acf.license?.trim() || DEFAULT_SITE_CONTENT.license,
+    nav: mapList(acf.nav_items, mapNavItem, DEFAULT_SITE_CONTENT.nav),
+    home: {
+      ...DEFAULT_SITE_CONTENT.home,
+      heroEyebrow: acf.home_hero_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.heroEyebrow,
+      heroTitle: acf.home_hero_title?.trim() || DEFAULT_SITE_CONTENT.home.heroTitle,
+      heroLead: acf.home_hero_lead?.trim() || DEFAULT_SITE_CONTENT.home.heroLead,
+      heroFeaturedTitle: acf.home_featured_title?.trim() || DEFAULT_SITE_CONTENT.home.heroFeaturedTitle,
+      heroFeaturedSlug: acf.home_featured_slug?.trim() || DEFAULT_SITE_CONTENT.home.heroFeaturedSlug,
+      heroImageLabel: acf.home_image_label?.trim() || DEFAULT_SITE_CONTENT.home.heroImageLabel,
+      news: mapList(acf.home_news, mapNewsItem, DEFAULT_SITE_CONTENT.home.news),
+      stats: mapList(acf.home_stats, mapStatItem, DEFAULT_SITE_CONTENT.home.stats),
+      articlesEyebrow: acf.home_articles_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.articlesEyebrow,
+      publicationsEyebrow: acf.home_publications_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.publicationsEyebrow,
+      summaEyebrow: acf.home_summa_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.summaEyebrow,
+      summaTitle: acf.home_summa_title?.trim() || DEFAULT_SITE_CONTENT.home.summaTitle,
+      summaLead: acf.home_summa_lead?.trim() || DEFAULT_SITE_CONTENT.home.summaLead,
+      podcastsEyebrow: acf.home_podcasts_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.podcastsEyebrow,
+      multimediaEyebrow: acf.home_multimedia_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.multimediaEyebrow,
+      newsletterEyebrow: acf.home_newsletter_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.newsletterEyebrow,
+      newsletterTitle: acf.home_newsletter_title?.trim() || DEFAULT_SITE_CONTENT.home.newsletterTitle,
+      newsletterLead: acf.home_newsletter_lead?.trim() || DEFAULT_SITE_CONTENT.home.newsletterLead,
+    },
+    author: {
+      ...DEFAULT_SITE_CONTENT.author,
+      eyebrow: acf.author_eyebrow?.trim() || DEFAULT_SITE_CONTENT.author.eyebrow,
+      name: acf.author_name?.trim() || DEFAULT_SITE_CONTENT.author.name,
+      intro: acf.author_intro?.filter(Boolean) || DEFAULT_SITE_CONTENT.author.intro,
+      stats: mapList(acf.author_stats, mapStatItem, DEFAULT_SITE_CONTENT.author.stats),
+      signatureLabel: acf.author_signature?.trim() || DEFAULT_SITE_CONTENT.author.signatureLabel,
+      portraitLabel: acf.author_portrait_label?.trim() || DEFAULT_SITE_CONTENT.author.portraitLabel,
+      galleryLabels: acf.author_gallery_labels?.filter(Boolean) || DEFAULT_SITE_CONTENT.author.galleryLabels,
+      articlesCta: acf.author_articles_cta?.trim() || DEFAULT_SITE_CONTENT.author.articlesCta,
+      publicationsCta: acf.author_publications_cta?.trim() || DEFAULT_SITE_CONTENT.author.publicationsCta,
+    },
+    summa: {
+      ...DEFAULT_SITE_CONTENT.summa,
+      eyebrow: acf.summa_eyebrow?.trim() || DEFAULT_SITE_CONTENT.summa.eyebrow,
+      title: acf.summa_title?.trim() || DEFAULT_SITE_CONTENT.summa.title,
+      intro: acf.summa_intro?.trim() || DEFAULT_SITE_CONTENT.summa.intro,
+      areas: mapList(acf.summa_areas, mapSummaAreaItem, DEFAULT_SITE_CONTENT.summa.areas),
+      resourcesTitle: acf.summa_resources_title?.trim() || DEFAULT_SITE_CONTENT.summa.resourcesTitle,
+    },
+    footer: {
+      ...DEFAULT_SITE_CONTENT.footer,
+      eyebrow: acf.footer_eyebrow?.trim() || DEFAULT_SITE_CONTENT.footer.eyebrow,
+      summary: acf.footer_summary?.trim() || DEFAULT_SITE_CONTENT.footer.summary,
+      features: mapList(acf.footer_features, mapFooterFeature, DEFAULT_SITE_CONTENT.footer.features),
+      columns: mapList(acf.footer_columns, mapFooterColumn, DEFAULT_SITE_CONTENT.footer.columns),
+      subscribeLabel: acf.footer_subscribe_label?.trim() || DEFAULT_SITE_CONTENT.footer.subscribeLabel,
+      emailLabel: acf.footer_email_label?.trim() || DEFAULT_SITE_CONTENT.footer.emailLabel,
+      legal: acf.footer_legal?.trim() || DEFAULT_SITE_CONTENT.footer.legal,
+      integrity: acf.footer_integrity?.trim() || DEFAULT_SITE_CONTENT.footer.integrity,
+    },
+    contact: {
+      ...DEFAULT_SITE_CONTENT.contact,
+      eyebrow: acf.contact_eyebrow?.trim() || DEFAULT_SITE_CONTENT.contact.eyebrow,
+      title: acf.contact_title?.trim() || DEFAULT_SITE_CONTENT.contact.title,
+      intro: acf.contact_intro?.trim() || DEFAULT_SITE_CONTENT.contact.intro,
+      policy: acf.contact_policy?.trim() || DEFAULT_SITE_CONTENT.contact.policy,
+    },
+  }
+}
+
 export function mapWordPressArticle(post: WordPressPost<WordPressArticleAcf>): Article {
   return {
     id: String(post.id),
@@ -103,6 +242,7 @@ export function mapWordPressMediaItem(post: WordPressPost<WordPressMediaAcf>): P
     duration: post.acf?.duration ?? '',
     plays: numberValue(post.acf?.plays),
     excerpt: post.acf?.excerpt ?? rendered(post.excerpt),
+    body: renderedHtml(post.content),
   }
 }
 

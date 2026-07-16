@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useTheme } from '../hooks/useTheme'
 import type { ColorScheme } from '../hooks/useTheme'
-import { SITE } from '../data/constants'
+import { useSiteContent } from '../hooks/useSiteContent'
 
 export function TopBar() {
   const [q, setQ] = useState('')
   const navigate = useNavigate()
+  const site = useSiteContent()
   const { tweaks, setTweak } = useTheme()
 
   const cycleScheme = () => {
@@ -20,10 +21,10 @@ export function TopBar() {
   return (
     <div className="border-b border-hair-soft" style={{ background: 'var(--surface)' }}>
       <div className="mx-auto flex items-center justify-between gap-4 h-10" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
-        <div className="flex items-center gap-2 text-muted font-mono" style={{ fontSize: 11 }}>
-          <Icon name="mail" size={13} />
-          <span className="hidden sm:inline">{SITE.email}</span>
-        </div>
+          <div className="flex items-center gap-2 text-muted font-mono" style={{ fontSize: 11 }}>
+            <Icon name="mail" size={13} />
+            <span className="hidden sm:inline">{site.email}</span>
+          </div>
         <div className="flex items-center gap-4">
           <div className="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style={{ background: 'var(--page)' }}>
             <Icon name="search" size={13} className="text-muted" />
