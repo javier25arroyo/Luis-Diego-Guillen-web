@@ -1,52 +1,60 @@
 # WordPress Content Model
 
-## Objetivo
+WordPress funciona como CMS headless. El cliente administra el contenido en WordPress Admin y el frontend React/Vite consume la REST API.
 
-WordPress funciona como CMS headless. El cliente administra contenido en WordPress Admin y el frontend React/Vite consume la REST API.
+## Requisitos
 
-## Plugins requeridos
-
-- Advanced Custom Fields.
-- Custom Post Type UI, o registro equivalente de CPTs por codigo si el hosting lo permite.
-- Plugin de seguridad con 2FA o rate limiting para login.
+- `Advanced Custom Fields` para los campos editables.
+- Un sistema para registrar Custom Post Types, por plugin o por código.
+- Un plugin de seguridad con 2FA o rate limiting para el login.
 
 ## Custom Post Types
 
 | CPT | REST base | Uso |
 | --- | --- | --- |
-| Articulo | `articulo` | Articulos editoriales |
-| Publicacion | `publicacion` | Libros, ensayos y colaboraciones |
-| Podcast | `podcast` | Episodios de podcast |
-| Multimedia | `multimedia` | Videos, entrevistas y recursos audiovisuales |
-| Resena | `resena` | Resenas externas |
+| `articulo` | `articulo` | Artículos editoriales |
+| `publicacion` | `publicacion` | Libros, ensayos y colaboraciones |
+| `podcast` | `podcast` | Episodios de podcast |
+| `multimedia` | `multimedia` | Videos, entrevistas y otros recursos audiovisuales |
+| `resena` | `resena` | Reseñas externas |
 
 Cada CPT debe tener `show_in_rest=true`.
 
-## Campos ACF
+## Página de ajustes del sitio
 
-### Articulo
+El frontend también lee una página de ajustes globales por slug:
 
-| Field name | Type | Required |
-| --- | --- | --- |
-| `category` | Text | Yes |
-| `read_time` | Text | Yes |
-| `reads` | Number | No |
-| `tags` | Text or repeater | No |
+- `ajustes-del-sitio`
+- `configuracion-del-sitio`
+- `site-settings`
 
-### Publicacion
+Si existe cualquiera de esos slugs, el frontend usa esa página para el texto visible del sitio. Si no existe, usa los valores locales de respaldo.
 
-| Field name | Type | Required |
-| --- | --- | --- |
-| `cat` | Select | Yes |
-| `genre` | Text | Yes |
-| `year` | Text | Yes |
-| `pages` | Number | Yes |
-| `publisher` | Text | Yes |
-| `awards` | Text | No |
-| `backcover` | Textarea | Yes |
-| `review` | Textarea | No |
+## Campos ACF por tipo
 
-Allowed `cat` values:
+### `articulo`
+
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `category` | Text | Sí | Categoría visible en listados y detalle |
+| `read_time` | Text | Sí | Tiempo de lectura |
+| `reads` | Number | No | Contador de lecturas |
+| `tags` | Text o repeater | No | Etiquetas del artículo |
+
+### `publicacion`
+
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `cat` | Select | Sí | Categoría del catálogo |
+| `genre` | Text | Sí | Género o subgénero |
+| `year` | Text | Sí | Año de publicación |
+| `pages` | Number | Sí | Número de páginas |
+| `publisher` | Text | Sí | Editorial |
+| `awards` | Text | No | Premios o menciones |
+| `backcover` | Textarea | Sí | Texto principal de la ficha |
+| `review` | Textarea | No | Cita o reseña breve |
+
+Valores válidos de `cat`:
 
 - `novelas`
 - `divulgacion`
@@ -54,31 +62,97 @@ Allowed `cat` values:
 - `ensayos`
 - `colaboraciones`
 
-### Podcast y multimedia
+### `podcast`
 
-| Field name | Type | Required |
-| --- | --- | --- |
-| `category` | Text | Yes |
-| `duration` | Text | Yes |
-| `plays` | Number | No |
-| `excerpt` | Textarea | Yes |
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `category` | Text | Sí | Categoría visible |
+| `duration` | Text | Sí | Duración del episodio |
+| `plays` | Number | No | Reproducciones |
+| `excerpt` | Textarea | Sí | Resumen breve |
 
-### Resena
+### `multimedia`
 
-| Field name | Type | Required |
-| --- | --- | --- |
-| `source` | Text | Yes |
-| `date_label` | Text | Yes |
-| `about` | Text | Yes |
-| `url` | URL | Yes |
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `category` | Text | Sí | Categoría visible |
+| `duration` | Text | Sí | Duración visible |
+| `plays` | Number | No | Reproducciones |
+| `excerpt` | Textarea | Sí | Resumen breve |
 
-## REST y CORS
+### `resena`
 
-- Cada CPT debe exponer su REST base exacto.
-- El endpoint publico esperado es `/wp-json/wp/v2`.
-- CORS debe permitir solo el dominio del frontend, no `*`.
-- Si el frontend usa credenciales en el futuro, `Access-Control-Allow-Origin` debe ser un origen explicito.
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `source` | Text | Sí | Medio o revista |
+| `date_label` | Text | Sí | Fecha legible para audiencia |
+| `about` | Text | Sí | Obra reseñada |
+| `url` | URL | Sí | Enlace externo |
 
-## Slugs
+## Campos ACF de la página de ajustes del sitio
 
-Los slugs deben conservar los valores actuales del frontend. Cambiar un slug rompe enlaces publicos.
+Estos campos alimentan la portada, el autor, Summa, el pie de página y el contacto.
+
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `site_name` | Text | Sí | Nombre del sitio |
+| `roles` | Text | No | Línea descriptiva del autor |
+| `tagline` | Text | No | Lema del sitio |
+| `email` | Email | Sí | Correo de contacto |
+| `license` | Text | No | Texto de licencia |
+| `nav_items` | Repeater | Sí | Navegación principal |
+| `home_hero_eyebrow` | Text | No | Línea pequeña del hero |
+| `home_hero_title` | Textarea | No | Título principal del hero |
+| `home_hero_lead` | Textarea | No | Texto introductorio del hero |
+| `home_featured_title` | Text | No | Destacado de portada |
+| `home_featured_slug` | Text | No | Slug del artículo destacado |
+| `home_image_label` | Text | No | Texto alterno del placeholder de portada |
+| `home_news` | Repeater | No | Noticias de ticker |
+| `home_stats` | Repeater | No | Estadísticas de la portada |
+| `home_articles_eyebrow` | Text | No | Eyebrow de artículos recientes |
+| `home_publications_eyebrow` | Text | No | Eyebrow de publicaciones |
+| `home_summa_eyebrow` | Text | No | Eyebrow de Summa |
+| `home_summa_title` | Text | No | Título del bloque Summa |
+| `home_summa_lead` | Textarea | No | Texto del bloque Summa |
+| `home_podcasts_eyebrow` | Text | No | Eyebrow de podcasts |
+| `home_multimedia_eyebrow` | Text | No | Eyebrow de multimedia |
+| `home_newsletter_eyebrow` | Text | No | Eyebrow del newsletter |
+| `home_newsletter_title` | Text | No | Título del newsletter |
+| `home_newsletter_lead` | Textarea | No | Texto del newsletter |
+| `author_eyebrow` | Text | No | Eyebrow de la página autor |
+| `author_name` | Text | No | Nombre visible del autor |
+| `author_intro` | Repeater o textarea | No | Párrafos de presentación |
+| `author_stats` | Repeater | No | Estadísticas del autor |
+| `author_signature` | Text | No | Nombre bajo la firma |
+| `author_portrait_label` | Text | No | Etiqueta del retrato |
+| `author_gallery_labels` | Repeater | No | Etiquetas de imágenes secundarias |
+| `author_articles_cta` | Text | No | Botón a artículos |
+| `author_publications_cta` | Text | No | Botón a publicaciones |
+| `summa_eyebrow` | Text | No | Eyebrow de Summa |
+| `summa_title` | Text | No | Título de Summa |
+| `summa_intro` | Textarea | No | Introducción de Summa |
+| `summa_areas` | Repeater | No | Áreas de pensamiento |
+| `summa_resources_title` | Text | No | Título de recursos |
+| `footer_eyebrow` | Text | No | Eyebrow del pie |
+| `footer_summary` | Textarea | No | Resumen del sitio en el pie |
+| `footer_features` | Repeater | No | Accesos rápidos del pie |
+| `footer_columns` | Repeater | No | Columnas de enlaces del pie |
+| `footer_subscribe_label` | Text | No | Botón de suscripción |
+| `footer_email_label` | Text | No | Botón de correo |
+| `footer_legal` | Textarea | No | Texto legal |
+| `footer_integrity` | Textarea | No | Aviso de integridad científica |
+| `contact_eyebrow` | Text | No | Eyebrow de contacto |
+| `contact_title` | Text | No | Título de contacto |
+| `contact_intro` | Textarea | No | Introducción de contacto |
+| `contact_policy` | Textarea | No | Política de convivencia |
+
+## Reglas de slugs
+
+- No cambiar los slugs ya publicados.
+- Si se cambia un slug, actualizar también los enlaces internos y el contenido relacionado.
+
+## Relación con el frontend
+
+- `VITE_CMS=wordpress` activa el CMS remoto.
+- `VITE_WORDPRESS_API_URL` debe apuntar a la base `wp-json/wp/v2`.
+- Si la página de ajustes no existe, el frontend usa los valores locales de respaldo.

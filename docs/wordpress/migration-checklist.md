@@ -3,25 +3,25 @@
 ## Antes de cargar contenido
 
 - WordPress tiene HTTPS activo.
-- Los CPTs existen y tienen `show_in_rest=true`.
-- ACF esta activo.
-- Los grupos ACF estan asociados al CPT correcto.
+- Los CPT existen y tienen `show_in_rest=true`.
+- ACF está activo.
+- Los grupos ACF están asociados al CPT correcto.
+- La página de ajustes del sitio existe.
 - El usuario del cliente tiene rol `Editor`.
-- XML-RPC esta deshabilitado si no se necesita.
+- XML-RPC está deshabilitado si no se necesita.
 - Login tiene 2FA o rate limiting.
 - CORS permite solo el dominio del frontend.
-- El frontend no usa sinks HTML inseguros para texto remoto.
 
 ## Carga de contenido
 
-- Articulos migrados.
+- Artículos migrados.
 - Publicaciones migradas.
 - Podcasts migrados.
 - Multimedia migrada.
-- Resenas migradas.
-- Slugs comparados contra `docs/wordpress/content-inventory.json`.
+- Reseñas migradas.
+- Slugs comparados contra el inventario del contenido.
 
-## Validacion tecnica
+## Validación técnica
 
 - `VITE_CMS=wordpress`.
 - `VITE_WORDPRESS_API_URL` apunta a `/wp-json/wp/v2`.
@@ -35,25 +35,25 @@
 - `/multimedia` carga datos WordPress.
 - `/resenas` carga datos WordPress.
 
-## Validacion editorial
+## Validación editorial
 
 - Un borrador no aparece en el frontend.
-- Una publicacion programada no aparece antes de fecha.
-- Una publicacion publicada aparece en el frontend.
-- Una imagen destacada se carga desde WordPress Media Library.
+- Un contenido programado no aparece antes de su fecha.
+- Un contenido publicado aparece en el frontend.
+- Una imagen destacada se carga desde la biblioteca de medios.
 - El cliente puede editar y publicar sin tocar el repositorio.
 
 ## Corte
 
-- Variables de entorno configuradas en hosting frontend.
+- Variables de entorno configuradas en el hosting del frontend.
 - Build publicado.
 - Cache purgada.
 - Smoke test ejecutado.
-- Cliente valida una publicacion real.
+- El cliente valida una publicación real.
 
 ## Rollback
 
 - Cambiar `VITE_CMS` a `mdx`.
 - Ejecutar build.
-- Publicar frontend.
+- Publicar el frontend.
 - Mantener WordPress sin borrar contenido.
