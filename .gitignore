@@ -75,3 +75,5 @@ studio-luis-diego-guillen-web/
 /.pnpm-store
 docs/superpowers/
 skills-lock.json
+/node_modules
+/docs
