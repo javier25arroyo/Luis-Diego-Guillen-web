@@ -56,12 +56,11 @@ yarn-error.log*
 Thumbs.db
 Desktop.ini
 
-# Local agent/tool configuration and generated documentation
+# Local agent/tool configuration
 /.claude/
 /.agents/
 /.codex/
 /.opencode/
-/docs/superpowers/
 skills-lock.json
 
 # Local Sanity Studio workspace
