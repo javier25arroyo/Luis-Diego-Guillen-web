@@ -55,11 +55,11 @@ export function AuthorPage() {
      </Section>
 
       <Section className="pb-20">
-        <div className="flex justify-end">
-          <div className="text-right">
+        <div className="flex justify-center">
+          <div className="text-center">
             <div className="font-mono text-muted mb-2" style={{ fontSize: 10, letterSpacing: '0.12em' }}>FIRMADO EN EL MOMENTO</div>
             <Signature
-              className="ml-auto"
+              className="mx-auto"
               style={{ maxWidth: 240, color: 'var(--accent)' }}
               duration={2.8}
               delay={0.2}

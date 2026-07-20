@@ -1,48 +1,46 @@
-node_modules/
-dist/
-.vite/
+# Dependencies and package-manager caches
+/node_modules/
+/.pnpm-store/
 
-# Env files
-.env
-.env.local
-.env.*
-!.env.example
-!.env.wordpress.example
-.env.*.local
-.env.production
-.env.development
+# Build, test, and Vite caches
+/dist/
+/.vite/
+/coverage/
+*.tsbuildinfo
 
-# Local WordPress CMS files
-wordpress/
+# Local environment configuration. Keep safe, documented templates tracked.
+/.env
+/.env.*
+!/.env.example
+!/.env.*.example
 
-# Secrets and private keys
+# Local WordPress CMS state
+/wordpress/
+
+# Secrets and credentials
 *.pem
 *.key
 *.p12
 *.pfx
+*.kdbx
 id_rsa
 id_dsa
 id_ecdsa
 id_ed25519
-*.kdbx
-
-# Credentials and tokens
-credentials*
-*.credentials
-*.token
-tokens.*
 .netrc
 wp-config.php
 *.htpasswd
 auth.json
 .secrets/
-secrets/
+/secrets/
 
 # Database dumps and backups
 *.sql
 *.sql.gz
 *.dump
 *.bak
+*.sqlite
+*.sqlite3
 
 # Logs
 *.log
@@ -51,29 +49,20 @@ pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# OS / editor
+# Editor and operating-system files
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
 Desktop.ini
-.idea/
-.vscode/
 
-# TypeScript / build artifacts
-*.tsbuildinfo
-*.example
-!.env.example
-!.env.wordpress.example
+# Local agent/tool configuration and generated documentation
+/.claude/
+/.agents/
+/.codex/
+/.opencode/
+/docs/superpowers/
+skills-lock.json
 
 # Local Sanity Studio workspace
-studio-luis-diego-guillen-web/
-
-# Agent config / skills
-/.claude
-/.agents
-/.opencode
-/.codex
-/.pnpm-store
-docs/superpowers/
-skills-lock.json
-/node_modules
-/docs
+/studio-luis-diego-guillen-web/

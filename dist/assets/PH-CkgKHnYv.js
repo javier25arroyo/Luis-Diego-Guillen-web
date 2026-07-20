@@ -1,1 +1,0 @@
-import{n as e}from"./Eyebrow-CtT83tB5.js";var t=e();function n({label:e=`imagen`,ratio:n=`16/10`,className:r=``,style:i={}}){return(0,t.jsx)(`div`,{className:`ph rounded-token ${r}`,style:{aspectRatio:n,...i},children:(0,t.jsx)(`span`,{className:`ph-label`,children:e})})}export{n as t};

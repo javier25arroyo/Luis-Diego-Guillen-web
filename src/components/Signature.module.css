@@ -1,13 +1,16 @@
 .wrap {
   --sig-duration: 3s;
   --sig-delay: 0s;
-  --sig-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --sig-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --sig-stroke-width: 22;
+  --sig-segment-delay: calc(var(--sig-duration) / 7.5);
 
   display: inline-block;
   width: 100%;
   color: inherit;
   line-height: 0;
   user-select: none;
+  contain: paint;
 }
 
 .svg {
@@ -17,23 +20,99 @@
   overflow: visible;
 }
 
-.maskPath {
-  stroke-dashoffset: 1;
+.ink {
+  opacity: 1;
+  filter: drop-shadow(0 8px 12px color-mix(in oklab, currentColor 16%, transparent));
 }
 
-.inView .maskPath {
-  animation: sigDraw var(--sig-duration) var(--sig-ease) var(--sig-delay) forwards;
+.maskStrokes path,
+.penStrokes path {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+}
+
+.penStrokes {
+  opacity: 0.92;
+  filter: drop-shadow(0 4px 8px color-mix(in oklab, currentColor 18%, transparent));
+}
+
+.penTip {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.inView .ink {
+  animation: sigInkSettle 420ms var(--sig-ease) calc(var(--sig-delay) + var(--sig-duration) * 0.72) forwards;
+}
+
+.inView .maskStrokes path,
+.inView .penStrokes path {
+  animation:
+    sigDraw calc(var(--sig-duration) * 0.52) var(--sig-ease)
+    calc(var(--sig-delay) + (var(--i) * var(--sig-segment-delay))) forwards;
+}
+
+.inView .penTip {
+  animation: sigTip 520ms var(--sig-ease) calc(var(--sig-delay) + var(--sig-duration) * 0.84) forwards;
 }
 
 @keyframes sigDraw {
-  from { stroke-dashoffset: 1; }
+  from { stroke-dashoffset: 1000; }
   to   { stroke-dashoffset: 0; }
 }
 
+@keyframes sigInkSettle {
+  from {
+    filter: drop-shadow(0 8px 14px color-mix(in oklab, currentColor 22%, transparent));
+  }
+  to {
+    filter: drop-shadow(0 3px 5px color-mix(in oklab, currentColor 10%, transparent));
+  }
+}
+
+@keyframes sigTip {
+  0% {
+    opacity: 0;
+    transform: translate(-8px, -4px) scale(0.75);
+  }
+  35% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(7px, 3px) scale(0.2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .wrap .maskPath,
-  .inView .maskPath {
+  .wrap .ink,
+  .wrap .maskStrokes path,
+  .wrap .penStrokes path,
+  .wrap .penTip,
+  .inView .ink,
+  .inView .maskStrokes path,
+  .inView .penStrokes path,
+  .inView .penTip {
     animation: none !important;
+    transition: none !important;
+  }
+
+  .wrap .ink,
+  .inView .ink {
+    opacity: 1 !important;
+    filter: none !important;
+  }
+
+  .wrap .maskStrokes path,
+  .wrap .penStrokes path,
+  .inView .maskStrokes path,
+  .inView .penStrokes path {
     stroke-dashoffset: 0 !important;
+  }
+
+  .wrap .penTip,
+  .inView .penTip {
+    opacity: 0 !important;
   }
 }
