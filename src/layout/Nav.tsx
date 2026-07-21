@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { Button } from '../components/Button'
 import { useSiteContent } from '../hooks/useSiteContent'
@@ -21,9 +21,9 @@ export function Nav() {
   return (
     <header className={`site-nav sticky top-0 z-40 ${scrolled ? 'site-nav--scrolled' : ''}`}>
       <div className="mx-auto flex items-center justify-between h-[68px]" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
-        <button className="flex items-baseline gap-2.5 group" onClick={() => navigate('/')}>
+        <Link className="flex items-baseline gap-2.5 group" to="/">
           <span className="display-s" style={{ fontSize: '1.35rem', letterSpacing: '-0.02em' }}>{site.siteName}</span>
-        </button>
+        </Link>
         <nav className="hidden lg:flex items-center gap-7">
           {navItems.map((n) => (
             <NavLink key={n.id} to={`/${n.id}`}
@@ -32,12 +32,12 @@ export function Nav() {
             </NavLink>
           ))}
         </nav>
-        <button className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Menú">
+        <button className="lg:hidden" style={{ margin: -10, padding: 10 }} onClick={() => setOpen(!open)} aria-label="Menú" aria-expanded={open} aria-controls="mobile-nav">
           <Icon name={open ? 'close' : 'menu'} size={22} className="text-ink" />
         </button>
       </div>
       {open && (
-        <div className="lg:hidden border-t border-hair-soft" style={{ background: 'var(--surface)' }}>
+        <div id="mobile-nav" className="lg:hidden border-t border-hair-soft" style={{ background: 'var(--surface)' }}>
           <div className="flex flex-col p-4 gap-1" style={{ maxWidth: 1200, margin: '0 auto' }}>
             <NavLink to="/" className={({ isActive }) => `text-left py-2.5 px-3 rounded-token nav-link ${isActive ? 'active' : ''}`}
               onClick={() => setOpen(false)}>Inicio</NavLink>

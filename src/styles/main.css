@@ -8,7 +8,7 @@
   --surface-2:     #F2EFE8;
   --ink:           #1C1A17;
   --ink-2:         #6A655C;
-  --muted:         #9A958B;
+  --muted:         #706B61;
   --hairline:      rgba(28, 26, 23, 0.12);
   --hairline-soft: rgba(28, 26, 23, 0.07);
   --accent:        #A8623B;
@@ -99,6 +99,9 @@
   .rounded-token { border-radius: var(--radius); }
   .measure { max-width: var(--measure); }
 
+  /* Palabra clave en cursiva + acento (ver src/lib/emphasis.tsx) */
+  .accent-em { font-style: italic; color: var(--accent); }
+
   /* Display type roles */
   .eyebrow {
     font-family: var(--font-mono);
@@ -134,6 +137,7 @@
     letter-spacing: -0.015em;
     color: var(--ink);
   }
+  .display-m em, .display-s em { font-style: italic; color: var(--accent); }
   .display-s {
     font-family: var(--font-display);
     font-weight: 500;
@@ -486,6 +490,7 @@
     outline: 2px solid var(--accent-soft);
     outline-offset: 4px;
   }
+  .site-footer .accent-em { color: var(--accent-soft); }
 
   /* Animate news ticker */
   @keyframes riseIn {

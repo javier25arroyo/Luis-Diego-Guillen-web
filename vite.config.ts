@@ -10,7 +10,7 @@ export default defineConfig({
   server: {
     proxy: {
       '/wp-json': {
-        target: 'http://localhost:18000',
+        target: 'http://localhost:18100',
         changeOrigin: true,
       },
     },

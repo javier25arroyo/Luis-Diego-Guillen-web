@@ -18,6 +18,12 @@ export function TopBar() {
 
   const schemeIcon = tweaks.colorScheme === 'dark' ? 'moon' : tweaks.colorScheme === 'light' ? 'sun' : 'spark'
 
+  const submitSearch = (e: React.FormEvent) => {
+    e.preventDefault()
+    const query = q.trim()
+    if (query) navigate(`/articulos?q=${encodeURIComponent(query)}`)
+  }
+
   return (
     <div className="border-b border-hair-soft" style={{ background: 'var(--surface)' }}>
       <div className="mx-auto flex items-center justify-between gap-4 h-10" style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>
@@ -26,13 +32,15 @@ export function TopBar() {
             <span className="hidden sm:inline">{site.email}</span>
           </div>
         <div className="flex items-center gap-4">
-          <div className="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style={{ background: 'var(--page)' }}>
-            <Icon name="search" size={13} className="text-muted" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…"
+          <form onSubmit={submitSearch} className="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style={{ background: 'var(--page)' }}>
+            <button type="submit" aria-label="Buscar">
+              <Icon name="search" size={13} className="text-muted" />
+            </button>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar…" type="search" aria-label="Buscar artículos"
               className="bg-transparent border-none outline-none text-sm" style={{ width: 120, color: 'var(--ink)' }} />
-          </div>
-          <button title={`Tema: ${tweaks.colorScheme}`} onClick={cycleScheme}
-            className="text-muted transition-colors hover:text-ink" style={{ lineHeight: 1 }}>
+          </form>
+          <button title={`Tema: ${tweaks.colorScheme}`} aria-label={`Cambiar tema (actual: ${tweaks.colorScheme})`} onClick={cycleScheme}
+            className="text-muted transition-colors hover:text-ink" style={{ lineHeight: 1, margin: -10, padding: 10 }}>
             <Icon name={schemeIcon} size={15} />
           </button>
           <button className="nav-link" style={{ fontSize: 12 }} onClick={() => navigate('/politica')}>Política del sitio</button>

@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Breadcrumb } from '../components/Breadcrumb'
 import { Eyebrow } from '../components/Eyebrow'
 import { Icon } from '../components/Icon'
@@ -15,7 +15,6 @@ const EXTRA = [
 ]
 
 export function MapaPage() {
-  const navigate = useNavigate()
   const allNav = [...NAV, ...EXTRA]
   return (
     <div>
@@ -27,11 +26,11 @@ export function MapaPage() {
         <h1 className="display-l mb-8">Mapa del sitio</h1>
         <div className="grid sm:grid-cols-2 gap-x-10 gap-y-2 mt-4">
           {allNav.map((n) => (
-            <button key={n.id} className="text-left py-3 border-b border-hair-soft flex items-center justify-between group"
-              onClick={() => navigate(n.id === 'inicio' ? '/' : `/${n.id}`)}>
+            <Link key={n.id} className="py-3 border-b border-hair-soft flex items-center justify-between group"
+              to={n.id === 'inicio' ? '/' : `/${n.id}`}>
               <span className="display-s" style={{ fontSize: '1.05rem' }}>{n.label}</span>
               <Icon name="arrow" size={16} className="text-muted group-hover:text-accent" style={{ transition: 'color 200ms' }} />
-            </button>
+            </Link>
           ))}
         </div>
       </Section>

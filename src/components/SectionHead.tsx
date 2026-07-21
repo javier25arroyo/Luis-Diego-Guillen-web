@@ -3,7 +3,7 @@ import { Eyebrow } from './Eyebrow'
 
 interface SectionHeadProps {
   eyebrow?: string
-  title: string
+  title: React.ReactNode
   action?: string
   onAction?: () => void
 }

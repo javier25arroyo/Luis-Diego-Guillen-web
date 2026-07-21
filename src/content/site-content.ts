@@ -116,7 +116,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   })),
   home: {
     heroEyebrow: SITE.roles,
-    heroTitle: 'Pensar la ciencia\npara comprender\nel mundo',
+    heroTitle: 'Pensar la ciencia\npara comprender\n_el mundo_',
     heroLead:
       'Una revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático. Comprender la ciencia para comprender el mundo.',
     heroFeaturedTitle: 'El espíritu de la ciencia',
@@ -127,9 +127,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     articlesEyebrow: 'Lecturas',
     publicationsEyebrow: 'Obra',
     summaEyebrow: 'Proyecto',
-    summaTitle: 'Summa Scientiae',
+    summaTitle: 'Summa _Scientiae_',
     summaLead:
-      'Un proyecto de divulgación y alfabetización científica: fortalecer la comprensión pública de la ciencia como forma de conocimiento, práctica social y herramienta para decidir mejor.',
+      'Un proyecto de divulgación y alfabetización científica: fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para decidir mejor.',
     podcastsEyebrow: 'Escuchar',
     multimediaEyebrow: 'Ver',
     newsletterEyebrow: 'Manténgase al día',
@@ -142,7 +142,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     name: SITE.name,
     intro: [
       'Psicólogo, científico cognitivo y escritor. Su trabajo se sitúa en el cruce entre la psicología del conocimiento, la divulgación científica y la alfabetización cultural.',
-      'A lo largo de su trayectoria ha defendido una idea madre: comprender la ciencia ayuda a comprender el mundo. No como una colección de datos, sino como una forma de pensar crítica, rigurosa y abierta al asombro, capaz de distinguir el conocimiento confiable del prejuicio, la desinformación y el pensamiento mágico.',
+      'A lo largo de su trayectoria ha defendido una idea madre: _comprender la ciencia ayuda a comprender el mundo_. No como una colección de datos, sino como una forma de pensar crítica, rigurosa y abierta al asombro, capaz de distinguir el conocimiento confiable del prejuicio, la desinformación y el pensamiento mágico.',
       'Es el impulsor del proyecto Summa Scientiae, dedicado a fortalecer la comprensión pública de la ciencia como práctica social y herramienta para tomar decisiones informadas.',
     ],
     stats: STATS,
@@ -154,9 +154,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
   summa: {
     eyebrow: 'El proyecto',
-    title: 'Summa Scientiae',
+    title: 'Summa _Scientiae_',
     intro:
-      'Un proyecto de divulgación y alfabetización científica orientado a fortalecer la comprensión pública de la ciencia como forma de conocimiento, práctica social y herramienta para tomar decisiones informadas.',
+      'Un proyecto de divulgación y alfabetización científica orientado a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para tomar decisiones informadas.',
     areas: SUMMA_AREAS.map((area) => ({
       ...area,
       kind: area.kind as 'entrada' | 'recurso',
@@ -166,7 +166,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   footer: {
     eyebrow: 'Revista digital',
     summary:
-      `${SITE.tagline}. Psicología, ciencia cognitiva, divulgación y pensamiento crítico para leer el mundo con mayor claridad.`,
+      `${SITE.tagline}. Psicología, ciencia cognitiva, divulgación y _pensamiento crítico_ para leer el mundo con mayor claridad.`,
     features: [
       { label: 'Obra publicada', to: '/publicaciones', icon: 'book' },
       { label: 'Conversaciones', to: '/podcasts', icon: 'headphones' },
@@ -212,7 +212,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     eyebrow: 'Conversemos',
     title: 'Contáctenos',
     intro:
-      'El diálogo crítico y el desacuerdo razonado son bienvenidos. Escriba para conversar, preguntar o proponer.',
+      'El _diálogo crítico_ y el desacuerdo razonado son bienvenidos. Escriba para conversar, preguntar o proponer.',
     policy:
       'No se permiten ataques personales, hostigamiento, lenguaje discriminatorio, desinformación maliciosa ni spam. Cuidamos el intercambio.',
   },

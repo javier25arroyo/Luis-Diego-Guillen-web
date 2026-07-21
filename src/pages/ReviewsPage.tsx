@@ -19,6 +19,11 @@ export function ReviewsPage() {
 
   useEffect(() => { repo.getReviews().then(setReviews) }, [repo])
 
+  const PAGE_SIZE = 6
+  const totalPages = Math.max(1, Math.ceil(reviews.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const list = reviews.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
   return (
     <div>
       <Section className="pt-14 pb-6">
@@ -31,7 +36,7 @@ export function ReviewsPage() {
       </Section>
       <Section className="pb-12">
         <div className="grid md:grid-cols-2 gap-7">
-          {reviews.map((r, i) => (
+          {list.map((r, i) => (
             <Reveal key={r.id} delay={(i % 2) * 80}>
               <a href={r.url} className="card rounded-token overflow-hidden flex group" style={{ textDecoration: 'none' }}>
                 <PH label="fuente" ratio="1/1" className="!rounded-none shrink-0" style={{ width: 130 }} />
@@ -48,7 +53,7 @@ export function ReviewsPage() {
             </Reveal>
           ))}
         </div>
-        <Pagination page={page} total={2} onPage={setPage} />
+        {totalPages > 1 && <Pagination page={safePage} total={totalPages} onPage={setPage} />}
       </Section>
     </div>
   )

@@ -1,67 +1,118 @@
-# Dependencies and package-manager caches
+# ==============================================================================
+# DEPENDENCIES AND PACKAGE MANAGER CACHES
+# ==============================================================================
 /node_modules/
 /.pnpm-store/
+.yarn/
+.npm/
 
-# Build, test, and Vite caches
+# ==============================================================================
+# BUILD, COMPILATION, AND VITE CACHES
+# ==============================================================================
 /dist/
 /.vite/
 /coverage/
 *.tsbuildinfo
+.next/
+.out/
+.cache/
 
-# Local environment configuration. Keep safe, documented templates tracked.
-/.env
-/.env.*
-!/.env.example
-!/.env.*.example
+# ==============================================================================
+# SECRETS, CREDENTIALS & SENSITIVE CONFIGURATIONS
+# ==============================================================================
+# Environment variable files (keep documented .example files tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
 
-# Local WordPress CMS state
-/wordpress/
-
-# Secrets and credentials
+# SSH keys & Certificates
 *.pem
 *.key
 *.p12
 *.pfx
+*.crt
+*.cer
 *.kdbx
 id_rsa
 id_dsa
 id_ecdsa
 id_ed25519
+id_*
 .netrc
+
+# Authentication, Tokens & CMS configs
 wp-config.php
+wp-config-*.php
 *.htpasswd
 auth.json
+*.token
+*.secret
+credentials.json
+service-account*.json
 .secrets/
 /secrets/
+.aws/
+.gcloud/
 
-# Database dumps and backups
+# Database Dumps and Backups
 *.sql
 *.sql.gz
 *.dump
 *.bak
 *.sqlite
 *.sqlite3
+/wordpress/
 
-# Logs
+# ==============================================================================
+# AI AGENTS, SKILLS, SUPERPOWERS & GENERATED TOOLING DOCUMENTS
+# ==============================================================================
+# Agent workspaces, plugin caches, and skill locks
+/.agents/
+/.claude/
+/.codex/
+/.opencode/
+/.impeccable/
+/.superpowers/
+/.gemini/
+/.github/copilot/
+skills-lock.json
+opencode.json
+
+# Skill generator files, setup scripts, and knowledge graph artifacts
+CODEBASE-MEMORY-SETUP.md
+install-codebase-memory-mcp.ps1
+codebase-memory-mcp/
+.codebase-memory/
+
+# Scratch & temporary agent outputs
+/scratch/
+*.scratch
+*.scratch.*
+tmp/
+/tmp/
+
+# ==============================================================================
+# LOGS AND DIAGNOSTICS
+# ==============================================================================
 *.log
 npm-debug.log*
 pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+vite-dev.*.log
 
-# Editor and operating-system files
+# ==============================================================================
+# EDITOR & SYSTEM FILES
+# ==============================================================================
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Local agent/tool configuration
-/.claude/
-/.agents/
-/.codex/
-/.opencode/
-skills-lock.json
-
-# Local Sanity Studio workspace
+# ==============================================================================
+# LOCAL WORKSPACES & DOCUMENTATION DRAFTS
+# ==============================================================================
 /studio-luis-diego-guillen-web/
+/docs/

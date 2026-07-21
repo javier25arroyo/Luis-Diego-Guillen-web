@@ -4,6 +4,7 @@ import { Button } from '../components/Button'
 import { Eyebrow } from '../components/Eyebrow'
 import { Icon } from '../components/Icon'
 import { useSiteContent } from '../hooks/useSiteContent'
+import { emphasize } from '../lib/emphasis'
 
 const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`mx-auto ${className}`} style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>{children}</section>
@@ -21,7 +22,7 @@ export function ContactPage() {
         <div>
           <Eyebrow className="mb-5">{site.contact.eyebrow}</Eyebrow>
           <h1 className="display-l mb-6">{site.contact.title}</h1>
-          <p className="lede measure mb-8">{site.contact.intro}</p>
+          <p className="lede measure mb-8">{emphasize(site.contact.intro)}</p>
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3 text-ink-2"><Icon name="mail" size={18} className="text-accent" /> {site.email}</div>
           </div>

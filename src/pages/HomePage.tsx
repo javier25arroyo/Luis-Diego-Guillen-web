@@ -9,6 +9,7 @@ import { Reveal } from '../components/Reveal'
 import { SectionHead } from '../components/SectionHead'
 import { useContent } from '../hooks/useContent'
 import { useSiteContent } from '../hooks/useSiteContent'
+import { emphasize } from '../lib/emphasis'
 import type { Article, Publication, Podcast, Multimedia } from '../content/types'
 
 const Section = ({ children, className = '', style = {} }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) => (
@@ -83,7 +84,7 @@ export function HomePage() {
                 {site.home.heroTitle.split('\n').map((line, index) => (
                   <span key={`${index}-${line}`}>
                     {index > 0 && <br />}
-                    {line}
+                    {emphasize(line)}
                   </span>
                 ))}
               </h1>
@@ -94,7 +95,7 @@ export function HomePage() {
             <Reveal delay={240}>
               <div className="flex flex-wrap gap-3">
                 <Button icon="arrow" onClick={() => navigate('/articulos')}>Explorar artículos</Button>
-                <Button variant="ghost" onClick={() => navigate('/summa')}>{site.home.summaTitle}</Button>
+                <Button variant="ghost" onClick={() => navigate('/summa')}>{emphasize(site.home.summaTitle)}</Button>
               </div>
             </Reveal>
           </div>
@@ -128,7 +129,7 @@ export function HomePage() {
 
       {/* Artículos */}
       <Section className="py-20">
-        <SectionHead eyebrow={site.home.articlesEyebrow} title="Artículos recientes" action="Ver todos" onAction={() => navigate('/articulos')} />
+        <SectionHead eyebrow={site.home.articlesEyebrow} title={<>Artículos <em className="accent-em">recientes</em></>} action="Ver todos" onAction={() => navigate('/articulos')} />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
           {articles.slice(0, 3).map((a, i) => (
             <Reveal key={a.id} delay={i * 80}>
@@ -141,7 +142,7 @@ export function HomePage() {
       {/* Publicaciones */}
       <div style={{ background: 'var(--surface)' }} className="border-y border-hair-soft">
         <Section className="py-20">
-          <SectionHead eyebrow={site.home.publicationsEyebrow} title="Publicaciones destacadas" action="Toda la obra" onAction={() => navigate('/publicaciones')} />
+          <SectionHead eyebrow={site.home.publicationsEyebrow} title={<>Publicaciones <em className="accent-em">destacadas</em></>} action="Toda la obra" onAction={() => navigate('/publicaciones')} />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {publications.slice(0, 4).map((p, i) => (
               <Reveal key={p.id} delay={i * 70}>
@@ -157,8 +158,8 @@ export function HomePage() {
         <div className="bg-ink-block rounded-token overflow-hidden grid lg:grid-cols-2" style={{ color: 'var(--page)' }}>
           <div className="p-10 lg:p-14 flex flex-col justify-center">
             <Eyebrow className="mb-5" style={{ color: 'var(--accent-soft)' }}>{site.home.summaEyebrow}</Eyebrow>
-            <h2 className="font-display mb-5" style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', lineHeight: 1.08, color: 'var(--page)' }}>{site.home.summaTitle}</h2>
-            <p className="leading-relaxed mb-7" style={{ color: 'color-mix(in oklab, var(--page) 72%, transparent)', maxWidth: 440 }}>{site.home.summaLead}</p>
+            <h2 className="font-display mb-5" style={{ fontSize: 'clamp(2rem,3.5vw,3rem)', lineHeight: 1.08, color: 'var(--page)' }}>{emphasize(site.home.summaTitle)}</h2>
+            <p className="leading-relaxed mb-7" style={{ color: 'color-mix(in oklab, var(--page) 72%, transparent)', maxWidth: 440 }}>{emphasize(site.home.summaLead)}</p>
             <div><button className="btn" style={{ background: 'var(--accent)', color: 'var(--page)' }} onClick={() => navigate('/summa')}>Conocer el proyecto <Icon name="arrow" size={16} /></button></div>
           </div>
           <div className="grid grid-cols-2 gap-px" style={{ background: 'color-mix(in oklab, var(--page) 10%, transparent)' }}>

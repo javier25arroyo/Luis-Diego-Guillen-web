@@ -25,7 +25,13 @@ export function MediaListPage({ kind }: MediaListPageProps) {
   useEffect(() => {
     if (kind === 'podcast') repo.getPodcasts().then(setItems)
     else repo.getMultimedia().then(setItems)
+    setPage(1)
   }, [repo, kind])
+
+  const PAGE_SIZE = 9
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE))
+  const safePage = Math.min(page, totalPages)
+  const pageItems = items.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   const title = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
   const eyebrow = kind === 'podcast' ? 'Escuchar' : 'Ver'
@@ -42,13 +48,13 @@ export function MediaListPage({ kind }: MediaListPageProps) {
       </Section>
       <Section className="pb-12">
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {items.map((it, i) => (
+          {pageItems.map((it, i) => (
             <Reveal key={it.id} delay={(i % 3) * 70}>
               <ContentCard item={it} kind={kind} onClick={() => navigate(`${basePath}/${it.slug}`)} />
             </Reveal>
           ))}
         </div>
-        <Pagination page={page} total={2} onPage={setPage} />
+        {totalPages > 1 && <Pagination page={safePage} total={totalPages} onPage={setPage} />}
       </Section>
     </div>
   )

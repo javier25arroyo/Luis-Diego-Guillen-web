@@ -4,6 +4,7 @@ import { Eyebrow } from '../components/Eyebrow'
 import { Icon } from '../components/Icon'
 import { Reveal } from '../components/Reveal'
 import { useSiteContent } from '../hooks/useSiteContent'
+import { emphasize } from '../lib/emphasis'
 
 const Section = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
   <section className={`mx-auto ${className}`} style={{ maxWidth: 1200, paddingLeft: 24, paddingRight: 24 }}>{children}</section>
@@ -22,10 +23,10 @@ export function SummaPage() {
           <div className="mt-10 max-w-3xl">
             <Eyebrow className="mb-5" style={{ color: 'var(--accent-soft)' }}>{site.summa.eyebrow}</Eyebrow>
             <h1 className="font-display mb-6" style={{ fontSize: 'clamp(2.5rem,6vw,4.5rem)', lineHeight: 1.04, letterSpacing: '-0.025em', color: 'var(--page)' }}>
-              {site.summa.title}
+              {emphasize(site.summa.title)}
             </h1>
             <p className="text-lg leading-relaxed" style={{ color: 'color-mix(in oklab, var(--page) 75%, transparent)' }}>
-              {site.summa.intro}
+              {emphasize(site.summa.intro)}
             </p>
           </div>
         </Section>

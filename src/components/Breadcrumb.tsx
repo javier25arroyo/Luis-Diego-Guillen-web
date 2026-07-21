@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 interface BreadcrumbItem {
   label: string
@@ -10,17 +10,16 @@ interface BreadcrumbProps {
 }
 
 export function Breadcrumb({ items }: BreadcrumbProps) {
-  const navigate = useNavigate()
   return (
-    <nav className="flex items-center gap-2 flex-wrap" style={{ fontSize: '0.8rem' }}>
+    <nav aria-label="Miga de pan" className="flex items-center gap-2 flex-wrap" style={{ fontSize: '0.8rem' }}>
       {items.map((it, i) => (
         <span key={i} className="flex items-center gap-2">
           {it.to ? (
-            <button className="link-draw text-ink-2" onClick={() => navigate(it.to!)}>{it.label}</button>
+            <Link className="link-draw text-ink-2" to={it.to}>{it.label}</Link>
           ) : (
-            <span className="text-muted">{it.label}</span>
+            <span className="text-muted" aria-current="page">{it.label}</span>
           )}
-          {i < items.length - 1 && <span className="text-muted">/</span>}
+          {i < items.length - 1 && <span className="text-muted" aria-hidden="true">/</span>}
         </span>
       ))}
     </nav>

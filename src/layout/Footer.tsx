@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { Eyebrow } from '../components/Eyebrow'
 import { useSiteContent } from '../hooks/useSiteContent'
+import { emphasize } from '../lib/emphasis'
 
 function FooterColumn({ title, links }: { title: string; links: { label: string; to: string }[] }) {
   return (
@@ -43,7 +44,7 @@ export function Footer() {
               {site.siteName}
             </h2>
             <p className="site-footer__summary">
-              {site.footer.summary}
+              {emphasize(site.footer.summary)}
             </p>
           </div>
           <div className="site-footer__actions" aria-label="Acciones principales">
