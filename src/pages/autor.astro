@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Section from '../components/Section.astro'
+import Breadcrumb from '../components/Breadcrumb.astro'
+import Button from '../components/Button.astro'
+import Eyebrow from '../components/Eyebrow.astro'
+import PH from '../components/PH.astro'
+import Reveal from '../components/Reveal.astro'
+import Signature from '../components/Signature.astro'
+import { repository } from '../cms'
+
+const site = await repository.getSiteContent()
+---
+
+<Layout title={`${site.author.name} — El autor`} ogTitle={site.author.name} ogDescription={site.roles}>
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'El autor' }]} />
+  </Section>
+  <Section class="pb-16">
+    <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
+      <Reveal>
+        <div class="lg:sticky" style="top:90px">
+          <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4" />
+          <div class="grid grid-cols-2 gap-3">
+            <PH label={site.author.galleryLabels[0] ?? 'en actividad'} ratio="1/1" />
+            <PH label={site.author.galleryLabels[1] ?? 'conferencia'} ratio="1/1" />
+          </div>
+        </div>
+      </Reveal>
+      <Reveal delay={120}>
+        <Eyebrow class="mb-5">{site.author.eyebrow}</Eyebrow>
+        <h1 class="display-l mb-6">{site.author.name}</h1>
+        <div class="prose">
+          {site.author.intro.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <div
+          class="grid grid-cols-2 sm:grid-cols-4 gap-px mt-12 rounded-token overflow-hidden"
+          style="background:var(--hairline)"
+        >
+          {
+            site.author.stats.map((s) => (
+              <div class="bg-surface p-6 text-center">
+                <div class="font-display text-accent" style="font-size:2.2rem;line-height:1">
+                  {s.value}
+                </div>
+                <div class="font-mono text-muted mt-2" style="font-size:10px">
+                  {s.label}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+        <div class="mt-10 flex flex-wrap gap-3">
+          <Button icon="arrow" href="/articulos">{site.author.articlesCta}</Button>
+          <Button variant="ghost" icon="arrow" href="/publicaciones">{site.author.publicationsCta}</Button>
+        </div>
+      </Reveal>
+    </div>
+  </Section>
+
+  <Section class="pb-20">
+    <div class="flex justify-center">
+      <div class="text-center">
+        <div class="font-mono text-muted mb-2" style="font-size:10px;letter-spacing:0.12em">FIRMADO EN EL MOMENTO</div>
+        <Signature class="mx-auto" style="max-width:240px;color:var(--accent)" duration={2.8} delay={0.2} />
+        <div class="font-display mt-2" style="font-size:0.95rem;color:var(--ink-2)">{site.author.signatureLabel}</div>
+      </div>
+    </div>
+  </Section>
+</Layout>

@@ -1,0 +1,36 @@
+---
+import Eyebrow from './Eyebrow.astro'
+import PH from './PH.astro'
+
+interface RelatedItem {
+  slug: string
+  category: string
+  title: string
+}
+
+interface Props {
+  items: RelatedItem[]
+  basePath: string
+}
+
+const { items, basePath } = Astro.props
+---
+
+<div>
+  <Eyebrow class="mb-6">Contenido relacionado</Eyebrow>
+  <div class="grid sm:grid-cols-3 gap-6">
+    {
+      items.map((it) => (
+        <a class="text-left group block" href={`${basePath}/${it.slug}`}>
+          <PH label="imagen" ratio="16/10" class="mb-3" />
+          <span class="font-mono text-muted block mb-1" style="font-size:10px">
+            {it.category}
+          </span>
+          <span class="display-s block group-hover:text-accent" style="font-size:1.05rem;transition:color 200ms">
+            {it.title}
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</div>

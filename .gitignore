@@ -17,6 +17,10 @@
 .out/
 .cache/
 
+# Astro build cache & Vercel output
+/.astro/
+/.vercel/
+
 # ==============================================================================
 # SECRETS, CREDENTIALS & SENSITIVE CONFIGURATIONS
 # ==============================================================================

@@ -1,0 +1,14 @@
+---
+interface Props {
+  label?: string
+  ratio?: string
+  class?: string
+  style?: string
+}
+
+const { label = 'imagen', ratio = '16/10', class: cls = '', style = '' } = Astro.props
+---
+
+<div class={`ph rounded-token ${cls}`} style={`aspect-ratio:${ratio};${style}`}>
+  <span class="ph-label">{label}</span>
+</div>

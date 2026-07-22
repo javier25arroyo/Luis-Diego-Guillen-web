@@ -1,0 +1,76 @@
+---
+import Icon from './Icon.astro'
+import type { SiteContent } from '../cms/site-content'
+
+interface Props {
+  site: SiteContent
+  pathname: string
+}
+
+const { site, pathname } = Astro.props
+const navItems = site.nav.filter((n) => n.id !== 'inicio')
+
+function isActive(href: string): boolean {
+  if (href === '/') return pathname === '/'
+  return pathname === href || pathname.startsWith(href + '/')
+}
+---
+
+<header class="site-nav sticky top-0 z-40" data-nav>
+  <div class="mx-auto flex items-center justify-between h-[68px]" style="max-width:1200px;padding-left:24px;padding-right:24px">
+    <a class="flex items-baseline gap-2.5 group" href="/">
+      <span class="display-s" style="font-size:1.35rem;letter-spacing:-0.02em">{site.siteName}</span>
+    </a>
+    <nav class="hidden lg:flex items-center gap-7">
+      {
+        navItems.map((n) => (
+          <a href={`/${n.id}`} class:list={['nav-link', { active: isActive(`/${n.id}`) }]}>
+            {n.label}
+          </a>
+        ))
+      }
+    </nav>
+    <button class="lg:hidden" style="margin:-10px;padding:10px" data-nav-toggle aria-label="Menú" aria-expanded="false" aria-controls="mobile-nav">
+      <span data-nav-icon="menu"><Icon name="menu" size={22} class="text-ink" /></span>
+      <span data-nav-icon="close" hidden><Icon name="close" size={22} class="text-ink" /></span>
+    </button>
+  </div>
+  <div id="mobile-nav" class="lg:hidden border-t border-hair-soft" style="background:var(--surface)" data-nav-panel hidden>
+    <div class="flex flex-col p-4 gap-1" style="max-width:1200px;margin:0 auto">
+      <a href="/" class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive('/') }]}>Inicio</a>
+      {
+        navItems.map((n) => (
+          <a href={`/${n.id}`} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive(`/${n.id}`) }]}>
+            {n.label}
+          </a>
+        ))
+      }
+      <div class="flex gap-2 mt-3">
+        <a class="btn btn-ghost flex-1" href="/suscribase" style="justify-content:center">Suscríbase</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector('[data-nav]')
+  if (nav) {
+    const onScroll = () => nav.classList.toggle('site-nav--scrolled', window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    const toggle = nav.querySelector('[data-nav-toggle]') as HTMLElement | null
+    const panel = nav.querySelector('[data-nav-panel]') as HTMLElement | null
+    const iconMenu = nav.querySelector('[data-nav-icon="menu"]') as HTMLElement | null
+    const iconClose = nav.querySelector('[data-nav-icon="close"]') as HTMLElement | null
+    if (toggle && panel) {
+      toggle.addEventListener('click', () => {
+        const open = panel.hidden
+        panel.hidden = !open
+        toggle.setAttribute('aria-expanded', String(open))
+        if (iconMenu) iconMenu.hidden = open
+        if (iconClose) iconClose.hidden = !open
+      })
+    }
+  }
+</script>

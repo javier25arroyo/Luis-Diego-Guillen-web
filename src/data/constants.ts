@@ -1,4 +1,4 @@
-import type { Review } from '../content/types'
+import type { Review } from '../cms/types'
 
 export const SITE = {
   name: 'Luis Diego Guillén',

@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Section from '../../components/Section.astro'
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import Eyebrow from '../../components/Eyebrow.astro'
+import Icon from '../../components/Icon.astro'
+import Reveal from '../../components/Reveal.astro'
+import BookCard from '../../components/BookCard.astro'
+import { repository } from '../../cms'
+import { PUB_CATEGORIES } from '../../data/constants'
+
+const publications = await repository.getPublications()
+---
+
+<Layout title="Publicaciones — Luis Diego Guillén" ogTitle="Publicaciones" ogDescription="Obra">
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Publicaciones' }]} />
+  </Section>
+  <Section class="pb-10">
+    <Eyebrow class="mb-5">Obra</Eyebrow>
+    <div class="flex items-end justify-between gap-6 flex-wrap">
+      <h1 class="display-l">Publicaciones</h1>
+      <div class="relative" data-dropdown>
+        <button class="btn btn-ghost" data-dropdown-toggle>
+          <span data-dropdown-label>Todas las categorías</span> <Icon name="chevron" size={16} />
+        </button>
+        <div
+          class="absolute right-0 mt-2 w-64 bg-surface border border-hair rounded-token z-20 overflow-hidden"
+          style="box-shadow:0 18px 40px -16px var(--hairline)"
+          data-dropdown-menu
+          hidden
+        >
+          <button class="w-full text-left px-4 py-2.5 text-sm hover:bg-surface-2 transition-colors" data-option data-value="__all__">
+            Todas las categorías
+          </button>
+          {
+            PUB_CATEGORIES.map((c) => (
+              <button
+                class="w-full text-left px-4 py-2.5 text-sm hover:bg-surface-2 transition-colors border-t border-hair-soft"
+                data-option
+                data-value={c.id}
+              >
+                {c.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </Section>
+  <Section class="pb-24">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-7 gap-y-12" data-list-grid>
+      {
+        publications.map((p, i) => (
+          <Reveal delay={(i % 4) * 60} class="reveal-item" data-cat={p.cat}>
+            <BookCard pub={p} href={`/publicaciones/${p.slug}`} />
+          </Reveal>
+        ))
+      }
+    </div>
+  </Section>
+</Layout>
+
+<script>
+  import { setupList } from '../../lib/list-controls'
+
+  const api = setupList({
+    gridSel: '[data-list-grid]',
+    itemSel: '.reveal-item',
+    pageSize: 999,
+    matchAttr: 'data-cat',
+  })
+
+  const root = document.querySelector('[data-dropdown]')
+  if (root) {
+    const toggle = root.querySelector('[data-dropdown-toggle]') as HTMLElement | null
+    const menu = root.querySelector('[data-dropdown-menu]') as HTMLElement | null
+    const label = root.querySelector('[data-dropdown-label]') as HTMLElement | null
+    toggle?.addEventListener('click', () => {
+      if (menu) menu.hidden = !menu.hidden
+    })
+    root.querySelectorAll<HTMLElement>('[data-option]').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        api.setFilter(opt.getAttribute('data-value') || '__all__')
+        if (label) label.textContent = opt.textContent
+        if (menu) menu.hidden = true
+      })
+    })
+    document.addEventListener('click', (e) => {
+      if (menu && !root.contains(e.target as Node)) menu.hidden = true
+    })
+  }
+</script>

@@ -1,0 +1,163 @@
+---
+import '../styles/main.css'
+import TopBar from '../components/TopBar.astro'
+import NewsCarousel from '../components/NewsCarousel.astro'
+import Nav from '../components/Nav.astro'
+import Footer from '../components/Footer.astro'
+import { repository } from '../cms'
+
+interface Props {
+  title?: string
+  description?: string
+  ogTitle?: string
+  ogDescription?: string
+}
+
+const {
+  title = 'Luis Diego Guillén — Pensar la ciencia para comprender el mundo',
+  description = 'Psicólogo, científico cognitivo y escritor. Revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático.',
+  ogTitle = 'Luis Diego Guillén',
+  ogDescription = 'Pensar la ciencia para comprender el mundo',
+} = Astro.props
+
+const site = await repository.getSiteContent()
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Luis Diego Guillén" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href={Astro.url.href} />
+
+    {/* Aplica el tema guardado antes de pintar para evitar parpadeo (FOUC). */}
+    <script is:inline>
+      ;(function () {
+        var BG = {
+          'Bone cálido': { page: '#F8F6F1', surface: '#FFFFFF', surface2: '#F2EFE8', hair: 'rgba(28,26,23,0.12)', hairSoft: 'rgba(28,26,23,0.07)' },
+          'Blanco puro': { page: '#FFFFFF', surface: '#FFFFFF', surface2: '#F4F4F3', hair: 'rgba(28,26,23,0.13)', hairSoft: 'rgba(28,26,23,0.08)' },
+          'Gris piedra': { page: '#EFEDE8', surface: '#F9F8F5', surface2: '#E6E3DC', hair: 'rgba(28,26,23,0.13)', hairSoft: 'rgba(28,26,23,0.08)' },
+        }
+        var AC = {
+          '#A8623B': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
+          '#6E7A5E': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
+          '#B5503C': { soft: '#C76A54', deep: '#8E3E2E', darkSoft: '#D88B74' },
+          '#1C1A17': { soft: '#46423a', deep: '#000000', darkSoft: '#6A635A' },
+        }
+        var FONTS = {
+          Newsreader: "'Newsreader', Georgia, serif",
+          'Cormorant Garamond': "'Cormorant Garamond', Georgia, serif",
+          Spectral: "'Spectral', Georgia, serif",
+          Fraunces: "'Fraunces', Georgia, serif",
+        }
+        var DEF = { bgTone: 'Bone cálido', accent: '#A8623B', displayFont: 'Newsreader', radius: 'Recto', colorScheme: 'system' }
+        function load() {
+          try {
+            var s = localStorage.getItem('ldg-tweaks')
+            return s ? Object.assign({}, DEF, JSON.parse(s)) : Object.assign({}, DEF)
+          } catch (e) {
+            return Object.assign({}, DEF)
+          }
+        }
+        function resolve(scheme) {
+          if (scheme !== 'system') return scheme
+          return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        }
+        function apply(t) {
+          var r = document.documentElement.style
+          var dark = resolve(t.colorScheme) === 'dark'
+          if (!dark) {
+            var tone = BG[t.bgTone] || BG['Bone cálido']
+            r.setProperty('--page', tone.page)
+            r.setProperty('--surface', tone.surface)
+            r.setProperty('--surface-2', tone.surface2)
+            r.setProperty('--hairline', tone.hair)
+            r.setProperty('--hairline-soft', tone.hairSoft)
+            var ac = AC[t.accent] || AC['#A8623B']
+            r.setProperty('--accent', t.accent)
+            r.setProperty('--accent-soft', ac.soft)
+            r.setProperty('--accent-deep', ac.deep)
+          } else {
+            r.removeProperty('--page')
+            r.removeProperty('--surface')
+            r.removeProperty('--surface-2')
+            r.removeProperty('--hairline')
+            r.removeProperty('--hairline-soft')
+            var ac2 = AC[t.accent] || AC['#A8623B']
+            r.setProperty('--accent', ac2.soft)
+            r.setProperty('--accent-soft', ac2.darkSoft)
+            r.setProperty('--accent-deep', t.accent)
+          }
+          r.setProperty('--font-display', FONTS[t.displayFont] || FONTS.Newsreader)
+          r.setProperty('--radius', t.radius === 'Suave' ? '12px' : '4px')
+          document.documentElement.setAttribute('data-theme', resolve(t.colorScheme))
+        }
+        var tw = load()
+        apply(tw)
+        window.__ldg = {
+          get: load,
+          apply: apply,
+          cycle: function () {
+            var t = load()
+            var next = { light: 'dark', dark: 'system', system: 'light' }
+            t.colorScheme = next[t.colorScheme] || 'light'
+            try {
+              localStorage.setItem('ldg-tweaks', JSON.stringify(t))
+            } catch (e) {}
+            apply(t)
+            document.dispatchEvent(new CustomEvent('ldg-theme', { detail: t }))
+          },
+        }
+        try {
+          matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+            var t = load()
+            if (t.colorScheme === 'system') apply(t)
+          })
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <TopBar site={site} />
+    <NewsCarousel news={site.home.news} />
+    <Nav site={site} pathname={Astro.url.pathname} />
+    <main>
+      <slot />
+    </main>
+    <Footer site={site} />
+
+    <script>
+      // Reveal on scroll (equivalente al componente Reveal de React).
+      const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal.anim'))
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        els.forEach((el) => {
+          el.style.opacity = '1'
+          el.style.transform = 'none'
+        })
+      } else if (els.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const el = entry.target as HTMLElement
+                const delay = Number(el.dataset.revealDelay || 0)
+                window.setTimeout(() => el.classList.add('in'), delay)
+                io.unobserve(el)
+              }
+            })
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+        )
+        els.forEach((el) => io.observe(el))
+        // Red de seguridad: nunca dejar contenido oculto.
+        window.setTimeout(() => els.forEach((el) => el.classList.add('in')), 1500)
+      }
+    </script>
+  </body>
+</html>

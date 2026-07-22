@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Section from '../components/Section.astro'
+import Breadcrumb from '../components/Breadcrumb.astro'
+import Eyebrow from '../components/Eyebrow.astro'
+import Icon from '../components/Icon.astro'
+import { NAV } from '../data/constants'
+
+const EXTRA = [
+  { id: 'mapa', label: 'Mapa del sitio' },
+  { id: 'politica', label: 'Política del sitio' },
+  { id: 'suscribase', label: 'Suscríbase' },
+]
+const allNav = [...NAV, ...EXTRA]
+---
+
+<Layout title="Mapa del sitio — Luis Diego Guillén" ogTitle="Mapa del sitio" ogDescription="Navegación">
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Mapa del sitio' }]} />
+  </Section>
+  <Section class="pb-24 max-w-3xl">
+    <Eyebrow class="mb-5">Navegación</Eyebrow>
+    <h1 class="display-l mb-8">Mapa del sitio</h1>
+    <div class="grid sm:grid-cols-2 gap-x-10 gap-y-2 mt-4">
+      {
+        allNav.map((n) => (
+          <a class="py-3 border-b border-hair-soft flex items-center justify-between group" href={n.id === 'inicio' ? '/' : `/${n.id}`}>
+            <span class="display-s" style="font-size:1.05rem">
+              {n.label}
+            </span>
+            <Icon name="arrow" size={16} class="text-muted group-hover:text-accent" style="transition:color 200ms" />
+          </a>
+        ))
+      }
+    </div>
+  </Section>
+</Layout>

@@ -1,0 +1,105 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import Section from '../../components/Section.astro'
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import Eyebrow from '../../components/Eyebrow.astro'
+import Icon from '../../components/Icon.astro'
+import PH from '../../components/PH.astro'
+import AuthorBox from '../../components/AuthorBox.astro'
+import ConversationForm from '../../components/ConversationForm.astro'
+import PrevNext from '../../components/PrevNext.astro'
+import Related from '../../components/Related.astro'
+import { repository } from '../../cms'
+
+const { slug } = Astro.params
+const articles = await repository.getArticles()
+const article = articles.find((a) => a.slug === slug) ?? null
+
+if (!article) {
+  Astro.response.status = 404
+}
+
+const idx = article ? articles.findIndex((a) => a.slug === article.slug) : -1
+const prev = article ? articles[(idx - 1 + articles.length) % articles.length] : null
+const next = article ? articles[(idx + 1) % articles.length] : null
+const related = article ? articles.filter((x) => x.id !== article.id).slice(0, 3) : []
+---
+
+{
+  article ? (
+    <Layout
+      title={`${article.title} — Luis Diego Guillén`}
+      ogTitle={article.title}
+      ogDescription={article.excerpt}
+      description={article.excerpt}
+    >
+      <Section class="pt-14 pb-6">
+        <Breadcrumb
+          items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos', to: '/articulos' }, { label: article.title }]}
+        />
+      </Section>
+      <Section class="pb-10 max-w-4xl">
+        <Eyebrow class="mb-5">{article.category}</Eyebrow>
+        <h1 class="display-l mb-6">{article.title}</h1>
+        <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
+          <span>{article.date}</span>
+          <span class="flex items-center gap-1.5">
+            <Icon name="clock" size={13} /> {article.readTime} de lectura
+          </span>
+          <span class="flex items-center gap-1.5">
+            <Icon name="eye" size={13} /> {article.reads.toLocaleString('es')} lecturas
+          </span>
+        </div>
+      </Section>
+      <Section class="pb-12 max-w-4xl">
+        <PH label="imagen principal" ratio="21/9" />
+      </Section>
+      <Section class="pb-12">
+        <div class="prose mx-auto">
+          {article.body ? <div set:html={article.body} /> : <p>{article.excerpt}</p>}
+          <div class="flex flex-wrap gap-2 mt-8 not-prose">
+            {article.tags.map((t) => (
+              <span class="chip">#{t}</span>
+            ))}
+          </div>
+        </div>
+      </Section>
+      <Section class="pb-12 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <AuthorBox />
+        </div>
+      </Section>
+      <Section class="pb-12 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <ConversationForm />
+        </div>
+      </Section>
+      {prev && next && articles.length > 1 && (
+        <Section class="pb-4 max-w-4xl">
+          <div class="mx-auto" style="max-width:var(--measure)">
+            <PrevNext
+              prevLabel={prev.title}
+              nextLabel={next.title}
+              prevHref={`/articulos/${prev.slug}`}
+              nextHref={`/articulos/${next.slug}`}
+            />
+          </div>
+        </Section>
+      )}
+      <Section class="pb-24">
+        <Related items={related} basePath="/articulos" />
+      </Section>
+    </Layout>
+  ) : (
+    <Layout title="Artículo no encontrado — Luis Diego Guillén">
+      <Section class="pt-24 pb-24 text-center">
+        <Eyebrow class="mb-5">Error 404</Eyebrow>
+        <h1 class="display-l mb-6">Artículo no encontrado</h1>
+        <p class="text-ink-2 mb-8">El artículo que busca no existe o fue movido.</p>
+        <a class="btn btn-primary" href="/articulos">
+          Ver todos los artículos <Icon name="arrow" size={16} />
+        </a>
+      </Section>
+    </Layout>
+  )
+}

@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Section from './Section.astro'
+import Breadcrumb from './Breadcrumb.astro'
+import Eyebrow from './Eyebrow.astro'
+import ContentCard from './ContentCard.astro'
+import Reveal from './Reveal.astro'
+import { repository } from '../cms'
+
+interface Props {
+  kind: 'podcast' | 'multimedia'
+}
+
+const { kind } = Astro.props
+const items = kind === 'podcast' ? await repository.getPodcasts() : await repository.getMultimedia()
+const title = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
+const eyebrow = kind === 'podcast' ? 'Escuchar' : 'Ver'
+const basePath = kind === 'podcast' ? '/podcasts' : '/multimedia'
+---
+
+<Layout title={`${title} — Luis Diego Guillén`} ogTitle={title} ogDescription={eyebrow}>
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: title }]} />
+  </Section>
+  <Section class="pb-10">
+    <Eyebrow class="mb-5">{eyebrow}</Eyebrow>
+    <h1 class="display-l">{title}</h1>
+  </Section>
+  <Section class="pb-12">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid>
+      {
+        items.map((it, i) => (
+          <Reveal delay={(i % 3) * 70} class="reveal-item">
+            <ContentCard item={it} kind={kind} href={`${basePath}/${it.slug}`} />
+          </Reveal>
+        ))
+      }
+    </div>
+    <div data-pager></div>
+  </Section>
+</Layout>
+
+<script>
+  import { setupList } from '../lib/list-controls'
+  setupList({ gridSel: '[data-list-grid]', itemSel: '.reveal-item', pageSize: 9, pagerSel: '[data-pager]' })
+</script>
