@@ -1,6 +1,14 @@
 import type { APIRoute } from 'astro'
 
-export const prerender = false
+// El proxy solo tiene sentido con un servidor detrás (Vercel). En el build
+// estático de GitHub Pages (DEPLOY_TARGET=pages) no hay adaptador ni funciones
+// de servidor, así que esta ruta se pre-renderiza con cero páginas (queda
+// excluida del sitio) en vez de fallar el build por falta de adaptador.
+export const prerender = import.meta.env.PAGES
+
+export async function getStaticPaths() {
+  return []
+}
 
 const DEFAULT_CMS_ORIGIN = 'https://cms.luisdiegoguillen.com'
 
