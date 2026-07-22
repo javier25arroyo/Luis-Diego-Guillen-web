@@ -10,6 +10,7 @@ services:
     volumes:
       - ./wordpress:/var/www/html
       - ./wordpress-config/php.ini:/usr/local/etc/php/conf.d/custom.ini
+      - ./wordpress-config/mu-plugins:/var/www/html/wp-content/mu-plugins
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
@@ -33,6 +34,7 @@ services:
     user: "33:33"
     volumes:
       - ./wordpress:/var/www/html
+      - ./wordpress-config/mu-plugins:/var/www/html/wp-content/mu-plugins
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
