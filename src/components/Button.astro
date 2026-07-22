@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import { withBase } from '../lib/base'
 
 interface Props {
   variant?: 'primary' | 'ghost' | 'link'
@@ -16,7 +17,7 @@ const classes = `btn btn-${variant} ${cls}`.trim()
 
 {
   href ? (
-    <a href={href} class={classes} style={style}>
+    <a href={withBase(href)} class={classes} style={style}>
       <slot />
       {icon && <Icon name={icon} size={16} />}
     </a>

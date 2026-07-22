@@ -2,6 +2,7 @@
 import Eyebrow from './Eyebrow.astro'
 import PH from './PH.astro'
 import { repository } from '../cms'
+import { withBase } from '../lib/base'
 
 const site = await repository.getSiteContent()
 ---
@@ -12,6 +13,6 @@ const site = await repository.getSiteContent()
     <Eyebrow class="mb-2">Acerca del autor</Eyebrow>
     <h4 class="display-s mb-2">{site.author.name}</h4>
     <p class="text-ink-2 text-sm leading-relaxed mb-3">{site.author.intro[0]}</p>
-    <a class="btn-link link-draw" href="/autor">Conocer al autor →</a>
+    <a class="btn-link link-draw" href={withBase('/autor')}>Conocer al autor →</a>
   </div>
 </div>

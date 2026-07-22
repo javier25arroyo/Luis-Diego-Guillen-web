@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import type { Publication } from '../cms/types'
+import { withBase } from '../lib/base'
 
 interface Props {
   pub: Publication
@@ -10,7 +11,7 @@ interface Props {
 const { pub, href } = Astro.props
 ---
 
-<a href={href} class="text-left group block" data-cat={pub.cat}>
+<a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>
   <div class="relative overflow-hidden rounded-token mb-3" style="aspect-ratio:2/3;box-shadow:0 14px 30px -16px var(--hairline)">
     <div
       class="ph absolute inset-0 !rounded-none flex-col gap-2 p-5 justify-end items-start"
