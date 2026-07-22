@@ -2,6 +2,7 @@
 import Icon from './Icon.astro'
 import Eyebrow from './Eyebrow.astro'
 import { emphasize } from '../lib/emphasis'
+import { withBase } from '../lib/base'
 import type { SiteContent } from '../cms/site-content'
 
 interface Props {
@@ -20,7 +21,7 @@ const { site } = Astro.props
         <p class="site-footer__summary" set:html={emphasize(site.footer.summary)}></p>
       </div>
       <div class="site-footer__actions" aria-label="Acciones principales">
-        <a class="site-footer__button" href="/suscribase">
+        <a class="site-footer__button" href={withBase('/suscribase')}>
           {site.footer.subscribeLabel}
           <Icon name="arrow" size={16} />
         </a>
@@ -34,7 +35,7 @@ const { site } = Astro.props
     <div class="site-footer__features" aria-label="Áreas destacadas">
       {
         site.footer.features.map((feature) => (
-          <a class="site-footer__feature" href={feature.to}>
+          <a class="site-footer__feature" href={withBase(feature.to)}>
             <span class="site-footer__feature-icon">
               <Icon name={feature.icon} size={16} />
             </span>
@@ -46,7 +47,7 @@ const { site } = Astro.props
 
     <div class="site-footer__grid">
       <div class="site-footer__brand">
-        <a class="site-footer__brand-name" href="/">{site.siteName}</a>
+        <a class="site-footer__brand-name" href={withBase('/')}>{site.siteName}</a>
         <p>{site.roles}</p>
         <a class="site-footer__mail" href={`mailto:${site.email}`}>
           <Icon name="mail" size={14} />
@@ -61,7 +62,7 @@ const { site } = Astro.props
             <ul class="site-footer__list">
               {column.links.map((link) => (
                 <li>
-                  <a class="site-footer__link" href={link.to}>
+                  <a class="site-footer__link" href={withBase(link.to)}>
                     {link.label}
                   </a>
                 </li>

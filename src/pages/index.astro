@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../lib/base'
 import Layout from '../layouts/Layout.astro'
 import Section from '../components/Section.astro'
 import Reveal from '../components/Reveal.astro'
@@ -41,12 +42,12 @@ const heroTitleHtml = site.home.heroTitle
         <Reveal delay={240}>
           <div class="flex flex-wrap gap-3">
             <Button icon="arrow" href="/articulos">Explorar artículos</Button>
-            <Button variant="ghost" href="/summa"><span set:html={emphasize(site.home.summaTitle)}></span></Button>
+            <Button variant="ghost" href={withBase('/summa')}><span set:html={emphasize(site.home.summaTitle)}></span></Button>
           </div>
         </Reveal>
       </div>
       <Reveal delay={200}>
-        <a class="relative text-left w-full block" href={`/articulos/${site.home.heroFeaturedSlug}`}>
+        <a class="relative text-left w-full block" href={withBase(`/articulos/${site.home.heroFeaturedSlug}`)}>
           <PH label={site.home.heroImageLabel} ratio="3/4" />
           <div class="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
             <div class="font-mono text-muted" style="font-size:10px">EN PORTADA</div>
@@ -133,7 +134,7 @@ const heroTitleHtml = site.home.heroTitle
           set:html={emphasize(site.home.summaLead)}
         ></p>
         <div>
-          <a class="btn" style="background:var(--accent);color:var(--page)" href="/summa">
+          <a class="btn" style="background:var(--accent);color:var(--page)" href={withBase('/summa')}>
             Conocer el proyecto <Icon name="arrow" size={16} />
           </a>
         </div>
@@ -141,7 +142,7 @@ const heroTitleHtml = site.home.heroTitle
       <div class="grid grid-cols-2 gap-px" style="background:color-mix(in oklab, var(--page) 10%, transparent)">
         {
           site.summa.areas.slice(0, 4).map((s, idx) => (
-            <a class="bg-ink-block p-7 text-left transition-colors block" style="background:var(--ink)" href="/summa">
+            <a class="bg-ink-block p-7 text-left transition-colors block" style="background:var(--ink)" href={withBase('/summa')}>
               <span class="font-mono block mb-2" style="font-size:10px;color:var(--accent-soft)">
                 0{idx + 1}
               </span>
@@ -163,7 +164,7 @@ const heroTitleHtml = site.home.heroTitle
         {
           podcasts.slice(0, 3).map((it) => (
             <li>
-              <a class="w-full text-left py-5 border-t border-hair-soft flex items-center gap-5 group" href={`/podcasts/${it.slug}`}>
+              <a class="w-full text-left py-5 border-t border-hair-soft flex items-center gap-5 group" href={withBase(`/podcasts/${it.slug}`)}>
                 <div
                   class="shrink-0 w-12 h-12 rounded-token flex items-center justify-center border border-hair text-accent transition-colors group-hover:bg-accent group-hover:text-onaccent"
                   style="background:var(--surface)"
@@ -191,7 +192,7 @@ const heroTitleHtml = site.home.heroTitle
         {
           multimedia.slice(0, 3).map((it) => (
             <li>
-              <a class="w-full text-left py-5 border-t border-hair-soft flex items-center gap-5 group" href={`/multimedia/${it.slug}`}>
+              <a class="w-full text-left py-5 border-t border-hair-soft flex items-center gap-5 group" href={withBase(`/multimedia/${it.slug}`)}>
                 <div
                   class="shrink-0 w-12 h-12 rounded-token flex items-center justify-center border border-hair text-accent transition-colors group-hover:bg-accent group-hover:text-onaccent"
                   style="background:var(--surface)"

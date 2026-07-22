@@ -1,4 +1,5 @@
 ---
+import { withBase } from '../../lib/base'
 import Layout from '../../layouts/Layout.astro'
 import Section from '../../components/Section.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
@@ -10,6 +11,12 @@ import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
 import Related from '../../components/Related.astro'
 import { repository } from '../../cms'
+
+export const prerender = true
+export async function getStaticPaths() {
+  const items = await repository.getArticles()
+  return items.map((it) => ({ params: { slug: it.slug } }))
+}
 
 const { slug } = Astro.params
 const articles = await repository.getArticles()
@@ -96,7 +103,7 @@ const related = article ? articles.filter((x) => x.id !== article.id).slice(0, 3
         <Eyebrow class="mb-5">Error 404</Eyebrow>
         <h1 class="display-l mb-6">Artículo no encontrado</h1>
         <p class="text-ink-2 mb-8">El artículo que busca no existe o fue movido.</p>
-        <a class="btn btn-primary" href="/articulos">
+        <a class="btn btn-primary" href={withBase('/articulos')}>
           Ver todos los artículos <Icon name="arrow" size={16} />
         </a>
       </Section>

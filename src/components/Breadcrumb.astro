@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../lib/base'
+
 interface BreadcrumbItem {
   label: string
   to?: string
@@ -16,7 +18,7 @@ const { items } = Astro.props
     items.map((it, i) => (
       <span class="flex items-center gap-2">
         {it.to ? (
-          <a class="link-draw text-ink-2" href={it.to}>
+          <a class="link-draw text-ink-2" href={withBase(it.to)}>
             {it.label}
           </a>
         ) : (

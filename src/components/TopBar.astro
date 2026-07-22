@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro'
+import { withBase } from '../lib/base'
 import type { SiteContent } from '../cms/site-content'
 
 interface Props {
@@ -16,7 +17,7 @@ const { site } = Astro.props
       <span class="hidden sm:inline">{site.email}</span>
     </div>
     <div class="flex items-center gap-4">
-      <form action="/articulos" method="get" class="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style="background:var(--page)">
+      <form action={withBase('/articulos')} method="get" class="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style="background:var(--page)">
         <button type="submit" aria-label="Buscar">
           <Icon name="search" size={13} class="text-muted" />
         </button>
@@ -40,8 +41,8 @@ const { site } = Astro.props
         <span data-icon="moon" hidden><Icon name="moon" size={15} /></span>
         <span data-icon="spark"><Icon name="spark" size={15} /></span>
       </button>
-      <a class="nav-link" style="font-size:12px" href="/politica">Política del sitio</a>
-      <a class="btn btn-primary" style="padding:0.4em 1em;font-size:12px" href="/suscribase">Suscríbase</a>
+      <a class="nav-link" style="font-size:12px" href={withBase('/politica')}>Política del sitio</a>
+      <a class="btn btn-primary" style="padding:0.4em 1em;font-size:12px" href={withBase('/suscribase')}>Suscríbase</a>
     </div>
   </div>
 </div>

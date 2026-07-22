@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro'
 import Eyebrow from './Eyebrow.astro'
+import { withBase } from '../lib/base'
 
 interface Props {
   eyebrow?: string
@@ -19,7 +20,7 @@ const { eyebrow, titleHtml, action, actionHref } = Astro.props
   </div>
   {
     action && (
-      <a class="btn-link link-draw flex items-center gap-2 pb-1" href={actionHref}>
+      <a class="btn-link link-draw flex items-center gap-2 pb-1" href={withBase(actionHref)}>
         {action} <Icon name="arrow" size={16} />
       </a>
     )

@@ -1,0 +1,63 @@
+name: Spike GitHub Pages (BKL-05)
+
+# Spike de viabilidad de GitHub Pages: construye el sitio en modo estático (SSG)
+# y lo publica en un entorno de Pages de prueba, sin afectar www.
+#
+# Requisito único (una vez): en Settings → Pages, elegir Source = "GitHub Actions".
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/bkl-05-github-pages-spike]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build estático para GitHub Pages
+        run: pnpm build
+        env:
+          DEPLOY_TARGET: pages
+          PAGES_BASE: /Luis-Diego-Guillen-web
+          PAGES_SITE: https://javier25arroyo.github.io
+          # El spike usa contenido MDX local. Para probar contra WordPress real
+          # (cuando BKL-03 esté listo), definir:
+          #   VITE_CMS: wordpress
+          #   VITE_WORDPRESS_API_URL: https://cms.luisdiegoguillen.com/wp-json/wp/v2
+          VITE_CMS: mdx
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
