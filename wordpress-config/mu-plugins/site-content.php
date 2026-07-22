@@ -265,93 +265,118 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
 // -----------------------------------------------------------------------
 // REST bridge: expose the Meta Box values on `page` responses under the
 // same `acf` key the frontend adapter expects (see wordpress.ts).
+//
+// Field type per key — the single list the REST callback loops over.
+// Keep in sync with the `rwmb_meta_boxes` field definitions above.
 // -----------------------------------------------------------------------
+const SITE_SETTINGS_FIELD_TYPES = [
+    'site_name' => 'simple',
+    'roles' => 'simple',
+    'tagline' => 'simple',
+    'email' => 'simple',
+    'license' => 'simple',
+    'nav_items' => 'group',
+    'home_hero_eyebrow' => 'simple',
+    'home_hero_title' => 'simple',
+    'home_hero_lead' => 'simple',
+    'home_featured_title' => 'simple',
+    'home_featured_slug' => 'simple',
+    'home_image_label' => 'simple',
+    'home_news' => 'group',
+    'home_stats' => 'group',
+    'home_articles_eyebrow' => 'simple',
+    'home_publications_eyebrow' => 'simple',
+    'home_summa_eyebrow' => 'simple',
+    'home_summa_title' => 'simple',
+    'home_summa_lead' => 'simple',
+    'home_podcasts_eyebrow' => 'simple',
+    'home_multimedia_eyebrow' => 'simple',
+    'home_newsletter_eyebrow' => 'simple',
+    'home_newsletter_title' => 'simple',
+    'home_newsletter_lead' => 'simple',
+    'author_eyebrow' => 'simple',
+    'author_name' => 'simple',
+    'author_intro' => 'text_list',
+    'author_stats' => 'group',
+    'author_signature' => 'simple',
+    'author_portrait_label' => 'simple',
+    'author_gallery_labels' => 'text_list',
+    'author_articles_cta' => 'simple',
+    'author_publications_cta' => 'simple',
+    'summa_eyebrow' => 'simple',
+    'summa_title' => 'simple',
+    'summa_intro' => 'simple',
+    'summa_areas' => 'group',
+    'summa_resources_title' => 'simple',
+    'footer_eyebrow' => 'simple',
+    'footer_summary' => 'simple',
+    'footer_features' => 'group',
+    'footer_subscribe_label' => 'simple',
+    'footer_email_label' => 'simple',
+    'footer_legal' => 'simple',
+    'footer_integrity' => 'simple',
+    'contact_eyebrow' => 'simple',
+    'contact_title' => 'simple',
+    'contact_intro' => 'simple',
+    'contact_policy' => 'simple',
+];
+
+function site_settings_meta_simple(string $key, int $post_id)
+{
+    $value = rwmb_meta($key, [], $post_id);
+    return is_string($value) ? trim($value) : $value;
+}
+
+function site_settings_meta_group_list(string $key, int $post_id): array
+{
+    $rows = rwmb_meta($key, ['type' => 'group'], $post_id);
+    return is_array($rows) ? array_values($rows) : [];
+}
+
+function site_settings_meta_text_list(string $key, int $post_id): array
+{
+    $rows = rwmb_meta($key, [], $post_id);
+    return is_array($rows) ? array_values(array_filter($rows, fn ($v) => $v !== '' && $v !== null)) : [];
+}
+
+function site_settings_meta_footer_columns(int $post_id): array
+{
+    return array_map(function ($col) {
+        return [
+            'title' => $col['title'] ?? '',
+            'links' => isset($col['links']) && is_array($col['links']) ? array_values($col['links']) : [],
+        ];
+    }, site_settings_meta_group_list('footer_columns', $post_id));
+}
+
+function get_site_settings_for_rest(int $post_id): array
+{
+    $settings = [];
+
+    foreach (SITE_SETTINGS_FIELD_TYPES as $key => $type) {
+        $settings[$key] = match ($type) {
+            'group' => site_settings_meta_group_list($key, $post_id),
+            'text_list' => site_settings_meta_text_list($key, $post_id),
+            default => site_settings_meta_simple($key, $post_id),
+        };
+    }
+
+    $settings['footer_columns'] = site_settings_meta_footer_columns($post_id);
+
+    return $settings;
+}
+
 add_action('rest_api_init', function () {
     // Priority 100: must run after ACF's own rest_api_init registration so
     // ours wins the `acf` field on `page` (ACF registers an empty one there
     // since no ACF field group targets `page`).
     register_rest_field('page', 'acf', [
         'get_callback' => function ($post_arr) {
-            $post_id = $post_arr['id'];
-
             if (!function_exists('rwmb_meta')) {
                 return new stdClass();
             }
 
-            $simple = function (string $key) use ($post_id) {
-                $value = rwmb_meta($key, [], $post_id);
-                return is_string($value) ? trim($value) : $value;
-            };
-
-            $group_list = function (string $key) use ($post_id) {
-                $rows = rwmb_meta($key, ['type' => 'group'], $post_id);
-                return is_array($rows) ? array_values($rows) : [];
-            };
-
-            $text_list = function (string $key) use ($post_id) {
-                $rows = rwmb_meta($key, [], $post_id);
-                return is_array($rows) ? array_values(array_filter($rows, fn ($v) => $v !== '' && $v !== null)) : [];
-            };
-
-            $footer_columns = array_map(function ($col) {
-                return [
-                    'title' => $col['title'] ?? '',
-                    'links' => isset($col['links']) && is_array($col['links']) ? array_values($col['links']) : [],
-                ];
-            }, $group_list('footer_columns'));
-
-            return [
-                'site_name' => $simple('site_name'),
-                'roles' => $simple('roles'),
-                'tagline' => $simple('tagline'),
-                'email' => $simple('email'),
-                'license' => $simple('license'),
-                'nav_items' => $group_list('nav_items'),
-                'home_hero_eyebrow' => $simple('home_hero_eyebrow'),
-                'home_hero_title' => $simple('home_hero_title'),
-                'home_hero_lead' => $simple('home_hero_lead'),
-                'home_featured_title' => $simple('home_featured_title'),
-                'home_featured_slug' => $simple('home_featured_slug'),
-                'home_image_label' => $simple('home_image_label'),
-                'home_news' => $group_list('home_news'),
-                'home_stats' => $group_list('home_stats'),
-                'home_articles_eyebrow' => $simple('home_articles_eyebrow'),
-                'home_publications_eyebrow' => $simple('home_publications_eyebrow'),
-                'home_summa_eyebrow' => $simple('home_summa_eyebrow'),
-                'home_summa_title' => $simple('home_summa_title'),
-                'home_summa_lead' => $simple('home_summa_lead'),
-                'home_podcasts_eyebrow' => $simple('home_podcasts_eyebrow'),
-                'home_multimedia_eyebrow' => $simple('home_multimedia_eyebrow'),
-                'home_newsletter_eyebrow' => $simple('home_newsletter_eyebrow'),
-                'home_newsletter_title' => $simple('home_newsletter_title'),
-                'home_newsletter_lead' => $simple('home_newsletter_lead'),
-                'author_eyebrow' => $simple('author_eyebrow'),
-                'author_name' => $simple('author_name'),
-                'author_intro' => $text_list('author_intro'),
-                'author_stats' => $group_list('author_stats'),
-                'author_signature' => $simple('author_signature'),
-                'author_portrait_label' => $simple('author_portrait_label'),
-                'author_gallery_labels' => $text_list('author_gallery_labels'),
-                'author_articles_cta' => $simple('author_articles_cta'),
-                'author_publications_cta' => $simple('author_publications_cta'),
-                'summa_eyebrow' => $simple('summa_eyebrow'),
-                'summa_title' => $simple('summa_title'),
-                'summa_intro' => $simple('summa_intro'),
-                'summa_areas' => $group_list('summa_areas'),
-                'summa_resources_title' => $simple('summa_resources_title'),
-                'footer_eyebrow' => $simple('footer_eyebrow'),
-                'footer_summary' => $simple('footer_summary'),
-                'footer_features' => $group_list('footer_features'),
-                'footer_columns' => $footer_columns,
-                'footer_subscribe_label' => $simple('footer_subscribe_label'),
-                'footer_email_label' => $simple('footer_email_label'),
-                'footer_legal' => $simple('footer_legal'),
-                'footer_integrity' => $simple('footer_integrity'),
-                'contact_eyebrow' => $simple('contact_eyebrow'),
-                'contact_title' => $simple('contact_title'),
-                'contact_intro' => $simple('contact_intro'),
-                'contact_policy' => $simple('contact_policy'),
-            ];
+            return get_site_settings_for_rest($post_arr['id']);
         },
         'schema' => null,
     ]);
