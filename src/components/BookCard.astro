@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro'
+import type { Publication } from '../cms/types'
+import { withBase } from '../lib/base'
+
+interface Props {
+  pub: Publication
+  href: string
+}
+
+const { pub, href } = Astro.props
+---
+
+<a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>
+  <div class="relative overflow-hidden rounded-token mb-3" style="aspect-ratio:2/3;box-shadow:0 14px 30px -16px var(--hairline)">
+    <div
+      class="ph absolute inset-0 !rounded-none flex-col gap-2 p-5 justify-end items-start"
+      style="background:linear-gradient(160deg, #2c2922 0%, #1C1A17 100%)"
+    >
+      <span class="font-display" style="font-size:1.05rem;color:var(--page);line-height:1.15">{pub.title}</span>
+      <span class="font-mono" style="font-size:9px;color:color-mix(in oklab, var(--page) 50%, transparent)">{pub.year}</span>
+    </div>
+    <div
+      class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+      style="background:color-mix(in oklab, var(--accent) 92%, transparent)"
+    >
+      <span class="flex items-center gap-2 font-mono" style="font-size:12px;color:var(--page);letter-spacing:0.05em">
+        Ver ficha <Icon name="arrow" size={14} />
+      </span>
+    </div>
+  </div>
+  <span class="font-mono text-muted block" style="font-size:10px">{pub.genre}</span>
+  <span class="display-s block mt-1 group-hover:text-accent" style="font-size:1rem;transition:color 200ms">{pub.title}</span>
+</a>

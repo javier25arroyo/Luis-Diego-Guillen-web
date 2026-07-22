@@ -1,0 +1,14 @@
+---
+import MediaDetailView from '../../components/MediaDetailView.astro'
+import { repository } from '../../cms'
+
+export const prerender = true
+export async function getStaticPaths() {
+  const items = await repository.getPodcasts()
+  return items.map((it) => ({ params: { slug: it.slug } }))
+}
+
+const { slug } = Astro.params
+---
+
+<MediaDetailView kind="podcast" slug={slug} />

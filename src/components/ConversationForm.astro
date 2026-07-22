@@ -1,0 +1,41 @@
+---
+import Button from './Button.astro'
+import Eyebrow from './Eyebrow.astro'
+---
+
+<div class="bg-surface-2 rounded-token p-8 border border-hair-soft" data-conversation-form>
+  <Eyebrow class="mb-3">Conversemos</Eyebrow>
+  <h4 class="display-m mb-2">Dialogue con el autor</h4>
+  <p class="text-ink-2 text-sm mb-6 measure">
+    El desacuerdo razonado es bienvenido. Comparta su lectura, su pregunta o su crítica.
+  </p>
+  <div class="font-mono text-sm text-accent py-4" data-success hidden>
+    ✓ Recibido. Gracias por escribir — recibirá una confirmación por correo.
+  </div>
+  <form class="grid gap-4" data-form>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <input class="field" placeholder="Nombre o seudónimo" required />
+      <input class="field" type="email" placeholder="Correo electrónico" required />
+    </div>
+    <textarea class="field" rows="3" placeholder="Su mensaje" required></textarea>
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <label class="flex items-center gap-2 text-sm text-ink-2">
+        <input type="checkbox" required /> Acepto la política de privacidad
+      </label>
+      <Button type="submit" icon="arrow">Enviar</Button>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.querySelectorAll('[data-conversation-form]').forEach((root) => {
+    const form = root.querySelector('[data-form]') as HTMLFormElement | null
+    const success = root.querySelector('[data-success]') as HTMLElement | null
+    if (!form || !success) return
+    form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      form.hidden = true
+      success.hidden = false
+    })
+  })
+</script>

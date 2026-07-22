@@ -1,0 +1,130 @@
+---
+import { withBase } from '../../lib/base'
+import Layout from '../../layouts/Layout.astro'
+import Section from '../../components/Section.astro'
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import Eyebrow from '../../components/Eyebrow.astro'
+import Icon from '../../components/Icon.astro'
+import PH from '../../components/PH.astro'
+import Reveal from '../../components/Reveal.astro'
+import ConversationForm from '../../components/ConversationForm.astro'
+import PrevNext from '../../components/PrevNext.astro'
+import { repository } from '../../cms'
+
+export const prerender = true
+export async function getStaticPaths() {
+  const items = await repository.getPublications()
+  return items.map((it) => ({ params: { slug: it.slug } }))
+}
+
+const { slug } = Astro.params
+const publications = await repository.getPublications()
+const pub = publications.find((p) => p.slug === slug) ?? null
+
+if (!pub) {
+  Astro.response.status = 404
+}
+
+const idx = pub ? publications.findIndex((p) => p.slug === pub.slug) : -1
+const prev = pub ? publications[(idx - 1 + publications.length) % publications.length] : null
+const next = pub ? publications[(idx + 1) % publications.length] : null
+
+const meta: [string, string | number][] = pub
+  ? [
+      ['Género', pub.genre],
+      ['Editorial', pub.publisher],
+      ['Año', pub.year],
+      ['Páginas', pub.pages],
+    ]
+  : []
+if (pub?.awards) meta.push(['Galardones', pub.awards])
+---
+
+{
+  pub ? (
+    <Layout
+      title={`${pub.title} — Luis Diego Guillén`}
+      ogTitle={pub.title}
+      ogDescription={pub.backcover}
+      description={pub.backcover}
+    >
+      <Section class="pt-14 pb-6">
+        <Breadcrumb
+          items={[
+            { label: 'Inicio', to: '/' },
+            { label: 'Publicaciones', to: '/publicaciones' },
+            { label: pub.title },
+          ]}
+        />
+      </Section>
+      <Section class="pb-16">
+        <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
+          <Reveal>
+            <div class="lg:sticky" style="top:90px">
+              <div class="rounded-token overflow-hidden" style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)">
+                <PH
+                  label="portada"
+                  ratio="2/3"
+                  class="h-full !rounded-none"
+                  style="background:linear-gradient(160deg, #2c2922 0%, #1C1A17 100%)"
+                />
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <Eyebrow class="mb-5">{pub.genre}</Eyebrow>
+            <h1 class="display-l mb-6">{pub.title}</h1>
+            {pub.review && (
+              <p class="lede measure mb-8" style="font-style:italic">
+                {pub.review}
+              </p>
+            )}
+            <div class="prose">
+              <p>{pub.backcover}</p>
+            </div>
+            <dl class="grid sm:grid-cols-2 gap-px mt-10 rounded-token overflow-hidden" style="background:var(--hairline)">
+              {meta.map(([k, v]) => (
+                <div class="bg-surface p-5">
+                  <dt class="font-mono text-muted mb-1" style="font-size:10px">
+                    {String(k).toUpperCase()}
+                  </dt>
+                  <dd class="display-s" style="font-size:1.05rem">
+                    {v}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </Section>
+      <Section class="pb-4 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <ConversationForm />
+        </div>
+      </Section>
+      {prev && next && publications.length > 1 && (
+        <Section class="pb-24 max-w-4xl">
+          <div class="mx-auto" style="max-width:var(--measure)">
+            <PrevNext
+              prevLabel={prev.title}
+              nextLabel={next.title}
+              prevHref={`/publicaciones/${prev.slug}`}
+              nextHref={`/publicaciones/${next.slug}`}
+            />
+          </div>
+        </Section>
+      )}
+    </Layout>
+  ) : (
+    <Layout title="Publicación no encontrada — Luis Diego Guillén">
+      <Section class="pt-24 pb-24 text-center">
+        <Eyebrow class="mb-5">Error 404</Eyebrow>
+        <h1 class="display-l mb-6">Publicación no encontrada</h1>
+        <p class="text-ink-2 mb-8">La publicación que busca no existe o fue movida.</p>
+        <a class="btn btn-primary" href={withBase('/publicaciones')}>
+          Ver todas las publicaciones <Icon name="arrow" size={16} />
+        </a>
+      </Section>
+    </Layout>
+  )
+}

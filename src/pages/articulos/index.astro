@@ -1,0 +1,79 @@
+---
+import { withBase } from '../../lib/base'
+import Layout from '../../layouts/Layout.astro'
+import Section from '../../components/Section.astro'
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import Eyebrow from '../../components/Eyebrow.astro'
+import ContentCard from '../../components/ContentCard.astro'
+import Reveal from '../../components/Reveal.astro'
+import { repository } from '../../cms'
+
+const q = (Astro.url.searchParams.get('q') ?? '').trim()
+const allArticles = await repository.getArticles()
+
+const needle = q.toLowerCase()
+const filtered = needle
+  ? allArticles.filter(
+      (a) => a.title.toLowerCase().includes(needle) || a.excerpt.toLowerCase().includes(needle),
+    )
+  : allArticles
+
+const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category)))]
+---
+
+<Layout title="Artículos — Luis Diego Guillén" ogTitle="Artículos" ogDescription="Lecturas">
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos' }]} />
+  </Section>
+  <Section class="pb-10">
+    <Eyebrow class="mb-5">Lecturas</Eyebrow>
+    <h1 class="display-l mb-8">Artículos</h1>
+    {
+      q && (
+        <div class="flex items-center gap-3 mb-6 text-sm text-ink-2">
+          <span>
+            Resultados para <strong class="text-ink">&ldquo;{q}&rdquo;</strong> ({filtered.length})
+          </span>
+          <a class="btn-link" href={withBase('/articulos')}>Quitar búsqueda</a>
+        </div>
+      )
+    }
+    <div class="flex flex-wrap gap-2.5">
+      {
+        cats.map((c, i) => (
+          <button class:list={['chip', { 'chip-active': i === 0 }]} data-chip data-value={c === 'Todos' ? '__all__' : c}>
+            {c}
+          </button>
+        ))
+      }
+    </div>
+  </Section>
+  <Section class="pb-12">
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid>
+      {
+        filtered.map((a, i) => (
+          <Reveal delay={(i % 3) * 70} class="reveal-item" data-cat={a.category}>
+            <ContentCard item={a} kind="articulo" href={`/articulos/${a.slug}`} />
+          </Reveal>
+        ))
+      }
+    </div>
+    <div class="text-center py-16 text-ink-2" data-empty hidden>
+      No hay artículos que coincidan{q ? ` con “${q}”` : ' con este filtro'}.
+    </div>
+    <div data-pager></div>
+  </Section>
+</Layout>
+
+<script>
+  import { setupList } from '../../lib/list-controls'
+  setupList({
+    gridSel: '[data-list-grid]',
+    itemSel: '.reveal-item',
+    pageSize: 9,
+    pagerSel: '[data-pager]',
+    emptySel: '[data-empty]',
+    chipSel: '[data-chip]',
+    matchAttr: 'data-cat',
+  })
+</script>

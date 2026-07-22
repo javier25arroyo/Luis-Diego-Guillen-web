@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro'
+import Eyebrow from './Eyebrow.astro'
+import { emphasize } from '../lib/emphasis'
+import { withBase } from '../lib/base'
+import type { SiteContent } from '../cms/site-content'
+
+interface Props {
+  site: SiteContent
+}
+
+const { site } = Astro.props
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <section class="site-footer__lead" aria-labelledby="footer-title">
+      <div>
+        <Eyebrow class="mb-4 site-footer__eyebrow">{site.footer.eyebrow}</Eyebrow>
+        <h2 id="footer-title" class="site-footer__title">{site.siteName}</h2>
+        <p class="site-footer__summary" set:html={emphasize(site.footer.summary)}></p>
+      </div>
+      <div class="site-footer__actions" aria-label="Acciones principales">
+        <a class="site-footer__button" href={withBase('/suscribase')}>
+          {site.footer.subscribeLabel}
+          <Icon name="arrow" size={16} />
+        </a>
+        <a class="site-footer__button site-footer__button--ghost" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={15} />
+          {site.footer.emailLabel}
+        </a>
+      </div>
+    </section>
+
+    <div class="site-footer__features" aria-label="Áreas destacadas">
+      {
+        site.footer.features.map((feature) => (
+          <a class="site-footer__feature" href={withBase(feature.to)}>
+            <span class="site-footer__feature-icon">
+              <Icon name={feature.icon} size={16} />
+            </span>
+            <span>{feature.label}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="site-footer__brand-name" href={withBase('/')}>{site.siteName}</a>
+        <p>{site.roles}</p>
+        <a class="site-footer__mail" href={`mailto:${site.email}`}>
+          <Icon name="mail" size={14} />
+          {site.email}
+        </a>
+      </div>
+
+      {
+        site.footer.columns.map((column) => (
+          <nav aria-label={column.title}>
+            <Eyebrow class="mb-4 site-footer__eyebrow">{column.title}</Eyebrow>
+            <ul class="site-footer__list">
+              {column.links.map((link) => (
+                <li>
+                  <a class="site-footer__link" href={withBase(link.to)}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="site-footer__bottom">
+      <div class="site-footer__legal">
+        <p>{site.footer.legal}</p>
+        <p>{site.footer.integrity}</p>
+      </div>
+      <div class="site-footer__license" aria-label="Licencia del contenido">CC BY-NC-ND 4.0</div>
+    </div>
+  </div>
+</footer>

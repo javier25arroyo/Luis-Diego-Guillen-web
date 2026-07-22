@@ -1,0 +1,114 @@
+---
+import { withBase } from '../lib/base'
+import Layout from '../layouts/Layout.astro'
+import Section from './Section.astro'
+import Breadcrumb from './Breadcrumb.astro'
+import Eyebrow from './Eyebrow.astro'
+import Icon from './Icon.astro'
+import PH from './PH.astro'
+import AuthorBox from './AuthorBox.astro'
+import ConversationForm from './ConversationForm.astro'
+import PrevNext from './PrevNext.astro'
+import Related from './Related.astro'
+import { repository } from '../cms'
+
+interface Props {
+  kind: 'podcast' | 'multimedia'
+  slug: string | undefined
+}
+
+const { kind, slug } = Astro.props
+const items = kind === 'podcast' ? await repository.getPodcasts() : await repository.getMultimedia()
+const item = items.find((x) => x.slug === slug) ?? null
+
+if (!item) {
+  Astro.response.status = 404
+}
+
+const idx = item ? items.findIndex((x) => x.slug === item.slug) : -1
+const prev = item ? items[(idx - 1 + items.length) % items.length] : null
+const next = item ? items[(idx + 1) % items.length] : null
+const related = item ? items.filter((x) => x.id !== item.id).slice(0, 3) : []
+const basePath = kind === 'podcast' ? '/podcasts' : '/multimedia'
+const listLabel = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
+---
+
+{
+  item ? (
+    <Layout
+      title={`${item.title} — Luis Diego Guillén`}
+      ogTitle={item.title}
+      ogDescription={item.excerpt}
+      description={item.excerpt}
+    >
+      <Section class="pt-14 pb-6">
+        <Breadcrumb
+          items={[{ label: 'Inicio', to: '/' }, { label: listLabel, to: basePath }, { label: item.title }]}
+        />
+      </Section>
+      <Section class="pb-10 max-w-4xl">
+        <Eyebrow class="mb-5">{item.category}</Eyebrow>
+        <h1 class="display-l mb-6">{item.title}</h1>
+        <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
+          <span>{item.date}</span>
+          <span>{item.duration}</span>
+          <span class="flex items-center gap-1.5">
+            <Icon name={kind === 'podcast' ? 'headphones' : 'play'} size={13} />
+            {item.plays.toLocaleString('es')} reproducciones
+          </span>
+        </div>
+      </Section>
+      <Section class="pb-12 max-w-4xl">
+        <div class="rounded-token overflow-hidden border border-hair" style="background:var(--ink)">
+          <PH
+            label={kind === 'podcast' ? 'audio' : 'video'}
+            ratio={kind === 'podcast' ? '21/6' : '16/9'}
+            class="!rounded-none"
+            style="background:linear-gradient(135deg, #2c2922, #1C1A17)"
+          />
+        </div>
+      </Section>
+      <Section class="pb-12">
+        <div class="prose mx-auto">
+          {item.body ? <div set:html={item.body} /> : <p>{item.excerpt}</p>}
+        </div>
+      </Section>
+      <Section class="pb-12 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <AuthorBox />
+        </div>
+      </Section>
+      <Section class="pb-4 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <ConversationForm />
+        </div>
+      </Section>
+      {prev && next && items.length > 1 && (
+        <Section class="pb-4 max-w-4xl">
+          <div class="mx-auto" style="max-width:var(--measure)">
+            <PrevNext
+              prevLabel={prev.title}
+              nextLabel={next.title}
+              prevHref={`${basePath}/${prev.slug}`}
+              nextHref={`${basePath}/${next.slug}`}
+            />
+          </div>
+        </Section>
+      )}
+      <Section class="pb-24">
+        <Related items={related} basePath={basePath} />
+      </Section>
+    </Layout>
+  ) : (
+    <Layout title="Contenido no encontrado — Luis Diego Guillén">
+      <Section class="pt-24 pb-24 text-center">
+        <Eyebrow class="mb-5">Error 404</Eyebrow>
+        <h1 class="display-l mb-6">Contenido no encontrado</h1>
+        <p class="text-ink-2 mb-8">El contenido que busca no existe o fue movido.</p>
+        <a class="btn btn-primary" href={withBase(basePath)}>
+          Volver a {listLabel} <Icon name="arrow" size={16} />
+        </a>
+      </Section>
+    </Layout>
+  )
+}

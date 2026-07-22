@@ -1,0 +1,49 @@
+---
+import Eyebrow from './Eyebrow.astro'
+import type { NewsItem } from '../cms/site-content'
+
+interface Props {
+  news: NewsItem[]
+}
+
+const { news } = Astro.props
+---
+
+{
+  news.length > 0 && (
+    <div class="lg:hidden border-b border-hair-soft overflow-hidden" style="background:var(--surface-2)" data-news-carousel>
+      <div class="mx-auto flex items-center gap-3 py-2.5" style="max-width:1200px;padding-left:24px;padding-right:24px">
+        <Eyebrow class="shrink-0" style="font-size:9px">
+          Últimas
+        </Eyebrow>
+        <div class="overflow-hidden flex-1">
+          <p
+            class="text-sm text-ink-2 whitespace-nowrap overflow-hidden text-ellipsis"
+            data-news-text
+            style="animation:riseIn 0.5s var(--ease)"
+          >
+            {news[0].text}
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script is:inline define:vars={{ items: news.map((n) => n.text) }}>
+  ;(function () {
+    var root = document.querySelector('[data-news-carousel]')
+    if (!root || !items || items.length < 2) return
+    var el = root.querySelector('[data-news-text]')
+    if (!el) return
+    var i = 0
+    setInterval(function () {
+      i = (i + 1) % items.length
+      el.textContent = items[i]
+      el.style.animation = 'none'
+      // reflow para reiniciar la animación
+      void el.offsetWidth
+      el.style.animation = 'riseIn 0.5s var(--ease)'
+    }, 4500)
+  })()
+</script>

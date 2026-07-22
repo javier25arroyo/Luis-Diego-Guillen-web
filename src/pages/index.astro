@@ -1,0 +1,237 @@
+---
+import { withBase } from '../lib/base'
+import Layout from '../layouts/Layout.astro'
+import Section from '../components/Section.astro'
+import Reveal from '../components/Reveal.astro'
+import Eyebrow from '../components/Eyebrow.astro'
+import Button from '../components/Button.astro'
+import Icon from '../components/Icon.astro'
+import PH from '../components/PH.astro'
+import SectionHead from '../components/SectionHead.astro'
+import ContentCard from '../components/ContentCard.astro'
+import BookCard from '../components/BookCard.astro'
+import { repository } from '../cms'
+import { emphasize } from '../lib/emphasis'
+
+const site = await repository.getSiteContent()
+const [articles, publications, podcasts, multimedia] = await Promise.all([
+  repository.getArticles(),
+  repository.getPublications(),
+  repository.getPodcasts(),
+  repository.getMultimedia(),
+])
+
+const heroTitleHtml = site.home.heroTitle
+  .split('\n')
+  .map((line) => emphasize(line))
+  .join('<br>')
+---
+
+<Layout>
+  {/* Hero */}
+  <Section class="pt-20 pb-16 lg:pt-28 lg:pb-24">
+    <div class="grid lg:grid-cols-[1.25fr_0.75fr] gap-12 items-center">
+      <div>
+        <Reveal><Eyebrow class="mb-6">{site.home.heroEyebrow}</Eyebrow></Reveal>
+        <Reveal delay={80}>
+          <h1 class="display-xl mb-7" set:html={heroTitleHtml}></h1>
+        </Reveal>
+        <Reveal delay={160}>
+          <p class="lede measure mb-9">{site.home.heroLead}</p>
+        </Reveal>
+        <Reveal delay={240}>
+          <div class="flex flex-wrap gap-3">
+            <Button icon="arrow" href="/articulos">Explorar artículos</Button>
+            <Button variant="ghost" href={withBase('/summa')}><span set:html={emphasize(site.home.summaTitle)}></span></Button>
+          </div>
+        </Reveal>
+      </div>
+      <Reveal delay={200}>
+        <a class="relative text-left w-full block" href={withBase(`/articulos/${site.home.heroFeaturedSlug}`)}>
+          <PH label={site.home.heroImageLabel} ratio="3/4" />
+          <div class="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
+            <div class="font-mono text-muted" style="font-size:10px">EN PORTADA</div>
+            <div class="display-s" style="font-size:1rem">{site.home.heroFeaturedTitle}</div>
+          </div>
+        </a>
+      </Reveal>
+    </div>
+  </Section>
+
+  {/* Ticker */}
+  <div class="border-y border-hair-soft" style="background:var(--surface)">
+    <Section class="py-4 flex items-center gap-6 overflow-hidden">
+      <span class="eyebrow shrink-0">Últimas noticias</span>
+      <div class="flex gap-10 overflow-hidden flex-1">
+        {
+          site.home.news.map((n) => (
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-mono text-muted" style="font-size:11px">
+                {n.date}
+              </span>
+              <span class="text-sm text-ink-2">{n.text}</span>
+              <span class="text-muted">·</span>
+            </div>
+          ))
+        }
+      </div>
+    </Section>
+  </div>
+
+  {/* Artículos */}
+  <Section class="py-20">
+    <SectionHead
+      eyebrow={site.home.articlesEyebrow}
+      titleHtml={'Artículos <em class="accent-em">recientes</em>'}
+      action="Ver todos"
+      actionHref="/articulos"
+    />
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+      {
+        articles.slice(0, 3).map((a, i) => (
+          <Reveal delay={i * 80}>
+            <ContentCard item={a} kind="articulo" href={`/articulos/${a.slug}`} />
+          </Reveal>
+        ))
+      }
+    </div>
+  </Section>
+
+  {/* Publicaciones */}
+  <div style="background:var(--surface)" class="border-y border-hair-soft">
+    <Section class="py-20">
+      <SectionHead
+        eyebrow={site.home.publicationsEyebrow}
+        titleHtml={'Publicaciones <em class="accent-em">destacadas</em>'}
+        action="Toda la obra"
+        actionHref="/publicaciones"
+      />
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        {
+          publications.slice(0, 4).map((p, i) => (
+            <Reveal delay={i * 70}>
+              <BookCard pub={p} href={`/publicaciones/${p.slug}`} />
+            </Reveal>
+          ))
+        }
+      </div>
+    </Section>
+  </div>
+
+  {/* Summa feature */}
+  <Section class="py-20">
+    <div class="bg-ink-block rounded-token overflow-hidden grid lg:grid-cols-2" style="color:var(--page)">
+      <div class="p-10 lg:p-14 flex flex-col justify-center">
+        <Eyebrow class="mb-5" style="color:var(--accent-soft)">{site.home.summaEyebrow}</Eyebrow>
+        <h2
+          class="font-display mb-5"
+          style="font-size:clamp(2rem,3.5vw,3rem);line-height:1.08;color:var(--page)"
+          set:html={emphasize(site.home.summaTitle)}
+        ></h2>
+        <p
+          class="leading-relaxed mb-7"
+          style="color:color-mix(in oklab, var(--page) 72%, transparent);max-width:440px"
+          set:html={emphasize(site.home.summaLead)}
+        ></p>
+        <div>
+          <a class="btn" style="background:var(--accent);color:var(--page)" href={withBase('/summa')}>
+            Conocer el proyecto <Icon name="arrow" size={16} />
+          </a>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-px" style="background:color-mix(in oklab, var(--page) 10%, transparent)">
+        {
+          site.summa.areas.slice(0, 4).map((s, idx) => (
+            <a class="bg-ink-block p-7 text-left transition-colors block" style="background:var(--ink)" href={withBase('/summa')}>
+              <span class="font-mono block mb-2" style="font-size:10px;color:var(--accent-soft)">
+                0{idx + 1}
+              </span>
+              <span class="display-s block" style="font-size:1.05rem;color:var(--page)">
+                {s.title}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  {/* Podcasts + Multimedia */}
+  <Section class="py-20 grid lg:grid-cols-2 gap-14">
+    <div>
+      <SectionHead eyebrow={site.home.podcastsEyebrow} titleHtml="Podcasts" action="Todos" actionHref="/podcasts" />
+      <ul class="flex flex-col">
+        {
+          podcasts.slice(0, 3).map((it) => (
+            <li>
+              <a class="w-full text-left py-5 border-t border-hair-soft flex items-center gap-5 group" href={withBase(`/podcasts/${it.slug}`)}>
+                <div
+                  class="shrink-0 w-12 h-12 rounded-token flex items-center justify-center border border-hair text-accent transition-colors group-hover:bg-accent group-hover:text-onaccent"
+                  style="background:var(--surface)"
+                >
+                  <Icon name="headphones" size={18} />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span class="font-mono text-muted block mb-0.5" style="font-size:10px">
+                    {it.category} · {it.duration}
+                  </span>
+                  <span class="display-s block group-hover:text-accent truncate" style="font-size:1.1rem;transition:color 200ms">
+                    {it.title}
+                  </span>
+                </div>
+                <Icon name="arrow" size={18} class="text-muted shrink-0 group-hover:text-accent" style="transition:color 200ms" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div>
+      <SectionHead eyebrow={site.home.multimediaEyebrow} titleHtml="Multimedia" action="Todo" actionHref="/multimedia" />
+      <ul class="flex flex-col">
+        {
+          multimedia.slice(0, 3).map((it) => (
+            <li>
+              <a class="w-full text-left py-5 border-t border-hair-soft flex items-center gap-5 group" href={withBase(`/multimedia/${it.slug}`)}>
+                <div
+                  class="shrink-0 w-12 h-12 rounded-token flex items-center justify-center border border-hair text-accent transition-colors group-hover:bg-accent group-hover:text-onaccent"
+                  style="background:var(--surface)"
+                >
+                  <Icon name="play" size={18} />
+                </div>
+                <div class="flex-1 min-w-0">
+                  <span class="font-mono text-muted block mb-0.5" style="font-size:10px">
+                    {it.category} · {it.duration}
+                  </span>
+                  <span class="display-s block group-hover:text-accent truncate" style="font-size:1.1rem;transition:color 200ms">
+                    {it.title}
+                  </span>
+                </div>
+                <Icon name="arrow" size={18} class="text-muted shrink-0 group-hover:text-accent" style="transition:color 200ms" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </Section>
+
+  {/* Newsletter */}
+  <Section class="pb-24">
+    <div class="bg-surface-2 rounded-token p-10 lg:p-14 text-center border border-hair-soft">
+      <Eyebrow class="mb-4">{site.home.newsletterEyebrow}</Eyebrow>
+      <h2 class="display-l mb-4">{site.home.newsletterTitle}</h2>
+      <p class="text-ink-2 mb-8 mx-auto measure">{site.home.newsletterLead}</p>
+      <form class="flex flex-wrap gap-3 justify-center max-w-md mx-auto" data-newsletter>
+        <input class="field flex-1" type="email" placeholder="Su correo electrónico" style="min-width:220px" required />
+        <Button type="submit">Suscríbase</Button>
+      </form>
+    </div>
+  </Section>
+</Layout>
+
+<script>
+  document.querySelectorAll('[data-newsletter]').forEach((form) => {
+    form.addEventListener('submit', (e) => e.preventDefault())
+  })
+</script>

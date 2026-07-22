@@ -1,0 +1,257 @@
+---
+interface Props {
+  duration?: number
+  delay?: number
+  triggerOnView?: boolean
+  threshold?: number
+  once?: boolean
+  class?: string
+  style?: string
+  strokeWidth?: number
+  label?: string
+  ariaHidden?: boolean
+}
+
+const {
+  duration = 3,
+  delay = 0,
+  triggerOnView = true,
+  threshold = 0.35,
+  once = true,
+  class: cls = '',
+  style = '',
+  strokeWidth = 14,
+  label = 'Firma del autor',
+  ariaHidden = false,
+} = Astro.props
+
+const SIGNATURE_STROKES = [
+  'M244 286 C142 398 149 611 288 686 C421 758 621 610 826 358 C906 260 1004 126 944 91 C880 54 768 187 653 357 C546 515 445 688 282 865 C226 926 202 904 274 849 C394 757 548 656 708 574',
+  'M163 717 C391 657 617 609 844 535 C1033 473 1236 355 1454 146',
+  'M944 226 C841 361 710 548 562 794 C520 864 523 817 590 728 C721 555 827 388 942 126',
+  'M1000 224 L763 560 L1040 309 L852 594 L1182 223 L955 500 L1253 316',
+  'M164 717 C382 693 613 638 845 567 C1038 508 1193 440 1233 446 C1282 454 1194 487 1041 530 C846 586 656 631 492 669',
+  'M934 612 C1067 570 1188 517 1253 469 C1298 436 1283 382 1254 393',
+]
+
+const maskId = 'sig-' + Math.random().toString(36).slice(2, 9)
+const revealStrokeWidth = Math.max(strokeWidth * 1.7, 24)
+const emphasisRevealStrokeWidth = Math.max(strokeWidth * 2, 28)
+const visibleStrokeWidth = strokeWidth * 0.23
+const emphasisVisibleStrokeWidth = strokeWidth * 0.29
+
+const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-stroke-width:${strokeWidth};${style}`
+---
+
+<div
+  class:list={['sig-wrap', cls, { 'no-trigger': !triggerOnView }]}
+  style={wrapStyle}
+  data-signature
+  data-once={once ? 'true' : 'false'}
+  data-threshold={threshold}
+  role="img"
+  aria-label={ariaHidden ? undefined : label}
+  aria-hidden={ariaHidden ? 'true' : undefined}
+>
+  <svg
+    class="sig-svg"
+    viewBox="0 0 1517 1037"
+    xmlns="http://www.w3.org/2000/svg"
+    preserveAspectRatio="xMidYMid meet"
+    focusable="false"
+  >
+    <defs>
+      <mask id={maskId} maskUnits="userSpaceOnUse">
+        <rect width="1517" height="1037" fill="black"></rect>
+        <g class="sig-mask-strokes">
+          {
+            SIGNATURE_STROKES.map((stroke, index) => (
+              <path
+                d={stroke}
+                fill="none"
+                stroke="white"
+                stroke-width={index === 1 || index === 4 ? emphasisRevealStrokeWidth : revealStrokeWidth}
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                pathLength={1000}
+                style={`--i:${index}`}
+              />
+            ))
+          }
+        </g>
+      </mask>
+    </defs>
+
+    <rect class="sig-ink" width="1517" height="1037" fill="currentColor" mask={`url(#${maskId})`}></rect>
+
+    <g class="sig-pen-strokes" aria-hidden="true">
+      {
+        SIGNATURE_STROKES.map((stroke, index) => (
+          <path
+            d={stroke}
+            fill="none"
+            stroke="currentColor"
+            stroke-width={index === 1 || index === 4 ? emphasisVisibleStrokeWidth : visibleStrokeWidth}
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            pathLength={1000}
+            vector-effect="non-scaling-stroke"
+            style={`--i:${index}`}
+          />
+        ))
+      }
+    </g>
+
+    <circle class="sig-pen-tip" r="12" cx="1254" cy="393" fill="currentColor" aria-hidden="true"></circle>
+  </svg>
+</div>
+
+<style>
+  .sig-wrap {
+    --sig-duration: 3s;
+    --sig-delay: 0s;
+    --sig-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --sig-stroke-width: 22;
+    --sig-segment-delay: calc(var(--sig-duration) / 7.5);
+
+    display: inline-block;
+    width: 100%;
+    color: inherit;
+    line-height: 0;
+    user-select: none;
+    contain: paint;
+  }
+
+  .sig-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .sig-ink {
+    opacity: 1;
+    filter: drop-shadow(0 8px 12px color-mix(in oklab, currentColor 16%, transparent));
+  }
+
+  .sig-mask-strokes path,
+  .sig-pen-strokes path {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+
+  .sig-pen-strokes {
+    opacity: 0.92;
+    filter: drop-shadow(0 4px 8px color-mix(in oklab, currentColor 18%, transparent));
+  }
+
+  .sig-pen-tip {
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sig-wrap.in-view .sig-ink {
+    animation: sigInkSettle 420ms var(--sig-ease) calc(var(--sig-delay) + var(--sig-duration) * 0.72) forwards;
+  }
+
+  .sig-wrap.in-view .sig-mask-strokes path,
+  .sig-wrap.in-view .sig-pen-strokes path {
+    animation: sigDraw calc(var(--sig-duration) * 0.52) var(--sig-ease)
+      calc(var(--sig-delay) + (var(--i) * var(--sig-segment-delay))) forwards;
+  }
+
+  .sig-wrap.in-view .sig-pen-tip {
+    animation: sigTip 520ms var(--sig-ease) calc(var(--sig-delay) + var(--sig-duration) * 0.84) forwards;
+  }
+
+  @keyframes sigDraw {
+    from {
+      stroke-dashoffset: 1000;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sigInkSettle {
+    from {
+      filter: drop-shadow(0 8px 14px color-mix(in oklab, currentColor 22%, transparent));
+    }
+    to {
+      filter: drop-shadow(0 3px 5px color-mix(in oklab, currentColor 10%, transparent));
+    }
+  }
+
+  @keyframes sigTip {
+    0% {
+      opacity: 0;
+      transform: translate(-8px, -4px) scale(0.75);
+    }
+    35% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(7px, 3px) scale(0.2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sig-wrap .sig-ink,
+    .sig-wrap .sig-mask-strokes path,
+    .sig-wrap .sig-pen-strokes path,
+    .sig-wrap .sig-pen-tip,
+    .sig-wrap.in-view .sig-ink,
+    .sig-wrap.in-view .sig-mask-strokes path,
+    .sig-wrap.in-view .sig-pen-strokes path,
+    .sig-wrap.in-view .sig-pen-tip {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .sig-wrap .sig-ink {
+      opacity: 1 !important;
+      filter: none !important;
+    }
+
+    .sig-wrap .sig-mask-strokes path,
+    .sig-wrap .sig-pen-strokes path {
+      stroke-dashoffset: 0 !important;
+    }
+
+    .sig-wrap .sig-pen-tip {
+      opacity: 0 !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll('[data-signature]').forEach((el) => {
+    const wrap = el as HTMLElement
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || wrap.classList.contains('no-trigger')) {
+      wrap.classList.add('in-view')
+      return
+    }
+    const once = wrap.dataset.once !== 'false'
+    const threshold = Number(wrap.dataset.threshold || 0.35)
+    try {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              wrap.classList.add('in-view')
+              if (once) observer.disconnect()
+            } else if (!once) {
+              wrap.classList.remove('in-view')
+            }
+          }
+        },
+        { threshold },
+      )
+      observer.observe(wrap)
+    } catch {
+      wrap.classList.add('in-view')
+    }
+  })
+</script>

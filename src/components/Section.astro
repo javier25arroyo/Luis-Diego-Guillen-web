@@ -1,0 +1,12 @@
+---
+interface Props {
+  class?: string
+  style?: string
+}
+
+const { class: cls = '', style = '' } = Astro.props
+---
+
+<section class={`mx-auto ${cls}`} style={`max-width:1200px;padding-left:24px;padding-right:24px;${style}`}>
+  <slot />
+</section>

@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro'
+import { withBase } from '../lib/base'
+
+interface Props {
+  variant?: 'primary' | 'ghost' | 'link'
+  icon?: string
+  class?: string
+  type?: 'button' | 'submit' | 'reset'
+  href?: string
+  style?: string
+}
+
+const { variant = 'primary', icon, class: cls = '', type = 'button', href, style } = Astro.props
+const classes = `btn btn-${variant} ${cls}`.trim()
+---
+
+{
+  href ? (
+    <a href={withBase(href)} class={classes} style={style}>
+      <slot />
+      {icon && <Icon name={icon} size={16} />}
+    </a>
+  ) : (
+    <button type={type} class={classes} style={style}>
+      <slot />
+      {icon && <Icon name={icon} size={16} />}
+    </button>
+  )
+}

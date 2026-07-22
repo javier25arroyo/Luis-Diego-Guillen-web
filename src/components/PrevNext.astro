@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro'
+import { withBase } from '../lib/base'
+
+interface Props {
+  prevHref: string
+  nextHref: string
+  prevLabel?: string
+  nextLabel?: string
+}
+
+const { prevHref, nextHref, prevLabel = 'Anterior', nextLabel = 'Siguiente' } = Astro.props
+---
+
+<div class="flex items-center justify-between gap-4 py-8 border-t border-b border-hair-soft my-12">
+  <a class="flex items-center gap-3 text-left group" href={withBase(prevHref)}>
+    <Icon name="arrowLeft" size={18} class="text-accent" />
+    <span><span class="font-mono text-muted block" style="font-size:10px">{prevLabel}</span></span>
+  </a>
+  <a class="flex items-center gap-3 text-right group" href={withBase(nextHref)}>
+    <span><span class="font-mono text-muted block" style="font-size:10px">{nextLabel}</span></span>
+    <Icon name="arrow" size={18} class="text-accent" />
+  </a>
+</div>

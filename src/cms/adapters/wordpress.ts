@@ -1,0 +1,157 @@
+import type { Article, Multimedia, Podcast, PubCategory, Publication, Review } from '../types'
+import type { ContentRepository } from '../repository'
+import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
+import {
+  mapWordPressArticle,
+  mapWordPressMediaItem,
+  mapWordPressPublication,
+  mapWordPressSiteContent,
+  mapWordPressReview,
+} from './wordpress.mappers'
+import type {
+  WordPressArticleAcf,
+  WordPressMediaAcf,
+  WordPressPost,
+  WordPressPublicationAcf,
+  WordPressSiteContentAcf,
+  WordPressReviewAcf,
+} from './wordpress.types'
+
+type Mapper<TPost, TResult> = (post: TPost) => TResult
+
+const DEFAULT_PER_PAGE = 100
+const SITE_PAGES = ['ajustes-del-sitio', 'configuracion-del-sitio', 'site-settings']
+
+/**
+ * Resuelve la URL base de la REST API para el renderizado en servidor.
+ *
+ * - Absoluta (`https://cms.../wp-json/wp/v2`): se usa tal cual (recomendado, va
+ *   directo al CMS).
+ * - Relativa (`/wp-json/wp/v2`): en SSR no hay origen implícito, así que se
+ *   resuelve contra el origen del sitio para pasar por el proxy de mismo origen
+ *   (`src/pages/wp-json/[...path].ts`). El origen se toma de WORDPRESS_SITE_ORIGIN
+ *   o de VERCEL_URL; en local cae a http://localhost:4321.
+ */
+export function resolveBaseUrl(raw: string): string {
+  const base = raw.replace(/\/$/, '')
+  if (!base || /^https?:\/\//i.test(base)) return base
+
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
+  const vercelUrl = env?.VERCEL_URL
+  const origin =
+    (import.meta.env.WORDPRESS_SITE_ORIGIN as string | undefined) ||
+    (vercelUrl ? `https://${vercelUrl}` : undefined) ||
+    'http://localhost:4321'
+
+  const path = base.startsWith('/') ? base : `/${base}`
+  return `${origin.replace(/\/$/, '')}${path}`
+}
+
+export class WordPressAdapter implements ContentRepository {
+  private baseUrl: string
+
+  constructor(baseUrl = import.meta.env.VITE_WORDPRESS_API_URL ?? '') {
+    this.baseUrl = resolveBaseUrl(baseUrl)
+  }
+
+  async getSiteContent(): Promise<SiteContent> {
+    if (!this.baseUrl) return DEFAULT_SITE_CONTENT
+
+    for (const slug of SITE_PAGES) {
+      try {
+        const posts = await this.request<WordPressPost<WordPressSiteContentAcf>[]>(
+          `pages?_embed=1&slug=${encodeURIComponent(slug)}&per_page=1`,
+        )
+        if (posts[0]) return mapWordPressSiteContent(posts[0])
+      } catch {
+        // Try the next candidate slug.
+      }
+    }
+
+    return DEFAULT_SITE_CONTENT
+  }
+
+  async getArticles(): Promise<Article[]> {
+    return this.getCollection<WordPressPost<WordPressArticleAcf>, Article>('articulo', mapWordPressArticle)
+  }
+
+  async getArticle(slug: string): Promise<Article | null> {
+    return this.getSingle<WordPressPost<WordPressArticleAcf>, Article>('articulo', slug, mapWordPressArticle)
+  }
+
+  async getPublications(cat?: PubCategory): Promise<Publication[]> {
+    const publications = await this.getCollection<WordPressPost<WordPressPublicationAcf>, Publication>(
+      'publicacion',
+      mapWordPressPublication,
+    )
+    return cat ? publications.filter((publication) => publication.cat === cat) : publications
+  }
+
+  async getPublication(slug: string): Promise<Publication | null> {
+    return this.getSingle<WordPressPost<WordPressPublicationAcf>, Publication>(
+      'publicacion',
+      slug,
+      mapWordPressPublication,
+    )
+  }
+
+  async getPodcasts(): Promise<Podcast[]> {
+    return this.getCollection<WordPressPost<WordPressMediaAcf>, Podcast>('podcast', mapWordPressMediaItem)
+  }
+
+  async getPodcast(slug: string): Promise<Podcast | null> {
+    return this.getSingle<WordPressPost<WordPressMediaAcf>, Podcast>('podcast', slug, mapWordPressMediaItem)
+  }
+
+  async getMultimedia(): Promise<Multimedia[]> {
+    return this.getCollection<WordPressPost<WordPressMediaAcf>, Multimedia>('multimedia', mapWordPressMediaItem)
+  }
+
+  async getMultimediaItem(slug: string): Promise<Multimedia | null> {
+    return this.getSingle<WordPressPost<WordPressMediaAcf>, Multimedia>('multimedia', slug, mapWordPressMediaItem)
+  }
+
+  async getReviews(): Promise<Review[]> {
+    return this.getCollection<WordPressPost<WordPressReviewAcf>, Review>('resena', mapWordPressReview)
+  }
+
+  private async getCollection<TPost, TResult>(postType: string, mapper: Mapper<TPost, TResult>): Promise<TResult[]> {
+    if (!this.baseUrl) return []
+
+    try {
+      const posts = await this.request<TPost[]>(`${postType}?_embed=1&per_page=${DEFAULT_PER_PAGE}`)
+      return posts.map(mapper)
+    } catch {
+      return []
+    }
+  }
+
+  private async getSingle<TPost, TResult>(
+    postType: string,
+    slug: string,
+    mapper: Mapper<TPost, TResult>,
+  ): Promise<TResult | null> {
+    if (!this.baseUrl) return null
+
+    try {
+      const posts = await this.request<TPost[]>(
+        `${postType}?_embed=1&slug=${encodeURIComponent(slug)}&per_page=1`,
+      )
+      return posts[0] ? mapper(posts[0]) : null
+    } catch {
+      return null
+    }
+  }
+
+  private async request<T>(path: string): Promise<T> {
+    const response = await fetch(`${this.baseUrl}/${path}`, {
+      headers: { Accept: 'application/json' },
+    })
+
+    if (!response.ok) {
+      throw new Error(`WordPress request failed with status ${response.status}`)
+    }
+
+    return response.json() as Promise<T>
+  }
+}

@@ -1,0 +1,11 @@
+---
+interface Props {
+  active?: boolean
+  class?: string
+  [key: string]: unknown
+}
+
+const { active = false, class: cls = '', ...rest } = Astro.props
+---
+
+<button class={`chip ${active ? 'chip-active' : ''} ${cls}`.trim()} {...rest}><slot /></button>

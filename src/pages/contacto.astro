@@ -1,0 +1,90 @@
+---
+import Layout from '../layouts/Layout.astro'
+import Section from '../components/Section.astro'
+import Breadcrumb from '../components/Breadcrumb.astro'
+import Button from '../components/Button.astro'
+import Eyebrow from '../components/Eyebrow.astro'
+import Icon from '../components/Icon.astro'
+import { repository } from '../cms'
+import { emphasize } from '../lib/emphasis'
+
+const site = await repository.getSiteContent()
+---
+
+<Layout title="Contáctenos — Luis Diego Guillén" ogTitle={site.contact.title} ogDescription={site.contact.eyebrow}>
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Contáctenos' }]} />
+  </Section>
+  <Section class="pb-24 grid lg:grid-cols-[1fr_1.1fr] gap-14">
+    <div>
+      <Eyebrow class="mb-5">{site.contact.eyebrow}</Eyebrow>
+      <h1 class="display-l mb-6">{site.contact.title}</h1>
+      <p class="lede measure mb-8" set:html={emphasize(site.contact.intro)}></p>
+      <div class="flex flex-col gap-4">
+        <div class="flex items-center gap-3 text-ink-2">
+          <Icon name="mail" size={18} class="text-accent" /> {site.email}
+        </div>
+      </div>
+      <div class="mt-10 p-6 bg-surface-2 rounded-token border border-hair-soft">
+        <Eyebrow class="mb-3">Convivencia</Eyebrow>
+        <p class="text-sm text-ink-2 leading-relaxed">{site.contact.policy}</p>
+      </div>
+    </div>
+    <div class="bg-surface border border-hair-soft rounded-token p-8 lg:p-10">
+      <div class="py-16 text-center" data-success hidden>
+        <div class="text-accent font-display mb-3" style="font-size:1.8rem">✓ Mensaje recibido</div>
+        <p class="text-ink-2">Gracias por escribir. Recibirá una confirmación automática en su correo.</p>
+      </div>
+      <form class="grid gap-5" data-form>
+        <div class="grid sm:grid-cols-2 gap-5">
+          <div>
+            <label class="font-mono text-muted block mb-2" style="font-size:11px">NOMBRE O SEUDÓNIMO</label>
+            <input class="field" required />
+          </div>
+          <div>
+            <label class="font-mono text-muted block mb-2" style="font-size:11px">CORREO ELECTRÓNICO</label>
+            <input class="field" type="email" required />
+          </div>
+        </div>
+        <div>
+          <label class="font-mono text-muted block mb-2" style="font-size:11px">MOTIVO DE CONTACTO</label>
+          <select class="field">
+            <option>Comentario sobre un contenido</option>
+            <option>Pregunta al autor</option>
+            <option>Propuesta de colaboración</option>
+            <option>Prensa o medios</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-mono text-muted block mb-2" style="font-size:11px">MENSAJE</label>
+          <textarea class="field" rows="5" required></textarea>
+        </div>
+        <div class="flex items-center gap-3 p-4 rounded-token border border-hair" style="background:var(--page)">
+          <input type="checkbox" id="cap" required />
+          <label for="cap" class="text-sm text-ink-2">No soy un robot <span class="font-mono text-muted">(CAPTCHA)</span></label>
+        </div>
+        <label class="flex items-start gap-2.5 text-sm text-ink-2">
+          <input type="checkbox" required class="mt-1" /> Acepto la política de privacidad y el tratamiento de mis datos
+          conforme a los principios de minimización y confidencialidad.
+        </label>
+        <label class="flex items-start gap-2.5 text-sm text-ink-2">
+          <input type="checkbox" class="mt-1" /> Consiento recibir comunicaciones ocasionales (opcional).
+        </label>
+        <Button type="submit" icon="arrow" class="justify-center">Enviar mensaje</Button>
+      </form>
+    </div>
+  </Section>
+</Layout>
+
+<script>
+  const form = document.querySelector('[data-form]') as HTMLFormElement | null
+  const success = document.querySelector('[data-success]') as HTMLElement | null
+  if (form && success) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      form.hidden = true
+      success.hidden = false
+    })
+  }
+</script>
