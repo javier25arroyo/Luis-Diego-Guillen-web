@@ -1,0 +1,8 @@
+nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+  '@vercel/nft': true
+
+minimumReleaseAge: 0
