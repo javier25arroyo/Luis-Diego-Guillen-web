@@ -6,3 +6,5 @@ allowBuilds:
   '@vercel/nft': true
 
 minimumReleaseAge: 0
+
+verifyDepsBeforeRun: false
