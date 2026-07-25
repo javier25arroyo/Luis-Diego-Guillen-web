@@ -223,7 +223,8 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
       <h2 class="display-l mb-4">{site.home.newsletterTitle}</h2>
       <p class="text-ink-2 mb-8 mx-auto measure">{site.home.newsletterLead}</p>
       <form class="flex flex-wrap gap-3 justify-center max-w-md mx-auto" data-newsletter>
-        <input class="field flex-1" type="email" placeholder="Su correo electrónico" style="min-width:220px" required />
+        <label for="home-newsletter-email" class="sr-only">Su correo electrónico</label>
+        <input id="home-newsletter-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" style="min-width:220px" required />
         <Button type="submit">Suscríbase</Button>
       </form>
     </div>

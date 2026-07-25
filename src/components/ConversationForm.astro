@@ -1,6 +1,12 @@
 ---
 import Button from './Button.astro'
 import Eyebrow from './Eyebrow.astro'
+
+interface Props {
+  idPrefix?: string
+}
+
+const { idPrefix = 'conv' } = Astro.props
 ---
 
 <div class="bg-surface-2 rounded-token p-8 border border-hair-soft" data-conversation-form>
@@ -14,10 +20,17 @@ import Eyebrow from './Eyebrow.astro'
   </div>
   <form class="grid gap-4" data-form>
     <div class="grid sm:grid-cols-2 gap-4">
-      <input class="field" placeholder="Nombre o seudónimo" required />
-      <input class="field" type="email" placeholder="Correo electrónico" required />
+      <div>
+        <label for={`${idPrefix}-name`} class="sr-only">Nombre o seudónimo</label>
+        <input id={`${idPrefix}-name`} name="name" class="field" placeholder="Nombre o seudónimo" required />
+      </div>
+      <div>
+        <label for={`${idPrefix}-email`} class="sr-only">Correo electrónico</label>
+        <input id={`${idPrefix}-email`} name="email" class="field" type="email" placeholder="Correo electrónico" required />
+      </div>
     </div>
-    <textarea class="field" rows="3" placeholder="Su mensaje" required></textarea>
+    <label for={`${idPrefix}-message`} class="sr-only">Su mensaje</label>
+    <textarea id={`${idPrefix}-message`} name="message" class="field" rows="3" placeholder="Su mensaje" required></textarea>
     <div class="flex items-center justify-between flex-wrap gap-3">
       <label class="flex items-center gap-2 text-sm text-ink-2">
         <input type="checkbox" required /> Acepto la política de privacidad

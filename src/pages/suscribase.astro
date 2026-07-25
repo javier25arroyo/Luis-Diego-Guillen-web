@@ -27,7 +27,8 @@ import Eyebrow from '../components/Eyebrow.astro'
         ✓ Suscripción recibida. Revise su correo para confirmar.
       </div>
       <form class="not-prose flex flex-wrap gap-3 mt-6" style="max-width:460px" data-form>
-        <input class="field flex-1" type="email" placeholder="Su correo electrónico" required style="min-width:220px" />
+        <label for="subscribe-email" class="sr-only">Su correo electrónico</label>
+        <input id="subscribe-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" required style="min-width:220px" />
         <Button type="submit">Suscribirme</Button>
       </form>
     </div>
