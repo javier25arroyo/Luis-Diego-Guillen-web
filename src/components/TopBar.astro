@@ -52,23 +52,25 @@ const { site } = Astro.props
   const ICON_FOR = { dark: 'moon', light: 'sun', system: 'spark' } as Record<string, string>
   const SCHEME_LABEL = { dark: 'oscuro', light: 'claro', system: 'automático según el sistema' } as Record<string, string>
 
-  function updateToggles(scheme: string) {
+  function updateToggles(scheme: string, announce = true) {
     const icon = ICON_FOR[scheme] || 'spark'
-    const label = SCHEME_LABEL[scheme] || 'automático según el sistema'
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       btn.querySelectorAll<HTMLElement>('[data-icon]').forEach((span) => {
         span.hidden = span.getAttribute('data-icon') !== icon
       })
       ;(btn as HTMLElement).title = 'Tema: ' + scheme
     })
-    document.querySelectorAll<HTMLElement>('[data-theme-announce]').forEach((el) => {
-      el.textContent = 'Tema: ' + label
-    })
+    if (announce) {
+      const label = SCHEME_LABEL[scheme] || 'automático según el sistema'
+      document.querySelectorAll<HTMLElement>('[data-theme-announce]').forEach((el) => {
+        el.textContent = 'Tema: ' + label
+      })
+    }
   }
 
   const ldg = (window as any).__ldg
   const initial = ldg && ldg.get ? ldg.get().colorScheme : 'system'
-  updateToggles(initial)
+  updateToggles(initial, false)
 
   document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
