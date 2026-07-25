@@ -12,7 +12,12 @@ import { repository } from '../cms'
 const site = await repository.getSiteContent()
 ---
 
-<Layout title={`${site.author.name} — El autor`} ogTitle={site.author.name} ogDescription={site.roles}>
+<Layout
+  title={`${site.author.name} — El autor`}
+  description={site.author.intro[0]}
+  ogTitle={site.author.name}
+  ogDescription={site.roles}
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'El autor' }]} />
   </Section>

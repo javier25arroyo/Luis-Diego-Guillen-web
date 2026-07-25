@@ -14,7 +14,12 @@ const entradas = site.summa.areas.filter((s) => s.kind === 'entrada')
 const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
 ---
 
-<Layout title="Summa Scientiae — Luis Diego Guillén" ogTitle="Summa Scientiae" ogDescription={site.summa.eyebrow}>
+<Layout
+  title="Summa Scientiae — Luis Diego Guillén"
+  description="Summa Scientiae: proyecto de divulgación y alfabetización científica para fortalecer la comprensión pública de la ciencia."
+  ogTitle="Summa Scientiae"
+  ogDescription={site.summa.eyebrow}
+>
   <div class="bg-ink-block" style="color:var(--page)">
     <Section class="pt-14 pb-20">
       <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Summa Scientiae' }]} />

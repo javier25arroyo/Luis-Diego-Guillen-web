@@ -11,7 +11,12 @@ import { emphasize } from '../lib/emphasis'
 const site = await repository.getSiteContent()
 ---
 
-<Layout title="Contáctenos — Luis Diego Guillén" ogTitle={site.contact.title} ogDescription={site.contact.eyebrow}>
+<Layout
+  title="Contáctenos — Luis Diego Guillén"
+  description="Escriba a Luis Diego Guillén para comentarios, preguntas o propuestas de colaboración. El diálogo crítico y el desacuerdo razonado son bienvenidos."
+  ogTitle={site.contact.title}
+  ogDescription={site.contact.eyebrow}
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Contáctenos' }]} />
   </Section>
