@@ -71,10 +71,10 @@ const FONTS_URL =
           'Gris piedra': { page: '#EFEDE8', surface: '#F9F8F5', surface2: '#E6E3DC', hair: 'rgba(28,26,23,0.13)', hairSoft: 'rgba(28,26,23,0.08)' },
         }
         var AC = {
-          '#A8623B': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
-          '#6E7A5E': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
-          '#B5503C': { soft: '#C76A54', deep: '#8E3E2E', darkSoft: '#D88B74' },
-          '#1C1A17': { soft: '#46423a', deep: '#000000', darkSoft: '#6A635A' },
+          '#9d5b37': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
+          '#646e55': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
+          '#af4d3a': { soft: '#cb7460', deep: '#8E3E2E', darkSoft: '#D88B74' },
+          '#6d655a': { soft: '#918a7b', deep: '#2E2A24', darkSoft: '#4A453C' },
         }
         var FONTS = {
           Newsreader: "'Newsreader', Georgia, serif",
@@ -82,7 +82,7 @@ const FONTS_URL =
           Spectral: "'Spectral', Georgia, serif",
           Fraunces: "'Fraunces', Georgia, serif",
         }
-        var DEF = { bgTone: 'Bone cálido', accent: '#A8623B', displayFont: 'Newsreader', radius: 'Recto', colorScheme: 'system' }
+        var DEF = { bgTone: 'Bone cálido', accent: '#9d5b37', displayFont: 'Newsreader', radius: 'Recto', colorScheme: 'system' }
         function load() {
           try {
             var s = localStorage.getItem('ldg-tweaks')
@@ -105,7 +105,7 @@ const FONTS_URL =
             r.setProperty('--surface-2', tone.surface2)
             r.setProperty('--hairline', tone.hair)
             r.setProperty('--hairline-soft', tone.hairSoft)
-            var ac = AC[t.accent] || AC['#A8623B']
+            var ac = AC[t.accent] || AC['#9d5b37']
             r.setProperty('--accent', t.accent)
             r.setProperty('--accent-soft', ac.soft)
             r.setProperty('--accent-deep', ac.deep)
@@ -115,7 +115,7 @@ const FONTS_URL =
             r.removeProperty('--surface-2')
             r.removeProperty('--hairline')
             r.removeProperty('--hairline-soft')
-            var ac2 = AC[t.accent] || AC['#A8623B']
+            var ac2 = AC[t.accent] || AC['#9d5b37']
             r.setProperty('--accent', ac2.soft)
             r.setProperty('--accent-soft', ac2.darkSoft)
             r.setProperty('--accent-deep', t.accent)
