@@ -55,7 +55,7 @@ const articleLd = article
       ogDescription={article.excerpt}
       description={article.excerpt}
     >
-      {articleLd && <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
+      {articleLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos', to: '/articulos' }, { label: article.title }]}
