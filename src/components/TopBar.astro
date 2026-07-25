@@ -41,6 +41,7 @@ const { site } = Astro.props
         <span data-icon="moon" hidden><Icon name="moon" size={15} /></span>
         <span data-icon="spark"><Icon name="spark" size={15} /></span>
       </button>
+      <span class="sr-only" role="status" aria-live="polite" data-theme-announce></span>
       <a class="nav-link" style="font-size:12px" href={withBase('/politica')}>Política del sitio</a>
       <a class="btn btn-primary" style="padding:0.4em 1em;font-size:12px" href={withBase('/suscribase')}>Suscríbase</a>
     </div>
@@ -49,14 +50,19 @@ const { site } = Astro.props
 
 <script>
   const ICON_FOR = { dark: 'moon', light: 'sun', system: 'spark' } as Record<string, string>
+  const SCHEME_LABEL = { dark: 'oscuro', light: 'claro', system: 'automático según el sistema' } as Record<string, string>
 
   function updateToggles(scheme: string) {
     const icon = ICON_FOR[scheme] || 'spark'
+    const label = SCHEME_LABEL[scheme] || 'automático según el sistema'
     document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
       btn.querySelectorAll<HTMLElement>('[data-icon]').forEach((span) => {
         span.hidden = span.getAttribute('data-icon') !== icon
       })
       ;(btn as HTMLElement).title = 'Tema: ' + scheme
+    })
+    document.querySelectorAll<HTMLElement>('[data-theme-announce]').forEach((el) => {
+      el.textContent = 'Tema: ' + label
     })
   }
 
