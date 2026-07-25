@@ -50,7 +50,7 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
         <a class="relative text-left w-full block" href={withBase(`/articulos/${site.home.heroFeaturedSlug}`)}>
           <PH label={site.home.heroImageLabel} ratio="3/4" />
           <div class="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
-            <div class="font-mono text-muted" style="font-size:10px">EN PORTADA</div>
+            <div class="meta text-muted">EN PORTADA</div>
             <div class="display-s" style="font-size:1rem">{site.home.heroFeaturedTitle}</div>
           </div>
         </a>
@@ -66,7 +66,7 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
         {
           site.home.news.map((n) => (
             <div class="flex items-center gap-3 shrink-0">
-              <span class="font-mono text-muted" style="font-size:11px">
+              <span class="meta text-muted">
                 {n.date}
               </span>
               <span class="text-sm text-ink-2">{n.text}</span>
@@ -140,7 +140,7 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
         {
           site.summa.areas.slice(0, 4).map((s, idx) => (
             <a class="bg-ink-block p-7 text-left transition-colors block" style="background:var(--ink)" href={withBase('/summa')}>
-              <span class="font-mono block mb-2" style="font-size:10px;color:var(--accent-soft)">
+              <span class="meta block mb-2" style="color:var(--accent-soft)">
                 0{idx + 1}
               </span>
               <span class="display-s block" style="font-size:1.05rem;color:var(--page)">
@@ -169,7 +169,7 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
                   <Icon name="headphones" size={18} />
                 </div>
                 <div class="flex-1 min-w-0">
-                  <span class="font-mono text-muted block mb-0.5" style="font-size:10px">
+                  <span class="meta text-muted block mb-0.5">
                     {it.category} · {it.duration}
                   </span>
                   <span class="display-s block group-hover:text-accent truncate" style="font-size:1.1rem;transition:color 200ms">
@@ -197,7 +197,7 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
                   <Icon name="play" size={18} />
                 </div>
                 <div class="flex-1 min-w-0">
-                  <span class="font-mono text-muted block mb-0.5" style="font-size:10px">
+                  <span class="meta text-muted block mb-0.5">
                     {it.category} · {it.duration}
                   </span>
                   <span class="display-s block group-hover:text-accent truncate" style="font-size:1.1rem;transition:color 200ms">

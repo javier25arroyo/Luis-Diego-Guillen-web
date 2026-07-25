@@ -24,7 +24,7 @@ const { items, basePath } = Astro.props
       items.map((it) => (
         <a class="text-left group block" href={withBase(`${basePath}/${it.slug}`)}>
           <PH label="imagen" ratio="16/10" class="mb-3" />
-          <span class="font-mono text-muted block mb-1" style="font-size:10px">
+          <span class="meta text-muted block mb-1">
             {it.category}
           </span>
           <span class="display-s block group-hover:text-accent" style="font-size:1.05rem;transition:color 200ms">

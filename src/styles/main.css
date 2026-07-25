@@ -117,6 +117,14 @@
     text-transform: uppercase;
     color: var(--accent);
   }
+  /* Etiqueta de metadata (fecha, categoría, campo de formulario, cifra breve).
+     Antes se repetía a mano como font-mono + font-size 10px/11px con deriva
+     entre ambos valores; un solo rol evita esa deriva. El color queda a cargo
+     de .text-muted/.text-accent u otro, según el contexto. */
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
   .display-xl {
     font-family: var(--font-display);
     font-weight: 400;

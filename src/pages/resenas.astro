@@ -35,7 +35,7 @@ const reviews = await repository.getReviews()
             <a href={r.url} class="card rounded-token overflow-hidden flex group" style="text-decoration:none">
               <PH label="fuente" ratio="1/1" class="!rounded-none shrink-0" style="width:130px" />
               <div class="p-6 flex flex-col flex-1">
-                <span class="font-mono text-accent mb-2" style="font-size:10px">
+                <span class="meta text-accent mb-2">
                   RESEÑA
                 </span>
                 <h3 class="display-s mb-2 group-hover:text-accent" style="font-size:1.15rem;transition:color 200ms">
@@ -45,7 +45,7 @@ const reviews = await repository.getReviews()
                   sobre <span style="font-style:italic">{r.about}</span>
                 </p>
                 <div class="flex items-center justify-between mt-auto pt-4">
-                  <span class="font-mono text-muted" style="font-size:11px">
+                  <span class="meta text-muted">
                     {r.source} · {r.date}
                   </span>
                   <span class="btn-link flex items-center gap-1.5">

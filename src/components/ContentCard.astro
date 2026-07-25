@@ -31,7 +31,7 @@ const meta = 'readTime' in item ? item.readTime : 'duration' in item ? item.dura
       {item.excerpt}
     </p>
     <div class="flex items-center justify-between mt-5 pt-4 border-t border-hair-soft">
-      <span class="font-mono text-muted" style="font-size:11px">{item.date}{meta ? ' · ' + meta : ''}</span>
+      <span class="meta text-muted">{item.date}{meta ? ' · ' + meta : ''}</span>
       <span class="btn-link flex items-center gap-1.5">{verb} <Icon name="arrow" size={13} /></span>
     </div>
   </div>
