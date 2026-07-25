@@ -19,7 +19,7 @@ const schema = breadcrumbSchema(
 )
 ---
 
-<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
 <nav aria-label="Miga de pan" class="flex items-center gap-2 flex-wrap" style="font-size:0.8rem">
   {
     items.map((it, i) => (

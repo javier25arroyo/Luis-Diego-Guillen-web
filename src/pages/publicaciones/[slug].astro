@@ -63,7 +63,7 @@ const bookLd = pub
       ogDescription={pub.backcover}
       description={pub.backcover}
     >
-      {bookLd && <script type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
+      {bookLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[
