@@ -7,6 +7,7 @@ import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import { withBase } from '../lib/base'
 import { repository } from '../cms'
+import { websiteSchema, personSchema } from '../lib/schema'
 
 interface Props {
   title?: string
@@ -30,6 +31,12 @@ const {
 
 const site = await repository.getSiteContent()
 
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const homeSchema = [
+  websiteSchema({ origin }, site.siteName),
+  personSchema({ origin }, { name: site.siteName, description: site.roles }),
+]
+
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
 ---
@@ -47,6 +54,8 @@ const FONTS_URL =
     <link rel="manifest" href={withBase('/site.webmanifest')} />
     <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1C1A17" media="(prefers-color-scheme: dark)" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(homeSchema)} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

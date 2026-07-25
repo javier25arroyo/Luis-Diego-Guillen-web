@@ -11,6 +11,7 @@ import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
 import Related from '../../components/Related.astro'
 import { repository } from '../../cms'
+import { articleSchema } from '../../lib/schema'
 
 export const prerender = true
 export async function getStaticPaths() {
@@ -30,6 +31,20 @@ const idx = article ? articles.findIndex((a) => a.slug === article.slug) : -1
 const prev = article ? articles[(idx - 1 + articles.length) % articles.length] : null
 const next = article ? articles[(idx + 1) % articles.length] : null
 const related = article ? articles.filter((x) => x.id !== article.id).slice(0, 3) : []
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const articleLd = article
+  ? articleSchema(
+      { origin },
+      {
+        title: article.title,
+        description: article.excerpt,
+        path: `/articulos/${article.slug}`,
+        datePublished: article.date,
+        authorName: 'Luis Diego Guillén',
+      },
+    )
+  : null
 ---
 
 {
@@ -40,6 +55,7 @@ const related = article ? articles.filter((x) => x.id !== article.id).slice(0, 3
       ogDescription={article.excerpt}
       description={article.excerpt}
     >
+      {articleLd && <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos', to: '/articulos' }, { label: article.title }]}
@@ -49,7 +65,7 @@ const related = article ? articles.filter((x) => x.id !== article.id).slice(0, 3
         <Eyebrow class="mb-5">{article.category}</Eyebrow>
         <h1 class="display-l mb-6">{article.title}</h1>
         <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
-          <span>{article.date}</span>
+          <time datetime={article.date}>{article.date}</time>
           <span class="flex items-center gap-1.5">
             <Icon name="clock" size={13} /> {article.readTime} de lectura
           </span>
