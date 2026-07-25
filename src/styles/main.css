@@ -59,6 +59,10 @@
     text-align: inherit; line-height: inherit;
   }
   input, textarea, select { font: inherit; }
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   body {
     margin: 0;
     background: var(--page);
@@ -264,7 +268,8 @@
     border: 1px solid var(--hairline); border-radius: var(--radius);
     color: var(--ink); transition: border-color 180ms var(--ease);
   }
-  .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--hairline-soft); }
+  .field:focus { border-color: var(--accent); }
+  .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .field::placeholder { color: var(--muted); }
 
   /* Nav shell */
