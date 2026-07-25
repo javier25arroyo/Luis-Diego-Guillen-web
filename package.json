@@ -8,6 +8,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
+    "audit:contrast": "node scripts/contrast-audit.mjs",
     "install:superpowers": "pnpm add superpowers@git+https://github.com/obra/superpowers.git",
     "build:superpowers": "cd .opencode/plugins/superpowers && pnpm build",
     "install:skills": "pnpm dlx skills add https://github.com/obra/superpowers.git --skill vercel-composition-patterns --skill vercel-react-best-practices --skill vercel-react-view-transitions --skill web-design-guidelines --skill writing-guidelines -y"
@@ -15,10 +16,19 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": "22.x"
+  },
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "^11.5.1",
+      "version": "11.17.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "22.x",
       "onFail": "download"
     }
   },
@@ -29,17 +39,11 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@astrojs/mdx": "^4.3.6",
+    "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^8.2.9",
     "@tailwindcss/vite": "^4.3.1",
     "tailwindcss": "^4.3.1",
     "typescript": "^5.9.3",
     "vitest": "^4.0.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp",
-      "@vercel/nft"
-    ]
   }
 }

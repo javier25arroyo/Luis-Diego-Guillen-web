@@ -11,7 +11,12 @@ import { repository } from '../cms'
 const reviews = await repository.getReviews()
 ---
 
-<Layout title="Reseñas — Luis Diego Guillén" ogTitle="Reseñas" ogDescription="Menciones externas">
+<Layout
+  title="Reseñas — Luis Diego Guillén"
+  description="Reseñas y menciones externas verificables sobre la obra de Luis Diego Guillén, publicadas en medios y revistas."
+  ogTitle="Reseñas"
+  ogDescription="Menciones externas"
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Reseñas' }]} />
   </Section>

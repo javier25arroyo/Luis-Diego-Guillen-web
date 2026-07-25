@@ -12,7 +12,12 @@ import { PUB_CATEGORIES } from '../../data/constants'
 const publications = await repository.getPublications()
 ---
 
-<Layout title="Publicaciones — Luis Diego Guillén" ogTitle="Publicaciones" ogDescription="Obra">
+<Layout
+  title="Publicaciones — Luis Diego Guillén"
+  description="Libros, ensayos y relatos publicados por Luis Diego Guillén: novelas, divulgación científica y colaboraciones."
+  ogTitle="Publicaciones"
+  ogDescription="Obra"
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Publicaciones' }]} />
   </Section>

@@ -11,6 +11,7 @@ import ConversationForm from './ConversationForm.astro'
 import PrevNext from './PrevNext.astro'
 import Related from './Related.astro'
 import { repository } from '../cms'
+import { creativeWorkSchema } from '../lib/schema'
 
 interface Props {
   kind: 'podcast' | 'multimedia'
@@ -31,6 +32,20 @@ const next = item ? items[(idx + 1) % items.length] : null
 const related = item ? items.filter((x) => x.id !== item.id).slice(0, 3) : []
 const basePath = kind === 'podcast' ? '/podcasts' : '/multimedia'
 const listLabel = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const itemLd = item
+  ? creativeWorkSchema(
+      { origin },
+      {
+        title: item.title,
+        description: item.excerpt,
+        path: `${basePath}/${item.slug}`,
+        datePublished: item.date,
+        authorName: 'Luis Diego Guillén',
+      },
+    )
+  : null
 ---
 
 {
@@ -41,6 +56,7 @@ const listLabel = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
       ogDescription={item.excerpt}
       description={item.excerpt}
     >
+      {itemLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(itemLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[{ label: 'Inicio', to: '/' }, { label: listLabel, to: basePath }, { label: item.title }]}
@@ -100,7 +116,7 @@ const listLabel = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
       </Section>
     </Layout>
   ) : (
-    <Layout title="Contenido no encontrado — Luis Diego Guillén">
+    <Layout title="Contenido no encontrado — Luis Diego Guillén" description="El contenido que busca no existe o fue movido." noindex>
       <Section class="pt-24 pb-24 text-center">
         <Eyebrow class="mb-5">Error 404</Eyebrow>
         <h1 class="display-l mb-6">Contenido no encontrado</h1>

@@ -21,10 +21,7 @@ const [articles, publications, podcasts, multimedia] = await Promise.all([
   repository.getMultimedia(),
 ])
 
-const heroTitleHtml = site.home.heroTitle
-  .split('\n')
-  .map((line) => emphasize(line))
-  .join('<br>')
+const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
 ---
 
 <Layout>
@@ -34,12 +31,15 @@ const heroTitleHtml = site.home.heroTitle
       <div>
         <Reveal><Eyebrow class="mb-6">{site.home.heroEyebrow}</Eyebrow></Reveal>
         <Reveal delay={80}>
-          <h1 class="display-xl mb-7" set:html={heroTitleHtml}></h1>
+          <h1 class="display-xl mb-4">{site.siteName}</h1>
         </Reveal>
-        <Reveal delay={160}>
+        <Reveal delay={150}>
+          <p class="display-m mb-7" set:html={heroTaglineHtml}></p>
+        </Reveal>
+        <Reveal delay={220}>
           <p class="lede measure mb-9">{site.home.heroLead}</p>
         </Reveal>
-        <Reveal delay={240}>
+        <Reveal delay={290}>
           <div class="flex flex-wrap gap-3">
             <Button icon="arrow" href="/articulos">Explorar artículos</Button>
             <Button variant="ghost" href={withBase('/summa')}><span set:html={emphasize(site.home.summaTitle)}></span></Button>
@@ -223,7 +223,8 @@ const heroTitleHtml = site.home.heroTitle
       <h2 class="display-l mb-4">{site.home.newsletterTitle}</h2>
       <p class="text-ink-2 mb-8 mx-auto measure">{site.home.newsletterLead}</p>
       <form class="flex flex-wrap gap-3 justify-center max-w-md mx-auto" data-newsletter>
-        <input class="field flex-1" type="email" placeholder="Su correo electrónico" style="min-width:220px" required />
+        <label for="home-newsletter-email" class="sr-only">Su correo electrónico</label>
+        <input id="home-newsletter-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" style="min-width:220px" required />
         <Button type="submit">Suscríbase</Button>
       </form>
     </div>

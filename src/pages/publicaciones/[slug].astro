@@ -10,6 +10,7 @@ import Reveal from '../../components/Reveal.astro'
 import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
 import { repository } from '../../cms'
+import { bookSchema } from '../../lib/schema'
 
 export const prerender = true
 export async function getStaticPaths() {
@@ -38,6 +39,20 @@ const meta: [string, string | number][] = pub
     ]
   : []
 if (pub?.awards) meta.push(['Galardones', pub.awards])
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const bookLd = pub
+  ? bookSchema(
+      { origin },
+      {
+        title: pub.title,
+        description: pub.backcover,
+        path: `/publicaciones/${pub.slug}`,
+        authorName: 'Luis Diego Guillén',
+        publisher: pub.publisher,
+      },
+    )
+  : null
 ---
 
 {
@@ -48,6 +63,7 @@ if (pub?.awards) meta.push(['Galardones', pub.awards])
       ogDescription={pub.backcover}
       description={pub.backcover}
     >
+      {bookLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[
@@ -116,7 +132,7 @@ if (pub?.awards) meta.push(['Galardones', pub.awards])
       )}
     </Layout>
   ) : (
-    <Layout title="Publicación no encontrada — Luis Diego Guillén">
+    <Layout title="Publicación no encontrada — Luis Diego Guillén" description="La publicación que busca no existe o fue movida." noindex>
       <Section class="pt-24 pb-24 text-center">
         <Eyebrow class="mb-5">Error 404</Eyebrow>
         <h1 class="display-l mb-6">Publicación no encontrada</h1>
