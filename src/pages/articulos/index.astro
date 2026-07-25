@@ -73,13 +73,15 @@ const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category))
 
 <script>
   import { setupList } from '../../lib/list-controls'
-  setupList({
-    gridSel: '[data-list-grid]',
-    itemSel: '.reveal-item',
-    pageSize: 9,
-    pagerSel: '[data-pager]',
-    emptySel: '[data-empty]',
-    chipSel: '[data-chip]',
-    matchAttr: 'data-cat',
+  document.addEventListener('astro:page-load', () => {
+    setupList({
+      gridSel: '[data-list-grid]',
+      itemSel: '.reveal-item',
+      pageSize: 9,
+      pagerSel: '[data-pager]',
+      emptySel: '[data-empty]',
+      chipSel: '[data-chip]',
+      matchAttr: 'data-cat',
+    })
   })
 </script>

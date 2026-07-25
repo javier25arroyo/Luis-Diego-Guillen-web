@@ -228,7 +228,9 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
 </Layout>
 
 <script>
-  document.querySelectorAll('[data-newsletter]').forEach((form) => {
-    form.addEventListener('submit', (e) => e.preventDefault())
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-newsletter]').forEach((form) => {
+      form.addEventListener('submit', (e) => e.preventDefault())
+    })
   })
 </script>

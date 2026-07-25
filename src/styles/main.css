@@ -512,6 +512,23 @@
   html { scroll-behavior: auto; }
 }
 
+/* Transición entre páginas (Astro View Transitions). Astro desactiva esto
+   automáticamente si el visitante prefiere movimiento reducido. */
+:root::view-transition-old(root) {
+  animation: 200ms var(--ease) both ldg-page-out;
+}
+:root::view-transition-new(root) {
+  animation: 260ms var(--ease) both ldg-page-in;
+}
+
+@keyframes ldg-page-out {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes ldg-page-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
 @media (max-width: 900px) {
   .site-footer__lead,
   .site-footer__bottom {

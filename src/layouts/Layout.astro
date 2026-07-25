@@ -5,6 +5,7 @@ import TopBar from '../components/TopBar.astro'
 import NewsCarousel from '../components/NewsCarousel.astro'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
+import { ClientRouter } from 'astro:transitions'
 import { withBase } from '../lib/base'
 import { repository } from '../cms'
 import { websiteSchema, personSchema } from '../lib/schema'
@@ -38,7 +39,7 @@ const homeSchema = [
 ]
 
 const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
 ---
 
 <!doctype html>
@@ -48,6 +49,7 @@ const FONTS_URL =
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="author" content="Luis Diego Guillén" />
     <SeoMeta title={title} description={description} ogTitle={ogTitle} ogDescription={ogDescription} ogType={ogType} ogImage={ogImage} noindex={noindex} />
+    <ClientRouter />
 
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
@@ -76,13 +78,7 @@ const FONTS_URL =
           '#af4d3a': { soft: '#cb7460', deep: '#8E3E2E', darkSoft: '#D88B74' },
           '#6d655a': { soft: '#918a7b', deep: '#2E2A24', darkSoft: '#4A453C' },
         }
-        var FONTS = {
-          Newsreader: "'Newsreader', Georgia, serif",
-          'Cormorant Garamond': "'Cormorant Garamond', Georgia, serif",
-          Spectral: "'Spectral', Georgia, serif",
-          Fraunces: "'Fraunces', Georgia, serif",
-        }
-        var DEF = { bgTone: 'Bone cálido', accent: '#9d5b37', displayFont: 'Newsreader', radius: 'Recto', colorScheme: 'system' }
+        var DEF = { bgTone: 'Bone cálido', accent: '#9d5b37', radius: 'Recto', colorScheme: 'system' }
         function load() {
           try {
             var s = localStorage.getItem('ldg-tweaks')
@@ -120,7 +116,6 @@ const FONTS_URL =
             r.setProperty('--accent-soft', ac2.darkSoft)
             r.setProperty('--accent-deep', t.accent)
           }
-          r.setProperty('--font-display', FONTS[t.displayFont] || FONTS.Newsreader)
           r.setProperty('--radius', t.radius === 'Suave' ? '12px' : '4px')
           document.documentElement.setAttribute('data-theme', resolve(t.colorScheme))
         }
@@ -146,12 +141,18 @@ const FONTS_URL =
             if (t.colorScheme === 'system') apply(t)
           })
         } catch (e) {}
+        // astro:after-swap dispara justo después de que una transición de página
+        // reemplaza <html>; sin esto, data-theme se pierde (no viene del servidor)
+        // y el tema parpadearía al valor por defecto tras cada navegación.
+        document.addEventListener('astro:after-swap', function () {
+          apply(load())
+        })
       })()
     </script>
   </head>
   <body>
-    <TopBar site={site} />
-    <NewsCarousel news={site.home.news} />
+    <TopBar site={site} transition:persist="topbar" />
+    <NewsCarousel news={site.home.news} transition:persist="news-ticker" />
     <Nav site={site} pathname={Astro.url.pathname} />
     <main>
       <slot />
@@ -160,30 +161,34 @@ const FONTS_URL =
 
     <script>
       // Reveal on scroll (equivalente al componente Reveal de React).
-      const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal.anim'))
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        els.forEach((el) => {
-          el.style.opacity = '1'
-          el.style.transform = 'none'
-        })
-      } else if (els.length) {
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                const el = entry.target as HTMLElement
-                const delay = Number(el.dataset.revealDelay || 0)
-                window.setTimeout(() => el.classList.add('in'), delay)
-                io.unobserve(el)
-              }
-            })
-          },
-          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-        )
-        els.forEach((el) => io.observe(el))
-        // Red de seguridad: nunca dejar contenido oculto.
-        window.setTimeout(() => els.forEach((el) => el.classList.add('in')), 1500)
-      }
+      // astro:page-load dispara en la carga inicial y en cada transición de
+      // página, así el reveal se reinicia con los elementos de la página nueva.
+      document.addEventListener('astro:page-load', () => {
+        const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal.anim'))
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          els.forEach((el) => {
+            el.style.opacity = '1'
+            el.style.transform = 'none'
+          })
+        } else if (els.length) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const el = entry.target as HTMLElement
+                  const delay = Number(el.dataset.revealDelay || 0)
+                  window.setTimeout(() => el.classList.add('in'), delay)
+                  io.unobserve(el)
+                }
+              })
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+          )
+          els.forEach((el) => io.observe(el))
+          // Red de seguridad: nunca dejar contenido oculto.
+          window.setTimeout(() => els.forEach((el) => el.classList.add('in')), 1500)
+        }
+      })
     </script>
   </body>
 </html>

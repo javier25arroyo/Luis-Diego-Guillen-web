@@ -46,5 +46,7 @@ const description =
 
 <script>
   import { setupList } from '../lib/list-controls'
-  setupList({ gridSel: '[data-list-grid]', itemSel: '.reveal-item', pageSize: 9, pagerSel: '[data-pager]' })
+  document.addEventListener('astro:page-load', () => {
+    setupList({ gridSel: '[data-list-grid]', itemSel: '.reveal-item', pageSize: 9, pagerSel: '[data-pager]' })
+  })
 </script>

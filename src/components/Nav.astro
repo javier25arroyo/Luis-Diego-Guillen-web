@@ -57,24 +57,39 @@ function isActive(href: string): boolean {
 </header>
 
 <script>
-  const nav = document.querySelector('[data-nav]')
-  if (nav) {
+  // El <header> se reemplaza en cada transición de página (no usa
+  // transition:persist, porque el enlace activo depende de la ruta actual).
+  // astro:page-load reinicia estos listeners con el nuevo DOM; el
+  // AbortController cierra los anteriores para no acumularlos en window.
+  let navController: AbortController | undefined
+
+  document.addEventListener('astro:page-load', () => {
+    navController?.abort()
+    navController = new AbortController()
+    const { signal } = navController
+
+    const nav = document.querySelector('[data-nav]')
+    if (!nav) return
     const onScroll = () => nav.classList.toggle('site-nav--scrolled', window.scrollY > 8)
     onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true, signal })
 
     const toggle = nav.querySelector('[data-nav-toggle]') as HTMLElement | null
     const panel = nav.querySelector('[data-nav-panel]') as HTMLElement | null
     const iconMenu = nav.querySelector('[data-nav-icon="menu"]') as HTMLElement | null
     const iconClose = nav.querySelector('[data-nav-icon="close"]') as HTMLElement | null
     if (toggle && panel) {
-      toggle.addEventListener('click', () => {
-        const open = panel.hidden
-        panel.hidden = !open
-        toggle.setAttribute('aria-expanded', String(open))
-        if (iconMenu) iconMenu.hidden = open
-        if (iconClose) iconClose.hidden = !open
-      })
+      toggle.addEventListener(
+        'click',
+        () => {
+          const open = panel.hidden
+          panel.hidden = !open
+          toggle.setAttribute('aria-expanded', String(open))
+          if (iconMenu) iconMenu.hidden = open
+          if (iconClose) iconClose.hidden = !open
+        },
+        { signal },
+      )
     }
-  }
+  })
 </script>
