@@ -13,6 +13,8 @@
   --accent:        #9d5b37;
   --accent-soft:   #C0784E;
   --accent-deep:   #834829;
+  --cover-1:       #2c2922;
+  --cover-2:       #1C1A17;
   --font-display:  'Newsreader', Georgia, serif;
   --font-body:     'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono:     'JetBrains Mono', ui-monospace, monospace;
@@ -232,7 +234,7 @@
     display: flex; align-items: center; justify-content: center;
   }
   [data-theme="dark"] .ph {
-    background: linear-gradient(135deg, #2D2A26 0%, #252320 100%);
+    background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%);
   }
   .ph::after {
     content: ""; position: absolute; inset: 0;
