@@ -49,6 +49,8 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
   data-signature
   data-once={once ? 'true' : 'false'}
   data-threshold={threshold}
+  data-duration={duration}
+  data-delay={delay}
   role="img"
   aria-label={ariaHidden ? undefined : label}
   aria-hidden={ariaHidden ? 'true' : undefined}
@@ -65,18 +67,21 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
         <rect width="1517" height="1037" fill="black"></rect>
         <g class="sig-mask-strokes">
           {
-            SIGNATURE_STROKES.map((stroke, index) => (
-              <path
-                d={stroke}
-                fill="none"
-                stroke="white"
-                stroke-width={index === 1 || index === 4 ? emphasisRevealStrokeWidth : revealStrokeWidth}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                pathLength={1000}
-                style={`--i:${index}`}
-              />
-            ))
+            SIGNATURE_STROKES.map((stroke, index) => {
+              const fullWidth = index === 1 || index === 4 ? emphasisRevealStrokeWidth : revealStrokeWidth
+              return (
+                <path
+                  d={stroke}
+                  fill="none"
+                  stroke="white"
+                  stroke-width={fullWidth}
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  pathLength={1000}
+                  style={`--i:${index};--stroke-w-full:${fullWidth}`}
+                />
+              )
+            })
           }
         </g>
       </mask>
@@ -86,19 +91,22 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
 
     <g class="sig-pen-strokes" aria-hidden="true">
       {
-        SIGNATURE_STROKES.map((stroke, index) => (
-          <path
-            d={stroke}
-            fill="none"
-            stroke="currentColor"
-            stroke-width={index === 1 || index === 4 ? emphasisVisibleStrokeWidth : visibleStrokeWidth}
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            pathLength={1000}
-            vector-effect="non-scaling-stroke"
-            style={`--i:${index}`}
-          />
-        ))
+        SIGNATURE_STROKES.map((stroke, index) => {
+          const fullWidth = index === 1 || index === 4 ? emphasisVisibleStrokeWidth : visibleStrokeWidth
+          return (
+            <path
+              d={stroke}
+              fill="none"
+              stroke="currentColor"
+              stroke-width={fullWidth}
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              pathLength={1000}
+              vector-effect="non-scaling-stroke"
+              style={`--i:${index};--stroke-w-full:${fullWidth}`}
+            />
+          )
+        })
       }
     </g>
 
@@ -157,8 +165,11 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
 
   .sig-wrap.in-view .sig-mask-strokes path,
   .sig-wrap.in-view .sig-pen-strokes path {
-    animation: sigDraw calc(var(--sig-duration) * 0.52) var(--sig-ease)
-      calc(var(--sig-delay) + (var(--i) * var(--sig-segment-delay))) forwards;
+    animation:
+      sigDraw var(--stroke-dur, calc(var(--sig-duration) * 0.52)) var(--sig-ease)
+        var(--stroke-start, calc(var(--sig-delay) + (var(--i) * var(--sig-segment-delay)))) forwards,
+      sigWidthTaper var(--stroke-dur, calc(var(--sig-duration) * 0.52)) ease-in-out
+        var(--stroke-start, calc(var(--sig-delay) + (var(--i) * var(--sig-segment-delay)))) forwards;
   }
 
   .sig-wrap.in-view .sig-pen-tip {
@@ -171,6 +182,21 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
     }
     to {
       stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sigWidthTaper {
+    0% {
+      stroke-width: calc(var(--stroke-w-full) * 0.15);
+    }
+    20% {
+      stroke-width: var(--stroke-w-full);
+    }
+    78% {
+      stroke-width: var(--stroke-w-full);
+    }
+    100% {
+      stroke-width: calc(var(--stroke-w-full) * 0.3);
     }
   }
 
@@ -233,6 +259,37 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
       wrap.classList.add('in-view')
       return
     }
+
+    // Reparte el tiempo de dibujo entre trazos según su largo real (no uniforme),
+    // para que trazos cortos y largos no tarden lo mismo.
+    try {
+      const duration = Number(wrap.dataset.duration || 3)
+      const delay = Number(wrap.dataset.delay || 0)
+      const maskPaths = Array.from(wrap.querySelectorAll<SVGPathElement>('.sig-mask-strokes path'))
+      const penPaths = Array.from(wrap.querySelectorAll<SVGPathElement>('.sig-pen-strokes path'))
+      const lengths = maskPaths.map((p) => {
+        const pl = p.getAttribute('pathLength')
+        p.removeAttribute('pathLength')
+        const len = p.getTotalLength() || 1
+        if (pl !== null) p.setAttribute('pathLength', pl)
+        return len
+      })
+      const totalLen = lengths.reduce((a, b) => a + b, 0) || 1
+      const drawBudget = duration * 0.72
+      const minDur = 0.12
+      let cursor = delay
+      lengths.forEach((len, i) => {
+        const strokeDur = Math.max(minDur, drawBudget * (len / totalLen))
+        ;[maskPaths[i], penPaths[i]].forEach((p) => {
+          p?.style.setProperty('--stroke-dur', `${strokeDur}s`)
+          p?.style.setProperty('--stroke-start', `${cursor}s`)
+        })
+        cursor += strokeDur * 0.26
+      })
+    } catch {
+      // getTotalLength no disponible: sigue con el timing uniforme (fallback CSS)
+    }
+
     const once = wrap.dataset.once !== 'false'
     const threshold = Number(wrap.dataset.threshold || 0.35)
     try {

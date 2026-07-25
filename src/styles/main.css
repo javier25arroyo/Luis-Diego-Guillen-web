@@ -302,7 +302,7 @@
     --footer-muted: color-mix(in oklab, var(--page) 66%, transparent);
     --footer-soft: color-mix(in oklab, var(--page) 12%, transparent);
     --footer-line: color-mix(in oklab, var(--page) 16%, transparent);
-    margin-block-start: 6rem;
+    margin-block-start: 4rem;
     background:
       linear-gradient(180deg, color-mix(in oklab, var(--accent) 12%, transparent), transparent 34%),
       var(--footer-bg);
@@ -311,14 +311,14 @@
   .site-footer__inner {
     max-width: 1200px;
     margin-inline: auto;
-    padding: 4.5rem 1.5rem 2rem;
+    padding: 3rem 1.5rem 1.5rem;
   }
   .site-footer__lead {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 2rem;
+    gap: 1.5rem;
     align-items: end;
-    padding-block-end: 2.5rem;
+    padding-block-end: 1.75rem;
     border-block-end: 1px solid var(--footer-line);
   }
   .site-footer__eyebrow {
@@ -328,7 +328,7 @@
     max-width: 11ch;
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(2.25rem, 6vw, 4.6rem);
+    font-size: clamp(1.75rem, 4vw, 3.25rem);
     font-weight: 400;
     line-height: 0.98;
     letter-spacing: 0;
@@ -336,10 +336,10 @@
   }
   .site-footer__summary {
     max-width: 48rem;
-    margin-block: 1.25rem 0;
+    margin-block: 0.9rem 0;
     color: var(--footer-muted);
-    font-size: 1rem;
-    line-height: 1.75;
+    font-size: 0.9375rem;
+    line-height: 1.65;
     text-wrap: pretty;
   }
   .site-footer__actions,
@@ -389,7 +389,7 @@
     border-color: color-mix(in oklab, var(--page) 30%, transparent);
   }
   .site-footer__features {
-    padding-block: 1.25rem;
+    padding-block: 1rem;
     border-block-end: 1px solid var(--footer-line);
   }
   .site-footer__feature {
@@ -410,8 +410,8 @@
   .site-footer__grid {
     display: grid;
     grid-template-columns: minmax(16rem, 1.4fr) repeat(3, minmax(8rem, 1fr));
-    gap: 2.5rem;
-    padding-block: 3rem;
+    gap: 2rem;
+    padding-block: 2rem;
   }
   .site-footer__brand {
     max-width: 22rem;
@@ -460,7 +460,7 @@
     display: flex;
     justify-content: space-between;
     gap: 1.5rem;
-    padding-block-start: 1.5rem;
+    padding-block-start: 1rem;
     border-block-start: 1px solid var(--footer-line);
   }
   .site-footer__legal {
@@ -521,13 +521,13 @@
 
 @media (max-width: 640px) {
   .site-footer {
-    margin-block-start: 4rem;
+    margin-block-start: 3rem;
   }
   .site-footer__inner {
-    padding-block: 3rem 1.5rem;
+    padding-block: 2rem 1.25rem;
   }
   .site-footer__lead {
-    padding-block-end: 2rem;
+    padding-block-end: 1.5rem;
   }
   .site-footer__title {
     max-width: 10ch;
