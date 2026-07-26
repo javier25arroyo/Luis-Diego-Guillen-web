@@ -10,9 +10,11 @@
   --muted:         #706B61;
   --hairline:      rgba(28, 26, 23, 0.12);
   --hairline-soft: rgba(28, 26, 23, 0.07);
-  --accent:        #A8623B;
+  --accent:        #9d5b37;
   --accent-soft:   #C0784E;
   --accent-deep:   #834829;
+  --cover-1:       #2c2922;
+  --cover-2:       #1C1A17;
   --font-display:  'Newsreader', Georgia, serif;
   --font-body:     'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono:     'JetBrains Mono', ui-monospace, monospace;
@@ -52,13 +54,18 @@
 /* ---- Base reset ---- */
 @layer base {
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body { overflow-x: clip; }
   button {
     font: inherit; color: inherit; background: none;
     border: none; padding: 0; margin: 0; cursor: pointer;
     text-align: inherit; line-height: inherit;
   }
   input, textarea, select { font: inherit; }
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   body {
     margin: 0;
     background: var(--page);
@@ -109,6 +116,14 @@
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--accent);
+  }
+  /* Etiqueta de metadata (fecha, categoría, campo de formulario, cifra breve).
+     Antes se repetía a mano como font-mono + font-size 10px/11px con deriva
+     entre ambos valores; un solo rol evita esa deriva. El color queda a cargo
+     de .text-muted/.text-accent u otro, según el contexto. */
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
   }
   .display-xl {
     font-family: var(--font-display);
@@ -193,7 +208,8 @@
     font-family: var(--font-body); font-size: 0.875rem; font-weight: 600;
     padding: 0.7em 1.5em; border-radius: var(--radius);
     cursor: pointer; border: 1px solid transparent;
-    transition: all var(--dur) var(--ease); text-decoration: none;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+    text-decoration: none;
     white-space: nowrap;
   }
   .btn-primary { background: var(--accent); color: var(--page); }
@@ -226,7 +242,7 @@
     display: flex; align-items: center; justify-content: center;
   }
   [data-theme="dark"] .ph {
-    background: linear-gradient(135deg, #2D2A26 0%, #252320 100%);
+    background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface) 100%);
   }
   .ph::after {
     content: ""; position: absolute; inset: 0;
@@ -252,7 +268,7 @@
     padding: 0.35em 0.7em; border-radius: var(--radius);
     border: 1px solid var(--hairline); color: var(--ink-2);
     background: var(--surface); cursor: pointer;
-    transition: all 180ms var(--ease);
+    transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
   }
   .chip:hover { border-color: var(--accent); color: var(--accent); }
   .chip-active { background: var(--ink); color: var(--page); border-color: var(--ink); }
@@ -264,7 +280,8 @@
     border: 1px solid var(--hairline); border-radius: var(--radius);
     color: var(--ink); transition: border-color 180ms var(--ease);
   }
-  .field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--hairline-soft); }
+  .field:focus { border-color: var(--accent); }
+  .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .field::placeholder { color: var(--muted); }
 
   /* Nav shell */
@@ -501,6 +518,23 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
+}
+
+/* Transición entre páginas (Astro View Transitions). Astro desactiva esto
+   automáticamente si el visitante prefiere movimiento reducido. */
+:root::view-transition-old(root) {
+  animation: 200ms var(--ease) both ldg-page-out;
+}
+:root::view-transition-new(root) {
+  animation: 260ms var(--ease) both ldg-page-in;
+}
+
+@keyframes ldg-page-out {
+  to { opacity: 0; transform: translateY(-6px); }
+}
+
+@keyframes ldg-page-in {
+  from { opacity: 0; transform: translateY(6px); }
 }
 
 @media (max-width: 900px) {

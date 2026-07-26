@@ -41,14 +41,16 @@ const { idPrefix = 'conv' } = Astro.props
 </div>
 
 <script>
-  document.querySelectorAll('[data-conversation-form]').forEach((root) => {
-    const form = root.querySelector('[data-form]') as HTMLFormElement | null
-    const success = root.querySelector('[data-success]') as HTMLElement | null
-    if (!form || !success) return
-    form.addEventListener('submit', (e) => {
-      e.preventDefault()
-      form.hidden = true
-      success.hidden = false
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-conversation-form]').forEach((root) => {
+      const form = root.querySelector('[data-form]') as HTMLFormElement | null
+      const success = root.querySelector('[data-success]') as HTMLElement | null
+      if (!form || !success) return
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        form.hidden = true
+        success.hidden = false
+      })
     })
   })
 </script>

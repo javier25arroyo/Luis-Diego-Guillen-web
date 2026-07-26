@@ -253,62 +253,64 @@ const wrapStyle = `--sig-duration:${duration}s;--sig-delay:${delay}s;--sig-strok
 </style>
 
 <script>
-  document.querySelectorAll('[data-signature]').forEach((el) => {
-    const wrap = el as HTMLElement
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || wrap.classList.contains('no-trigger')) {
-      wrap.classList.add('in-view')
-      return
-    }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-signature]').forEach((el) => {
+      const wrap = el as HTMLElement
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || wrap.classList.contains('no-trigger')) {
+        wrap.classList.add('in-view')
+        return
+      }
 
-    // Reparte el tiempo de dibujo entre trazos según su largo real (no uniforme),
-    // para que trazos cortos y largos no tarden lo mismo.
-    try {
-      const duration = Number(wrap.dataset.duration || 3)
-      const delay = Number(wrap.dataset.delay || 0)
-      const maskPaths = Array.from(wrap.querySelectorAll<SVGPathElement>('.sig-mask-strokes path'))
-      const penPaths = Array.from(wrap.querySelectorAll<SVGPathElement>('.sig-pen-strokes path'))
-      const lengths = maskPaths.map((p) => {
-        const pl = p.getAttribute('pathLength')
-        p.removeAttribute('pathLength')
-        const len = p.getTotalLength() || 1
-        if (pl !== null) p.setAttribute('pathLength', pl)
-        return len
-      })
-      const totalLen = lengths.reduce((a, b) => a + b, 0) || 1
-      const drawBudget = duration * 0.72
-      const minDur = 0.12
-      let cursor = delay
-      lengths.forEach((len, i) => {
-        const strokeDur = Math.max(minDur, drawBudget * (len / totalLen))
-        ;[maskPaths[i], penPaths[i]].forEach((p) => {
-          p?.style.setProperty('--stroke-dur', `${strokeDur}s`)
-          p?.style.setProperty('--stroke-start', `${cursor}s`)
+      // Reparte el tiempo de dibujo entre trazos según su largo real (no uniforme),
+      // para que trazos cortos y largos no tarden lo mismo.
+      try {
+        const duration = Number(wrap.dataset.duration || 3)
+        const delay = Number(wrap.dataset.delay || 0)
+        const maskPaths = Array.from(wrap.querySelectorAll<SVGPathElement>('.sig-mask-strokes path'))
+        const penPaths = Array.from(wrap.querySelectorAll<SVGPathElement>('.sig-pen-strokes path'))
+        const lengths = maskPaths.map((p) => {
+          const pl = p.getAttribute('pathLength')
+          p.removeAttribute('pathLength')
+          const len = p.getTotalLength() || 1
+          if (pl !== null) p.setAttribute('pathLength', pl)
+          return len
         })
-        cursor += strokeDur * 0.26
-      })
-    } catch {
-      // getTotalLength no disponible: sigue con el timing uniforme (fallback CSS)
-    }
+        const totalLen = lengths.reduce((a, b) => a + b, 0) || 1
+        const drawBudget = duration * 0.72
+        const minDur = 0.12
+        let cursor = delay
+        lengths.forEach((len, i) => {
+          const strokeDur = Math.max(minDur, drawBudget * (len / totalLen))
+          ;[maskPaths[i], penPaths[i]].forEach((p) => {
+            p?.style.setProperty('--stroke-dur', `${strokeDur}s`)
+            p?.style.setProperty('--stroke-start', `${cursor}s`)
+          })
+          cursor += strokeDur * 0.26
+        })
+      } catch {
+        // getTotalLength no disponible: sigue con el timing uniforme (fallback CSS)
+      }
 
-    const once = wrap.dataset.once !== 'false'
-    const threshold = Number(wrap.dataset.threshold || 0.35)
-    try {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              wrap.classList.add('in-view')
-              if (once) observer.disconnect()
-            } else if (!once) {
-              wrap.classList.remove('in-view')
+      const once = wrap.dataset.once !== 'false'
+      const threshold = Number(wrap.dataset.threshold || 0.35)
+      try {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                wrap.classList.add('in-view')
+                if (once) observer.disconnect()
+              } else if (!once) {
+                wrap.classList.remove('in-view')
+              }
             }
-          }
-        },
-        { threshold },
-      )
-      observer.observe(wrap)
-    } catch {
-      wrap.classList.add('in-view')
-    }
+          },
+          { threshold },
+        )
+        observer.observe(wrap)
+      } catch {
+        wrap.classList.add('in-view')
+      }
+    })
   })
 </script>

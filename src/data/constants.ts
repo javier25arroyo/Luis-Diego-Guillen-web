@@ -60,22 +60,3 @@ export const REVIEWS: Review[] = [
   { id: 'r4', title: 'Riguroso y accesible a la vez', source: 'Cuadernos de Psicología', date: 'noviembre 2021', about: 'Cognición y conocimiento', url: '#' },
 ]
 
-export const BG_TONES = {
-  'Bone cálido': { page: '#F8F6F1', surface: '#FFFFFF', surface2: '#F2EFE8', hair: 'rgba(28,26,23,0.12)', hairSoft: 'rgba(28,26,23,0.07)' },
-  'Blanco puro': { page: '#FFFFFF', surface: '#FFFFFF', surface2: '#F4F4F3', hair: 'rgba(28,26,23,0.13)', hairSoft: 'rgba(28,26,23,0.08)' },
-  'Gris piedra': { page: '#EFEDE8', surface: '#F9F8F5', surface2: '#E6E3DC', hair: 'rgba(28,26,23,0.13)', hairSoft: 'rgba(28,26,23,0.08)' },
-} as const
-
-export const ACCENTS = {
-  '#A8623B': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
-  '#6E7A5E': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
-  '#B5503C': { soft: '#C76A54', deep: '#8E3E2E', darkSoft: '#D88B74' },
-  '#1C1A17': { soft: '#46423a', deep: '#000000', darkSoft: '#6A635A' },
-} as const
-
-export const FONTS = {
-  'Newsreader': "'Newsreader', Georgia, serif",
-  'Cormorant Garamond': "'Cormorant Garamond', Georgia, serif",
-  'Spectral': "'Spectral', Georgia, serif",
-  'Fraunces': "'Fraunces', Georgia, serif",
-} as const

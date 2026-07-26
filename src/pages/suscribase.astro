@@ -36,13 +36,15 @@ import Eyebrow from '../components/Eyebrow.astro'
 </Layout>
 
 <script>
-  const form = document.querySelector('[data-form]') as HTMLFormElement | null
-  const success = document.querySelector('[data-success]') as HTMLElement | null
-  if (form && success) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault()
-      form.hidden = true
-      success.hidden = false
-    })
-  }
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector('[data-form]') as HTMLFormElement | null
+    const success = document.querySelector('[data-success]') as HTMLElement | null
+    if (form && success) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        form.hidden = true
+        success.hidden = false
+      })
+    }
+  })
 </script>

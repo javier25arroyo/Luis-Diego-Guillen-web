@@ -69,30 +69,53 @@ const publications = await repository.getPublications()
 <script>
   import { setupList } from '../../lib/list-controls'
 
-  const api = setupList({
-    gridSel: '[data-list-grid]',
-    itemSel: '.reveal-item',
-    pageSize: 999,
-    matchAttr: 'data-cat',
-  })
+  // El dropdown y el listener de click en document se reinician en cada
+  // navegación; el AbortController cierra la instancia anterior para no
+  // acumular listeners en document.
+  let dropdownController: AbortController | undefined
 
-  const root = document.querySelector('[data-dropdown]')
-  if (root) {
+  document.addEventListener('astro:page-load', () => {
+    const api = setupList({
+      gridSel: '[data-list-grid]',
+      itemSel: '.reveal-item',
+      pageSize: 999,
+      matchAttr: 'data-cat',
+    })
+
+    const root = document.querySelector('[data-dropdown]')
+    if (!root) return
+
+    dropdownController?.abort()
+    dropdownController = new AbortController()
+    const { signal } = dropdownController
+
     const toggle = root.querySelector('[data-dropdown-toggle]') as HTMLElement | null
     const menu = root.querySelector('[data-dropdown-menu]') as HTMLElement | null
     const label = root.querySelector('[data-dropdown-label]') as HTMLElement | null
-    toggle?.addEventListener('click', () => {
-      if (menu) menu.hidden = !menu.hidden
-    })
+    toggle?.addEventListener(
+      'click',
+      () => {
+        if (menu) menu.hidden = !menu.hidden
+      },
+      { signal },
+    )
     root.querySelectorAll<HTMLElement>('[data-option]').forEach((opt) => {
-      opt.addEventListener('click', () => {
-        api.setFilter(opt.getAttribute('data-value') || '__all__')
-        if (label) label.textContent = opt.textContent
-        if (menu) menu.hidden = true
-      })
+      opt.addEventListener(
+        'click',
+        () => {
+          api.setFilter(opt.getAttribute('data-value') || '__all__')
+          if (label) label.textContent = opt.textContent
+          if (menu) menu.hidden = true
+        },
+        { signal },
+      )
     })
-    document.addEventListener('click', (e) => {
-      if (menu && !root.contains(e.target as Node)) menu.hidden = true
-    })
-  }
+    document.addEventListener(
+      'click',
+      (e) => {
+        if (menu && !root.contains(e.target as Node)) menu.hidden = true
+      },
+      { signal },
+    )
+  })
 </script>
