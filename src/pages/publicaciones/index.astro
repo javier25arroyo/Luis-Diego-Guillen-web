@@ -57,8 +57,8 @@ const publications = await repository.getPublications()
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-7 gap-y-12" data-list-grid>
       {
         publications.map((p, i) => (
-          <Reveal delay={(i % 4) * 60} class="reveal-item" data-cat={p.cat}>
-            <BookCard pub={p} href={`/publicaciones/${p.slug}`} />
+          <Reveal delay={(i % 4) * 60} class="reveal-item" data-cat={p.cat} animate={false}>
+            <BookCard pub={p} href={`/publicaciones/${p.slug}`} transitionName={`portada-${p.slug}`} />
           </Reveal>
         ))
       }
