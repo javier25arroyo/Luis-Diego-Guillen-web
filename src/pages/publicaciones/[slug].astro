@@ -75,9 +75,13 @@ const bookLd = pub
       </Section>
       <Section class="pb-16">
         <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
-          <Reveal>
+          <Reveal animate={false}>
             <div class="lg:sticky" style="top:90px">
-              <div class="rounded-token overflow-hidden" style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)">
+              <div
+                class="rounded-token overflow-hidden"
+                style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)"
+                transition:name={`portada-${pub.slug}`}
+              >
                 <PH
                   label="portada"
                   ratio="2/3"

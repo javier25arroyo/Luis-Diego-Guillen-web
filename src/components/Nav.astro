@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro'
 import { withBase } from '../lib/base'
 import type { SiteContent } from '../cms/site-content'
 
@@ -34,23 +33,28 @@ function isActive(href: string): boolean {
         ))
       }
     </nav>
-    <button class="lg:hidden" style="margin:-10px;padding:10px" data-nav-toggle aria-label="Menú" aria-expanded="false" aria-controls="mobile-nav">
-      <span data-nav-icon="menu"><Icon name="menu" size={22} class="text-ink" /></span>
-      <span data-nav-icon="close" hidden><Icon name="close" size={22} class="text-ink" /></span>
+    <button class="lg:hidden nav-toggle" style="margin:-10px;padding:10px" data-nav-toggle aria-label="Menú" aria-expanded="false" aria-controls="mobile-nav">
+      <svg viewBox="0 0 24 24" width="22" height="22" class="nav-toggle-icon" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6" class="nav-toggle-bar nav-toggle-bar--top" />
+        <line x1="3" y1="12" x2="21" y2="12" class="nav-toggle-bar nav-toggle-bar--mid" />
+        <line x1="3" y1="18" x2="21" y2="18" class="nav-toggle-bar nav-toggle-bar--bottom" />
+      </svg>
     </button>
   </div>
-  <div id="mobile-nav" class="lg:hidden border-t border-hair-soft" style="background:var(--surface)" data-nav-panel hidden>
-    <div class="flex flex-col p-4 gap-1" style="max-width:1200px;margin:0 auto">
-      <a href={withBase('/')} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive('/') }]}>Inicio</a>
-      {
-        navItems.map((n) => (
-          <a href={withBase(`/${n.id}`)} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive(`/${n.id}`) }]}>
-            {n.label}
-          </a>
-        ))
-      }
-      <div class="flex gap-2 mt-3">
-        <a class="btn btn-ghost flex-1" href={withBase('/suscribase')} style="justify-content:center">Suscríbase</a>
+  <div id="mobile-nav" class="lg:hidden mobile-nav" style="background:var(--surface)" data-nav-panel inert>
+    <div class="mobile-nav__clip">
+      <div class="mobile-nav__inner flex flex-col p-4 gap-1" style="max-width:1200px;margin:0 auto">
+        <a href={withBase('/')} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive('/') }]}>Inicio</a>
+        {
+          navItems.map((n) => (
+            <a href={withBase(`/${n.id}`)} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive(`/${n.id}`) }]}>
+              {n.label}
+            </a>
+          ))
+        }
+        <div class="flex gap-2 mt-3">
+          <a class="btn btn-ghost flex-1" href={withBase('/suscribase')} style="justify-content:center">Suscríbase</a>
+        </div>
       </div>
     </div>
   </div>
@@ -76,17 +80,14 @@ function isActive(href: string): boolean {
 
     const toggle = nav.querySelector('[data-nav-toggle]') as HTMLElement | null
     const panel = nav.querySelector('[data-nav-panel]') as HTMLElement | null
-    const iconMenu = nav.querySelector('[data-nav-icon="menu"]') as HTMLElement | null
-    const iconClose = nav.querySelector('[data-nav-icon="close"]') as HTMLElement | null
     if (toggle && panel) {
       toggle.addEventListener(
         'click',
         () => {
-          const open = panel.hidden
-          panel.hidden = !open
+          const open = !panel.classList.contains('is-open')
+          panel.classList.toggle('is-open', open)
+          panel.toggleAttribute('inert', !open)
           toggle.setAttribute('aria-expanded', String(open))
-          if (iconMenu) iconMenu.hidden = open
-          if (iconClose) iconClose.hidden = !open
         },
         { signal },
       )

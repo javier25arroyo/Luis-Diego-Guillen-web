@@ -6,13 +6,18 @@ import { withBase } from '../lib/base'
 interface Props {
   pub: Publication
   href: string
+  transitionName?: string
 }
 
-const { pub, href } = Astro.props
+const { pub, href, transitionName } = Astro.props
 ---
 
 <a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>
-  <div class="relative overflow-hidden rounded-token mb-3" style="aspect-ratio:2/3;box-shadow:0 14px 30px -16px var(--hairline)">
+  <div
+    class="relative overflow-hidden rounded-token mb-3"
+    style="aspect-ratio:2/3;box-shadow:0 14px 30px -16px var(--hairline)"
+    transition:name={transitionName}
+  >
     <div
       class="ph absolute inset-0 !rounded-none flex-col gap-2 p-5 justify-end items-start"
       style="background:linear-gradient(160deg, var(--cover-1) 0%, var(--cover-2) 100%)"

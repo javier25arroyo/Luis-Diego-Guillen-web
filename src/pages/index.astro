@@ -106,10 +106,8 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
       />
       <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
         {
-          publications.slice(0, 4).map((p, i) => (
-            <Reveal delay={i * 70}>
-              <BookCard pub={p} href={`/publicaciones/${p.slug}`} />
-            </Reveal>
+          publications.slice(0, 4).map((p) => (
+            <BookCard pub={p} href={`/publicaciones/${p.slug}`} transitionName={`portada-${p.slug}`} />
           ))
         }
       </div>
