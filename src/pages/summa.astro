@@ -14,15 +14,20 @@ const entradas = site.summa.areas.filter((s) => s.kind === 'entrada')
 const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
 ---
 
-<Layout title="Summa Scientiae — Luis Diego Guillén" ogTitle="Summa Scientiae" ogDescription={site.summa.eyebrow}>
+<Layout
+  title="Summa Scientiae — Luis Diego Guillén"
+  description="Summa Scientiae: proyecto de divulgación y alfabetización científica para fortalecer la comprensión pública de la ciencia."
+  ogTitle="Summa Scientiae"
+  ogDescription={site.summa.eyebrow}
+>
   <div class="bg-ink-block" style="color:var(--page)">
     <Section class="pt-14 pb-20">
       <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Summa Scientiae' }]} />
       <div class="mt-10 max-w-3xl">
         <Eyebrow class="mb-5" style="color:var(--accent-soft)">{site.summa.eyebrow}</Eyebrow>
         <h1
-          class="font-display mb-6"
-          style="font-size:clamp(2.5rem,6vw,4.5rem);line-height:1.04;letter-spacing:-0.025em;color:var(--page)"
+          class="display-xl mb-6"
+          style="color:var(--page)"
           set:html={emphasize(site.summa.title)}
         ></h1>
         <p
@@ -40,7 +45,7 @@ const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
         entradas.map((s, i) => (
           <Reveal delay={i * 70}>
             <a class="card rounded-token p-8 text-left w-full group block" href={withBase('/articulos')}>
-              <span class="font-mono text-accent block mb-4" style="font-size:11px">
+              <span class="meta text-accent block mb-4">
                 0{i + 1} · Entrada
               </span>
               <h3 class="display-m mb-3 group-hover:text-accent" style="transition:color 200ms">

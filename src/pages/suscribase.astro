@@ -6,7 +6,12 @@ import Button from '../components/Button.astro'
 import Eyebrow from '../components/Eyebrow.astro'
 ---
 
-<Layout title="Suscríbase — Luis Diego Guillén" ogTitle="Suscríbase" ogDescription="Boletín">
+<Layout
+  title="Suscríbase — Luis Diego Guillén"
+  description="Suscríbase para recibir cada nuevo artículo, episodio de podcast y publicación de Luis Diego Guillén directamente en su correo."
+  ogTitle="Suscríbase"
+  ogDescription="Boletín"
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Suscríbase' }]} />
   </Section>
@@ -22,7 +27,8 @@ import Eyebrow from '../components/Eyebrow.astro'
         ✓ Suscripción recibida. Revise su correo para confirmar.
       </div>
       <form class="not-prose flex flex-wrap gap-3 mt-6" style="max-width:460px" data-form>
-        <input class="field flex-1" type="email" placeholder="Su correo electrónico" required style="min-width:220px" />
+        <label for="subscribe-email" class="sr-only">Su correo electrónico</label>
+        <input id="subscribe-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" required style="min-width:220px" />
         <Button type="submit">Suscribirme</Button>
       </form>
     </div>
@@ -30,13 +36,15 @@ import Eyebrow from '../components/Eyebrow.astro'
 </Layout>
 
 <script>
-  const form = document.querySelector('[data-form]') as HTMLFormElement | null
-  const success = document.querySelector('[data-success]') as HTMLElement | null
-  if (form && success) {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault()
-      form.hidden = true
-      success.hidden = false
-    })
-  }
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector('[data-form]') as HTMLFormElement | null
+    const success = document.querySelector('[data-success]') as HTMLElement | null
+    if (form && success) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault()
+        form.hidden = true
+        success.hidden = false
+      })
+    }
+  })
 </script>

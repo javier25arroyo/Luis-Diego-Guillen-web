@@ -3,10 +3,11 @@ interface Props {
   delay?: number
   class?: string
   as?: string
+  animate?: boolean
 }
 
-const { delay = 0, class: cls = '', as = 'div' } = Astro.props as Props
+const { delay = 0, class: cls = '', as = 'div', animate = true } = Astro.props as Props
 const Tag = as as keyof HTMLElementTagNameMap
 ---
 
-<Tag class={`reveal anim ${cls}`.trim()} data-reveal-delay={delay}><slot /></Tag>
+<Tag class={`reveal ${animate ? 'anim' : ''} ${cls}`.trim()} data-reveal-delay={delay}><slot /></Tag>

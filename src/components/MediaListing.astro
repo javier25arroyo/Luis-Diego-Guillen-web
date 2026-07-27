@@ -16,9 +16,13 @@ const items = kind === 'podcast' ? await repository.getPodcasts() : await reposi
 const title = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
 const eyebrow = kind === 'podcast' ? 'Escuchar' : 'Ver'
 const basePath = kind === 'podcast' ? '/podcasts' : '/multimedia'
+const description =
+  kind === 'podcast'
+    ? 'Episodios de podcast de Luis Diego Guillén sobre psicología, ciencia y pensamiento crítico.'
+    : 'Videos y contenido multimedia de Luis Diego Guillén sobre ciencia, psicología y divulgación.'
 ---
 
-<Layout title={`${title} — Luis Diego Guillén`} ogTitle={title} ogDescription={eyebrow}>
+<Layout title={`${title} — Luis Diego Guillén`} description={description} ogTitle={title} ogDescription={eyebrow}>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: title }]} />
   </Section>
@@ -42,5 +46,7 @@ const basePath = kind === 'podcast' ? '/podcasts' : '/multimedia'
 
 <script>
   import { setupList } from '../lib/list-controls'
-  setupList({ gridSel: '[data-list-grid]', itemSel: '.reveal-item', pageSize: 9, pagerSel: '[data-pager]' })
+  document.addEventListener('astro:page-load', () => {
+    setupList({ gridSel: '[data-list-grid]', itemSel: '.reveal-item', pageSize: 9, pagerSel: '[data-pager]' })
+  })
 </script>

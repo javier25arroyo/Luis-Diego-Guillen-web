@@ -1,0 +1,11 @@
+{
+  "name": "Luis Diego Guillén",
+  "short_name": "L. D. Guillén",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "theme_color": "#1C1A17",
+  "background_color": "#F8F6F1",
+  "display": "standalone"
+}

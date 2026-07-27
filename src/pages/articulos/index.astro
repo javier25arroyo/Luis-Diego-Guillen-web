@@ -21,7 +21,13 @@ const filtered = needle
 const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category)))]
 ---
 
-<Layout title="Artículos — Luis Diego Guillén" ogTitle="Artículos" ogDescription="Lecturas">
+<Layout
+  title="Artículos — Luis Diego Guillén"
+  description="Artículos de psicología, ciencia cognitiva, divulgación científica y pensamiento crítico escritos por Luis Diego Guillén."
+  ogTitle="Artículos"
+  ogDescription="Lecturas"
+  noindex={Boolean(q)}
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos' }]} />
   </Section>
@@ -67,13 +73,15 @@ const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category))
 
 <script>
   import { setupList } from '../../lib/list-controls'
-  setupList({
-    gridSel: '[data-list-grid]',
-    itemSel: '.reveal-item',
-    pageSize: 9,
-    pagerSel: '[data-pager]',
-    emptySel: '[data-empty]',
-    chipSel: '[data-chip]',
-    matchAttr: 'data-cat',
+  document.addEventListener('astro:page-load', () => {
+    setupList({
+      gridSel: '[data-list-grid]',
+      itemSel: '.reveal-item',
+      pageSize: 9,
+      pagerSel: '[data-pager]',
+      emptySel: '[data-empty]',
+      chipSel: '[data-chip]',
+      matchAttr: 'data-cat',
+    })
   })
 </script>

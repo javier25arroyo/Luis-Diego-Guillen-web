@@ -10,6 +10,7 @@ import Reveal from '../../components/Reveal.astro'
 import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
 import { repository } from '../../cms'
+import { bookSchema } from '../../lib/schema'
 
 export const prerender = true
 export async function getStaticPaths() {
@@ -38,6 +39,20 @@ const meta: [string, string | number][] = pub
     ]
   : []
 if (pub?.awards) meta.push(['Galardones', pub.awards])
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const bookLd = pub
+  ? bookSchema(
+      { origin },
+      {
+        title: pub.title,
+        description: pub.backcover,
+        path: `/publicaciones/${pub.slug}`,
+        authorName: 'Luis Diego Guillén',
+        publisher: pub.publisher,
+      },
+    )
+  : null
 ---
 
 {
@@ -48,6 +63,7 @@ if (pub?.awards) meta.push(['Galardones', pub.awards])
       ogDescription={pub.backcover}
       description={pub.backcover}
     >
+      {bookLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[
@@ -59,14 +75,18 @@ if (pub?.awards) meta.push(['Galardones', pub.awards])
       </Section>
       <Section class="pb-16">
         <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
-          <Reveal>
+          <Reveal animate={false}>
             <div class="lg:sticky" style="top:90px">
-              <div class="rounded-token overflow-hidden" style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)">
+              <div
+                class="rounded-token overflow-hidden"
+                style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)"
+                transition:name={`portada-${pub.slug}`}
+              >
                 <PH
                   label="portada"
                   ratio="2/3"
                   class="h-full !rounded-none"
-                  style="background:linear-gradient(160deg, #2c2922 0%, #1C1A17 100%)"
+                  style="background:linear-gradient(160deg, var(--cover-1) 0%, var(--cover-2) 100%)"
                 />
               </div>
             </div>
@@ -85,7 +105,7 @@ if (pub?.awards) meta.push(['Galardones', pub.awards])
             <dl class="grid sm:grid-cols-2 gap-px mt-10 rounded-token overflow-hidden" style="background:var(--hairline)">
               {meta.map(([k, v]) => (
                 <div class="bg-surface p-5">
-                  <dt class="font-mono text-muted mb-1" style="font-size:10px">
+                  <dt class="meta text-muted mb-1">
                     {String(k).toUpperCase()}
                   </dt>
                   <dd class="display-s" style="font-size:1.05rem">
@@ -116,7 +136,7 @@ if (pub?.awards) meta.push(['Galardones', pub.awards])
       )}
     </Layout>
   ) : (
-    <Layout title="Publicación no encontrada — Luis Diego Guillén">
+    <Layout title="Publicación no encontrada — Luis Diego Guillén" description="La publicación que busca no existe o fue movida." noindex>
       <Section class="pt-24 pb-24 text-center">
         <Eyebrow class="mb-5">Error 404</Eyebrow>
         <h1 class="display-l mb-6">Publicación no encontrada</h1>

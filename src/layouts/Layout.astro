@@ -1,16 +1,23 @@
 ---
 import '../styles/main.css'
+import SeoMeta from '../components/SeoMeta.astro'
 import TopBar from '../components/TopBar.astro'
 import NewsCarousel from '../components/NewsCarousel.astro'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
+import { ClientRouter } from 'astro:transitions'
+import { withBase } from '../lib/base'
 import { repository } from '../cms'
+import { websiteSchema, personSchema } from '../lib/schema'
 
 interface Props {
   title?: string
   description?: string
   ogTitle?: string
   ogDescription?: string
+  ogType?: 'website' | 'article' | 'book'
+  ogImage?: string
+  noindex?: boolean
 }
 
 const {
@@ -18,9 +25,21 @@ const {
   description = 'Psicólogo, científico cognitivo y escritor. Revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático.',
   ogTitle = 'Luis Diego Guillén',
   ogDescription = 'Pensar la ciencia para comprender el mundo',
+  ogType = 'website',
+  ogImage,
+  noindex = false,
 } = Astro.props
 
 const site = await repository.getSiteContent()
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const homeSchema = [
+  websiteSchema({ origin }, site.siteName),
+  personSchema({ origin }, { name: site.siteName, description: site.roles }),
+]
+
+const FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
 ---
 
 <!doctype html>
@@ -28,13 +47,22 @@ const site = await repository.getSiteContent()
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
     <meta name="author" content="Luis Diego Guillén" />
-    <meta property="og:title" content={ogTitle} />
-    <meta property="og:description" content={ogDescription} />
-    <meta property="og:type" content="website" />
-    <link rel="canonical" href={Astro.url.href} />
+    <SeoMeta title={title} description={description} ogTitle={ogTitle} ogDescription={ogDescription} ogType={ogType} ogImage={ogImage} noindex={noindex} />
+    <ClientRouter />
+
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
+    <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1C1A17" media="(prefers-color-scheme: dark)" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(homeSchema)} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href={FONTS_URL} onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href={FONTS_URL} /></noscript>
 
     {/* Aplica el tema guardado antes de pintar para evitar parpadeo (FOUC). */}
     <script is:inline>
@@ -45,18 +73,12 @@ const site = await repository.getSiteContent()
           'Gris piedra': { page: '#EFEDE8', surface: '#F9F8F5', surface2: '#E6E3DC', hair: 'rgba(28,26,23,0.13)', hairSoft: 'rgba(28,26,23,0.08)' },
         }
         var AC = {
-          '#A8623B': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
-          '#6E7A5E': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
-          '#B5503C': { soft: '#C76A54', deep: '#8E3E2E', darkSoft: '#D88B74' },
-          '#1C1A17': { soft: '#46423a', deep: '#000000', darkSoft: '#6A635A' },
+          '#9d5b37': { soft: '#C0784E', deep: '#834829', darkSoft: '#D4916A' },
+          '#646e55': { soft: '#849070', deep: '#55604A', darkSoft: '#9CA68A' },
+          '#af4d3a': { soft: '#cb7460', deep: '#8E3E2E', darkSoft: '#D88B74' },
+          '#6d655a': { soft: '#918a7b', deep: '#2E2A24', darkSoft: '#4A453C' },
         }
-        var FONTS = {
-          Newsreader: "'Newsreader', Georgia, serif",
-          'Cormorant Garamond': "'Cormorant Garamond', Georgia, serif",
-          Spectral: "'Spectral', Georgia, serif",
-          Fraunces: "'Fraunces', Georgia, serif",
-        }
-        var DEF = { bgTone: 'Bone cálido', accent: '#A8623B', displayFont: 'Newsreader', radius: 'Recto', colorScheme: 'system' }
+        var DEF = { bgTone: 'Bone cálido', accent: '#9d5b37', radius: 'Recto', colorScheme: 'system' }
         function load() {
           try {
             var s = localStorage.getItem('ldg-tweaks')
@@ -79,7 +101,7 @@ const site = await repository.getSiteContent()
             r.setProperty('--surface-2', tone.surface2)
             r.setProperty('--hairline', tone.hair)
             r.setProperty('--hairline-soft', tone.hairSoft)
-            var ac = AC[t.accent] || AC['#A8623B']
+            var ac = AC[t.accent] || AC['#9d5b37']
             r.setProperty('--accent', t.accent)
             r.setProperty('--accent-soft', ac.soft)
             r.setProperty('--accent-deep', ac.deep)
@@ -89,12 +111,11 @@ const site = await repository.getSiteContent()
             r.removeProperty('--surface-2')
             r.removeProperty('--hairline')
             r.removeProperty('--hairline-soft')
-            var ac2 = AC[t.accent] || AC['#A8623B']
+            var ac2 = AC[t.accent] || AC['#9d5b37']
             r.setProperty('--accent', ac2.soft)
             r.setProperty('--accent-soft', ac2.darkSoft)
             r.setProperty('--accent-deep', t.accent)
           }
-          r.setProperty('--font-display', FONTS[t.displayFont] || FONTS.Newsreader)
           r.setProperty('--radius', t.radius === 'Suave' ? '12px' : '4px')
           document.documentElement.setAttribute('data-theme', resolve(t.colorScheme))
         }
@@ -120,12 +141,18 @@ const site = await repository.getSiteContent()
             if (t.colorScheme === 'system') apply(t)
           })
         } catch (e) {}
+        // astro:after-swap dispara justo después de que una transición de página
+        // reemplaza <html>; sin esto, data-theme se pierde (no viene del servidor)
+        // y el tema parpadearía al valor por defecto tras cada navegación.
+        document.addEventListener('astro:after-swap', function () {
+          apply(load())
+        })
       })()
     </script>
   </head>
   <body>
-    <TopBar site={site} />
-    <NewsCarousel news={site.home.news} />
+    <TopBar site={site} transition:persist="topbar" />
+    <NewsCarousel news={site.home.news} transition:persist="news-ticker" />
     <Nav site={site} pathname={Astro.url.pathname} />
     <main>
       <slot />
@@ -134,30 +161,34 @@ const site = await repository.getSiteContent()
 
     <script>
       // Reveal on scroll (equivalente al componente Reveal de React).
-      const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal.anim'))
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        els.forEach((el) => {
-          el.style.opacity = '1'
-          el.style.transform = 'none'
-        })
-      } else if (els.length) {
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                const el = entry.target as HTMLElement
-                const delay = Number(el.dataset.revealDelay || 0)
-                window.setTimeout(() => el.classList.add('in'), delay)
-                io.unobserve(el)
-              }
-            })
-          },
-          { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
-        )
-        els.forEach((el) => io.observe(el))
-        // Red de seguridad: nunca dejar contenido oculto.
-        window.setTimeout(() => els.forEach((el) => el.classList.add('in')), 1500)
-      }
+      // astro:page-load dispara en la carga inicial y en cada transición de
+      // página, así el reveal se reinicia con los elementos de la página nueva.
+      document.addEventListener('astro:page-load', () => {
+        const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal.anim'))
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          els.forEach((el) => {
+            el.style.opacity = '1'
+            el.style.transform = 'none'
+          })
+        } else if (els.length) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const el = entry.target as HTMLElement
+                  const delay = Number(el.dataset.revealDelay || 0)
+                  window.setTimeout(() => el.classList.add('in'), delay)
+                  io.unobserve(el)
+                }
+              })
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+          )
+          els.forEach((el) => io.observe(el))
+          // Red de seguridad: nunca dejar contenido oculto.
+          window.setTimeout(() => els.forEach((el) => el.classList.add('in')), 1500)
+        }
+      })
     </script>
   </body>
 </html>

@@ -12,7 +12,12 @@ import { repository } from '../cms'
 const site = await repository.getSiteContent()
 ---
 
-<Layout title={`${site.author.name} — El autor`} ogTitle={site.author.name} ogDescription={site.roles}>
+<Layout
+  title={`${site.author.name} — El autor`}
+  description={site.author.intro[0]}
+  ogTitle={site.author.name}
+  ogDescription={site.roles}
+>
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'El autor' }]} />
   </Section>
@@ -43,7 +48,7 @@ const site = await repository.getSiteContent()
                 <div class="font-display text-accent" style="font-size:2.2rem;line-height:1">
                   {s.value}
                 </div>
-                <div class="font-mono text-muted mt-2" style="font-size:10px">
+                <div class="meta text-muted mt-2">
                   {s.label}
                 </div>
               </div>
@@ -61,7 +66,7 @@ const site = await repository.getSiteContent()
   <Section class="pb-20">
     <div class="flex justify-center">
       <div class="text-center">
-        <div class="font-mono text-muted mb-2" style="font-size:10px;letter-spacing:0.12em">FIRMADO EN EL MOMENTO</div>
+        <div class="meta text-muted mb-2" style="letter-spacing:0.12em">FIRMADO EN EL MOMENTO</div>
         <Signature class="mx-auto" style="max-width:240px;color:var(--accent)" duration={2.8} delay={0.2} />
         <div class="font-display mt-2" style="font-size:0.95rem;color:var(--ink-2)">{site.author.signatureLabel}</div>
       </div>
