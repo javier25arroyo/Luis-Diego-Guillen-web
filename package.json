@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
     "preview": "astro preview",
+    "preview:cloudflare": "wrangler dev",
+    "deploy:cloudflare": "pnpm run build:cloudflare && wrangler deploy",
     "check": "astro check",
     "test": "vitest run",
     "audit:contrast": "node scripts/contrast-audit.mjs",
@@ -38,6 +41,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@astrojs/cloudflare": "^14.1.6",
     "@astrojs/markdown-satteri": "0.3.0",
     "@astrojs/mdx": "^6.0.3",
     "@astrojs/sitemap": "^3.7.3",
@@ -45,6 +49,7 @@
     "@tailwindcss/vite": "^4.3.1",
     "tailwindcss": "^4.3.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "wrangler": "^4.115.0"
   }
 }

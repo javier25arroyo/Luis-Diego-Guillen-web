@@ -4,6 +4,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   '@vercel/nft': true
+  workerd: true
 
 minimumReleaseAge: 0
 
