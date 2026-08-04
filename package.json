@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cloudflare": "cross-env DEPLOY_TARGET=cloudflare astro build",
     "preview": "astro preview",
+    "preview:cloudflare": "wrangler dev",
+    "deploy:cloudflare": "pnpm run build:cloudflare && wrangler deploy",
     "check": "astro check",
     "test": "vitest run",
     "audit:contrast": "node scripts/contrast-audit.mjs",
@@ -36,15 +39,26 @@
   "dependencies": {
     "astro": "^6.4.8"
   },
+  "//optionalDependencies": "Bindings nativos de rolldown (motor de bundling de Astro 6 / Vite 8). pnpm 11 omite estos opcionales cuando son transitivos de rolldown, y el build falla con 'Cannot find native binding'. Declarados aquí como opcionales directos: cada SO instala el que coincide (win32/linux/darwin) y omite el resto sin error. La versión debe seguir a la de rolldown en el lockfile.",
+  "optionalDependencies": {
+    "@rolldown/binding-darwin-arm64": "1.1.5",
+    "@rolldown/binding-darwin-x64": "1.1.5",
+    "@rolldown/binding-linux-x64-gnu": "1.1.5",
+    "@rolldown/binding-linux-x64-musl": "1.1.5",
+    "@rolldown/binding-win32-x64-msvc": "1.1.5"
+  },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
+    "@astrojs/cloudflare": "^13.7.0",
     "@astrojs/markdown-satteri": "0.3.0",
     "@astrojs/mdx": "^6.0.3",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/vercel": "^10.0.8",
-    "@tailwindcss/vite": "^4.3.1",
+    "@tailwindcss/postcss": "^4.3.3",
+    "cross-env": "^10.1.0",
     "tailwindcss": "^4.3.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "wrangler": "^4.115.0"
   }
 }

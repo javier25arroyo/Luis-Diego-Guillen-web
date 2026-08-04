@@ -1,0 +1,12 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "luis-diego-guillen",
+	"compatibility_date": "2026-07-28",
+	"compatibility_flags": [
+		"nodejs_compat"
+	]
+	// El adaptador @astrojs/cloudflare inyecta automáticamente "main"
+	// (@astrojs/cloudflare/entrypoints/server) y la config de "assets" durante el
+	// build vía el plugin de Vite de Cloudflare. No declararlos aquí a mano.
+	// Añade aquí bindings (kv_namespaces, d1_databases, r2_buckets, vars) si se necesitan.
+}

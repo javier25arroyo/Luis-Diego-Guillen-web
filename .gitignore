@@ -17,9 +17,12 @@
 .out/
 .cache/
 
-# Astro build cache & Vercel output
+# Astro build cache & Vercel/Cloudflare output
 /.astro/
 /.vercel/
+/.wrangler/
+.dev.vars
+.dev.vars.*
 
 # ==============================================================================
 # SECRETS, CREDENTIALS & SENSITIVE CONFIGURATIONS
