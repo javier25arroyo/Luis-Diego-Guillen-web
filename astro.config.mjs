@@ -3,7 +3,6 @@ import vercel from '@astrojs/vercel'
 import cloudflare from '@astrojs/cloudflare'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
-import tailwindcss from '@tailwindcss/vite'
 
 // Objetivo de despliegue:
 //  - 'vercel' (por defecto): SSR/híbrido con el adaptador de Vercel.
@@ -33,7 +32,9 @@ export default defineConfig({
   adapter: resolveAdapter(),
   integrations: [mdx(), sitemap()],
   vite: {
-    plugins: [tailwindcss()],
+    // Tailwind v4 se procesa vía PostCSS (postcss.config.mjs), no con el plugin
+    // de Vite: el plugin nativo de rolldown (Astro 6 / Vite 8) es incompatible
+    // y rompe el build con "Missing field `tsconfigPaths`" (withastro/astro#16542).
     // Bandera inlineada para el código de las rutas (prerender condicional).
     define: { 'import.meta.env.PAGES': JSON.stringify(isPages) },
   },
