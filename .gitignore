@@ -17,9 +17,12 @@
 .out/
 .cache/
 
-# Astro build cache & Vercel output
+# Astro build cache & Vercel/Cloudflare output
 /.astro/
 /.vercel/
+/.wrangler/
+.dev.vars
+.dev.vars.*
 
 # ==============================================================================
 # SECRETS, CREDENTIALS & SENSITIVE CONFIGURATIONS
@@ -121,4 +124,6 @@ Desktop.ini
 /studio-luis-diego-guillen-web/
 /docs/
 /.github
+PRODUCT.md
+*.md
 PRODUCT.md
