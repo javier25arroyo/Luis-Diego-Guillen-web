@@ -64,14 +64,7 @@ docker compose --env-file .env.wordpress -f docker-compose.wordpress.yml ps
 
 ### 2.4. Punto importante sobre puertos
 
-El frontend del repo tiene un proxy de desarrollo hacia `http://localhost:18000` en `vite.config.ts`, pero el compose local expone WordPress en `18100`.
-
-Tienes dos opciones:
-
-1. Cambiar `WORDPRESS_PROJECT_PORT=18000` en `/.env.wordpress`.
-2. Cambiar el `target` del proxy en `vite.config.ts` a `http://localhost:18100`.
-
-Si no alineas eso, el frontend parecerá “no conectado” aunque el CMS esté funcionando.
+El compose local expone WordPress en el puerto `18100` (`WORDPRESS_PROJECT_PORT`, ver `.env.wordpress.example`). El frontend Astro no usa un proxy de desarrollo: en SSR consulta `VITE_WORDPRESS_API_URL` directamente. Para desarrollo local contra el WordPress de Docker, esa variable debe apuntar a `http://localhost:18100/wp-json/wp/v2` (ver sección 3.1).
 
 ## 3. Conectar el frontend a WordPress
 
@@ -431,156 +424,59 @@ El build debe completar sin errores de TypeScript ni de Vite.
 pnpm test
 ```
 
-## 6. Guía de producción en HostGator
+## 6. Despliegue de WordPress en producción (HostGator)
 
-## 6.1. Decisión de arquitectura
+### 6.1. Decisión de arquitectura
 
 No uses Docker en HostGator compartido. HostGator funciona como hosting tradicional con cPanel, `public_html`, PHP y MySQL.
 
-La opción más limpia es:
+WordPress vive en un subdominio aislado, `cms.luisdiegoguillen.com`, con document root propio, separado de `www.luisdiegoguillen.com` (el frontend, que no vive en HostGator: ver `DEPLOY_CLOUDFLARE.md`).
 
-- Frontend estático en el dominio principal.
-- WordPress en un subdominio, por ejemplo `cms.tudominio.com`.
+### 6.2. Datos iniciales recomendados
 
-Ventaja:
+- Título del sitio: `Luis Diego Guillén`.
+- Nombre de usuario: elegir uno propio, nunca `admin`.
+- Correo electrónico: el correo real de administración del sitio.
+- Contraseña: generarla al momento de crear el sitio (gestor de contraseñas), no reutilizar ninguna documentada en texto plano.
 
-- El frontend puede apuntar a `https://cms.tudominio.com/wp-json/wp/v2`.
-- Evitas mezclar el build de React con la instalación de WordPress.
+### 6.3. Preparar WordPress en HostGator
 
-Alternativa:
+Opción A (manual): descargar WordPress, subir los archivos al document root de `cms.luisdiegoguillen.com`, crear base de datos y usuario MySQL, configurar `wp-config.php`, ejecutar la instalación web.
 
-- WordPress en un subdirectorio del mismo dominio, por ejemplo `https://tudominio.com/cms`.
+Opción B (instalador automático): si el plan de HostGator ofrece Softaculous, úsalo para ahorrar tiempo.
 
-## 6.2. Datos iniciales recomendados
+### 6.4. Requisitos de PHP
 
-Usa estos datos al crear el sitio WordPress por primera vez:
+HostGator exige PHP 8.1 o superior. Selecciona PHP 8.1, 8.2 o 8.3, y verifica que las extensiones necesarias para WordPress y ACF estén activas.
 
-- Título del sitio: `Luis Diego Guillén`
-- Nombre de usuario: `javier25arojas`
-- Correo electrónico: `javier25arojas@gmail.com`
-- Contraseña fuerte inicial: `R7!vQ2#nL9@pT4$xM6`
+### 6.5. Instalar el modelo de contenido
 
-Notas:
+1. Instala el plugin **Advanced Custom Fields** (versión free).
+2. Instala el plugin **Meta Box** (versión free).
+3. Copia `wordpress-config/mu-plugins/site-content.php` de este repositorio a `wp-content/mu-plugins/site-content.php` en el servidor (File Manager o SFTP). No requiere activación: los mu-plugins se cargan automáticamente.
+4. Verifica en `wp-admin` que los 5 CPT (`articulo`, `publicacion`, `podcast`, `multimedia`, `resena`) aparecen en el menú lateral.
 
-- No uses `admin` como usuario.
-- Cambia la contraseña después del primer inicio de sesión si vas a delegar el acceso.
-- Si el correo `javier25arojas@gmail.com` es el correo real de administración, debe quedar como correo principal del sitio y también en WordPress para notificaciones.
+### 6.6. Seguridad
 
-## 6.3. Preparar WordPress en HostGator
+- HTTPS activo (certificado del hosting o Let's Encrypt vía cPanel).
+- 2FA o rate limiting de login (por ejemplo Wordfence o Limit Login Attempts Reloaded).
+- XML-RPC deshabilitado si no se necesita.
+- Usuario `Editor` para el cliente; usuario `Administrator` separado, reservado para mantenimiento técnico.
 
-### Opción A: instalación manual
+### 6.7. Checklist de producción antes de dar acceso al cliente
 
-HostGator documenta instalación manual de WordPress con estos pasos:
-
-1. Descargar WordPress.
-2. Subir los archivos.
-3. Crear base de datos y usuario MySQL.
-4. Configurar `wp-config.php`.
-5. Ejecutar la instalación web.
-
-Comandos no aplican aquí; esto se hace desde cPanel y el navegador.
-
-### Opción B: instalador automático
-
-Si tu plan de HostGator ofrece Softaculous o instalación rápida, úsalo para ahorrar tiempo.
-
-## 6.4. Requisitos de PHP
-
-HostGator indica que su hosting compartido requiere al menos PHP 8.1.
-
-Antes de publicar:
-
-- Selecciona PHP 8.1, 8.2 o 8.3 si tu instalación lo soporta.
-- Verifica extensiones necesarias para WordPress y ACF.
-
-## 6.5. Subir el frontend compilado
-
-### 6.5.1. Generar el build local
-
-```powershell
-pnpm install
-pnpm build
-```
-
-El resultado queda en `dist/`.
-
-### 6.5.2. Subir a HostGator
-
-Usa File Manager o FTP/SFTP y sube el contenido de `dist/` a:
-
-- `public_html/` si es el dominio principal.
-- La carpeta document root del subdominio si no es dominio principal.
-
-HostGator documenta que el contenido público del dominio principal va en `public_html`.
-
-### 6.5.3. Rewrites para React Router
-
-Como el sitio usa rutas cliente como `/articulos/:slug`, necesitas un `.htaccess` en la raíz del frontend publicado:
-
-```apacheconf
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule . /index.html [L]
-</IfModule>
-```
-
-Sin esto, al refrescar una ruta interna HostGator devolverá 404.
-
-## 6.6. Configurar el frontend para producción
-
-En producción no uses el proxy de Vite. Debes compilar con la URL real del CMS.
-
-### Si WordPress está en un subdominio
-
-```env
-VITE_CMS=wordpress
-VITE_WORDPRESS_API_URL=https://cms.tudominio.com/wp-json/wp/v2
-```
-
-### Si WordPress y frontend comparten el mismo origen
-
-```env
-VITE_CMS=wordpress
-VITE_WORDPRESS_API_URL=/wp-json/wp/v2
-```
-
-Esto solo funciona si el navegador realmente ve WordPress en el mismo dominio desde donde sirve el frontend.
-
-## 6.7. Paso a paso de producción
-
-1. Instala WordPress en HostGator.
-2. Crea el usuario administrador.
-3. Crea los CPT necesarios.
-4. Instala y configura ACF.
-5. Crea el grupo de campos para la página de ajustes del sitio.
-6. Publica la página con slug `ajustes-del-sitio` o uno de los slugs alternativos soportados.
-7. Crea al menos un contenido de cada CPT.
-8. Exporta o define las variables de entorno de producción para el frontend.
-9. Ejecuta `pnpm build`.
-10. Sube `dist/` a `public_html`.
-11. Añade el `.htaccess` para las rutas SPA.
-12. Activa SSL.
-13. Verifica navegación, detalle de contenido y llamadas REST.
-
-## 6.8. Checklist de producción antes de abrir el sitio
-
-- `https://tudominio.com` carga sin errores.
-- `https://cms.tudominio.com/wp-json/wp/v2/...` responde con JSON.
-- `site-settings` o `ajustes-del-sitio` devuelve la página de configuración.
-- Los CPT devuelven contenido publicado.
-- Las rutas internas del frontend funcionan al refrescar.
-- SSL está activo en el frontend y en WordPress.
-- No hay URLs de desarrollo como `localhost` en el build publicado.
+- `https://cms.luisdiegoguillen.com/wp-admin` permite iniciar sesión por HTTPS.
+- Los 5 CPT responden en `https://cms.luisdiegoguillen.com/wp-json/wp/v2/<cpt>`.
+- La página `ajustes-del-sitio` existe y devuelve sus campos `acf.*` (comandos de la sección 5.1 de esta guía, cambiando `localhost:18100` por `cms.luisdiegoguillen.com`).
+- No hay URLs de `localhost` en ninguna respuesta.
 
 ## 7. Referencias rápidas del repo
 
-- Selector de CMS: `src/content/index.ts`
-- Adaptador WordPress: `src/content/adapters/wordpress.ts`
-- Tipos ACF: `src/content/adapters/wordpress.types.ts`
-- Mapeadores: `src/content/adapters/wordpress.mappers.ts`
-- Proxy de Vite: `vite.config.ts`
+- Selector de CMS: `src/cms/index.ts`
+- Adaptador WordPress: `src/cms/adapters/wordpress.ts`
+- Tipos ACF: `src/cms/adapters/wordpress.types.ts`
+- Mapeadores: `src/cms/adapters/wordpress.mappers.ts`
+- Mu-plugin del modelo de contenido: `wordpress-config/mu-plugins/site-content.php`
 - Stack local de WordPress: `docker-compose.wordpress.yml`
 - Variables de WordPress local: `.env.wordpress.example`
+- Despliegue del frontend: `DEPLOY_CLOUDFLARE.md`

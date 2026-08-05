@@ -48,8 +48,11 @@ export const GET: APIRoute = async ({ params, request }) => {
     const headers = new Headers()
     const contentType = upstream.headers.get('content-type')
     if (contentType) headers.set('content-type', contentType)
-    // Cachea en el CDN por poco tiempo para no retener publicaciones nuevas.
-    headers.set('cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300')
+    // Cachea en el borde 5 min y sirve stale mientras revalida 1h, alineado con
+    // src/middleware.ts para proteger a WordPress (HostGator) sin retener
+    // publicaciones nuevas. Requiere la misma Cache Rule (ver DEPLOY_CLOUDFLARE.md
+    // §6): el borde de Cloudflare no cachea estas respuestas por defecto.
+    headers.set('cache-control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600')
     return new Response(body, { status: upstream.status, headers })
   } catch {
     return new Response(JSON.stringify({ error: 'No se pudo contactar el CMS de WordPress.' }), {
