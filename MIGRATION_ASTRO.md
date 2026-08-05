@@ -1,14 +1,14 @@
-# Migración a Astro (SSR/híbrido en Vercel)
+# Migración a Astro (SSR/híbrido en Cloudflare)
 
 El sitio pasó de ser una **SPA de React + Vite + React Router** a **Astro con
-renderizado en el servidor (SSR) sobre Vercel**. El motivo principal es el SEO:
+renderizado en el servidor (SSR) sobre Cloudflare Workers**. El motivo principal es el SEO:
 antes el contenido no estaba en el HTML inicial (dependía de JavaScript); ahora
 cada ruta devuelve HTML real generado en el servidor, con el contenido dentro.
 
 ## Qué cambió
 
 - **Framework**: React SPA → Astro (`.astro`). Ya no hay React en el bundle.
-- **Render**: `output: 'server'` + adaptador `@astrojs/vercel` (ver `astro.config.mjs`).
+- **Render**: `output: 'server'` + adaptador `@astrojs/cloudflare` (ver `astro.config.mjs`).
   Cada visita se renderiza en el servidor, así el contenido publicado en
   WordPress aparece sin recompilar el sitio.
 - **Rutas**: React Router → sistema de archivos de Astro en `src/pages/`
@@ -32,10 +32,10 @@ cada ruta devuelve HTML real generado en el servidor, con el contenido dentro.
 | —                | `pnpm check` (type check de Astro) |
 | `pnpm test`      | `pnpm test` (vitest, sin cambios) |
 
-`pnpm build` genera la salida de Vercel en `.vercel/output/` (ya no `dist/`
-estático). Vercel detecta Astro automáticamente y usa el adaptador.
+`pnpm build` genera la salida para el adaptador de Cloudflare (ya no `dist/`
+estático). `pnpm run deploy:cloudflare` publica con `wrangler`.
 
-## WordPress en SSR (importante para el despliegue — BKL-06)
+## WordPress en SSR (importante para el despliegue)
 
 En la SPA, la consulta a WordPress ocurría en el navegador con una ruta
 relativa (`/wp-json/...`) y un proxy. En SSR la consulta ocurre en el

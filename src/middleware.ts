@@ -3,18 +3,11 @@ import type { MiddlewareHandler } from 'astro'
 /**
  * Cache en el CDN para las páginas HTML renderizadas en servidor.
  *
- * `s-maxage=300` deja que el borde (Cloudflare) sirva la página durante 5 min sin
- * volver a invocar el Worker ni consultar WordPress, y `stale-while-revalidate`
- * sigue sirviendo la versión previa mientras revalida en segundo plano durante 1h
- * más. Así se protege el origen (WordPress en HostGator, el eslabón que satura
- * primero) y las publicaciones nuevas aparecen en unos ~5 min como máximo, sin
- * quedar retenidas indefinidamente por caché (evolución del criterio de BKL-06).
- *
- * Requisito de despliegue: el borde de Cloudflare NO cachea `text/html` por
- * defecto. Para que este `s-maxage` surta efecto hace falta una Cache Rule en la
- * zona (Cache eligibility = Eligible for cache, Edge TTL = respetar cabeceras de
- * origen). Sin ella cada visita invoca el Worker y consulta WordPress. Ver
- * DEPLOY_CLOUDFLARE.md §6.
+ * `s-maxage=60` permite que el CDN (Cloudflare) sirva la página desde el borde
+ * durante 60s (rápido), y `stale-while-revalidate` la revalida en segundo
+ * plano. Así las
+ * publicaciones nuevas de WordPress aparecen en ~1 minuto, sin quedar retenidas
+ * indefinidamente por caché (criterio de BKL-06).
  */
 export const onRequest: MiddlewareHandler = async (_context, next) => {
   const response = await next()

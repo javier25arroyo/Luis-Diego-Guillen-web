@@ -29,19 +29,14 @@ const SITE_PAGES = ['ajustes-del-sitio', 'configuracion-del-sitio', 'site-settin
  *   directo al CMS).
  * - Relativa (`/wp-json/wp/v2`): en SSR no hay origen implícito, así que se
  *   resuelve contra el origen del sitio para pasar por el proxy de mismo origen
- *   (`src/pages/wp-json/[...path].ts`). El origen se toma de WORDPRESS_SITE_ORIGIN
- *   o de VERCEL_URL; en local cae a http://localhost:4321.
+ *   (`src/pages/wp-json/[...path].ts`). El origen se toma de WORDPRESS_SITE_ORIGIN;
+ *   en local cae a http://localhost:4321.
  */
 export function resolveBaseUrl(raw: string): string {
   const base = raw.replace(/\/$/, '')
   if (!base || /^https?:\/\//i.test(base)) return base
 
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-  const vercelUrl = env?.VERCEL_URL
-  const origin =
-    (import.meta.env.WORDPRESS_SITE_ORIGIN as string | undefined) ||
-    (vercelUrl ? `https://${vercelUrl}` : undefined) ||
-    'http://localhost:4321'
+  const origin = (import.meta.env.WORDPRESS_SITE_ORIGIN as string | undefined) || 'http://localhost:4321'
 
   const path = base.startsWith('/') ? base : `/${base}`
   return `${origin.replace(/\/$/, '')}${path}`

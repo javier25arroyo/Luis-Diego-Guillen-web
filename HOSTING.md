@@ -1,11 +1,11 @@
-# Hosting: una base de código, dos destinos (Vercel + GitHub Pages)
+# Hosting: una base de código, dos destinos (Cloudflare + GitHub Pages)
 
 Este proyecto se puede desplegar en **dos plataformas** desde el **mismo
 código**, sin duplicar nada. La variable `DEPLOY_TARGET` decide cuál:
 
 | `DEPLOY_TARGET` | Modo Astro | Plataforma | Contenido |
 | --- | --- | --- | --- |
-| _(sin definir, por defecto)_ | `output: 'server'` + adaptador `@astrojs/vercel` | **Vercel** | En vivo: cada visita consulta WordPress en el servidor |
+| _(sin definir, por defecto)_ | `output: 'server'` + adaptador `@astrojs/cloudflare` | **Cloudflare Workers** | En vivo: cada visita consulta WordPress en el servidor |
 | `pages` | `output: 'static'` | **GitHub Pages** | Se hornea en build; requiere reconstruir para ver contenido nuevo |
 
 No son dos ramas de código distintas: es el **mismo repositorio**. `astro.config.mjs`
@@ -13,8 +13,9 @@ lee `DEPLOY_TARGET` y ajusta `output`, `adapter`, `base` y `site` en consecuenci
 
 ## Por qué existen ambas rutas
 
-- **BKL-06** dejó listo el despliegue en **Vercel** (recomendado): SSR/híbrido,
-  proxy `/wp-json/*` sin CORS, caché de frescura en el borde. Ver `DEPLOY_VERCEL.md`.
+- **Cloudflare Workers** (recomendado): SSR/híbrido, proxy `/wp-json/*` sin CORS,
+  caché de frescura en el borde. Ver `wrangler.jsonc` y los scripts
+  `build:cloudflare` / `preview:cloudflare` / `deploy:cloudflare` en `package.json`.
 - **BKL-05** es el **spike de viabilidad de GitHub Pages**: build estático (SSG),
   con `getStaticPaths` en las rutas dinámicas y enlaces con base path. Ver
   `SPIKE_GITHUB_PAGES.md`.
@@ -24,7 +25,7 @@ piezas son exclusivas de cada plataforma.
 
 ## Piezas exclusivas de cada modo
 
-| Pieza | Vercel (SSR) | GitHub Pages (estático) |
+| Pieza | Cloudflare (SSR) | GitHub Pages (estático) |
 | --- | --- | --- |
 | `src/pages/wp-json/[...path].ts` (proxy WordPress) | ✅ activo (`prerender` según `PAGES`) | ❌ excluido del build (0 páginas generadas) |
 | `src/middleware.ts` (caché de frescura) | ✅ aplica a cada respuesta | ➖ no aplica (no hay servidor; el HTML ya está en disco) |
@@ -36,7 +37,7 @@ La ruta del proxy usa un patrón para no romper el build estático:
 
 ```ts
 // src/pages/wp-json/[...path].ts
-export const prerender = import.meta.env.PAGES   // true en Pages, false en Vercel
+export const prerender = import.meta.env.PAGES   // true en Pages, false en Cloudflare
 export async function getStaticPaths() {
   return []   // en Pages: cero páginas generadas → la ruta queda excluida
 }
@@ -48,8 +49,10 @@ Esto evita el error `NoAdapterInstalled` que ocurriría si una ruta con
 ## Comandos
 
 ```bash
-# Vercel (por defecto)
+# Cloudflare (por defecto)
 pnpm build
+pnpm run preview:cloudflare
+pnpm run deploy:cloudflare
 
 # GitHub Pages (spike)
 DEPLOY_TARGET=pages PAGES_BASE=/Luis-Diego-Guillen-web pnpm build
