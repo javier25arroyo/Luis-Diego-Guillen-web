@@ -61,7 +61,7 @@ const FONTS_URL =
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href={FONTS_URL} onload="this.onload=null;this.rel='stylesheet'" />
+    <link rel="preload" as="style" href={FONTS_URL} {...{ onload: "this.onload=null;this.rel='stylesheet'" }} />
     <noscript><link rel="stylesheet" href={FONTS_URL} /></noscript>
 
     {/* Aplica el tema guardado antes de pintar para evitar parpadeo (FOUC). */}
