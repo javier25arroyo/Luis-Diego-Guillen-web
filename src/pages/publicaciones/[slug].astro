@@ -119,7 +119,7 @@ const bookLd = pub
       </Section>
       <Section class="pb-4 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
-          <ConversationForm />
+          <ConversationForm context={pub.title} />
         </div>
       </Section>
       {prev && next && publications.length > 1 && (

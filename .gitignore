@@ -23,6 +23,10 @@
 .dev.vars
 .dev.vars.*
 
+# Autogenerado por `wrangler types` (@astrojs/cloudflare lo regenera en cada
+# astro dev/build/check) — no hace falta versionarlo.
+/worker-configuration.d.ts
+
 # ==============================================================================
 # SECRETS, CREDENTIALS & SENSITIVE CONFIGURATIONS
 # ==============================================================================
@@ -126,3 +130,4 @@ Desktop.ini
 PRODUCT.md
 *.md
 PRODUCT.md
+wordpress-hostgator.txt

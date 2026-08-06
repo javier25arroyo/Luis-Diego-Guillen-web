@@ -64,6 +64,12 @@ const FONTS_URL =
     <link rel="preload" as="style" href={FONTS_URL} {...{ onload: "this.onload=null;this.rel='stylesheet'" }} />
     <noscript><link rel="stylesheet" href={FONTS_URL} /></noscript>
 
+    {/* Cloudflare Turnstile para los formularios de contacto/comentarios.
+    render=explicit: los widgets se montan a mano (src/lib/contact-form.client.ts)
+    porque las páginas navegan por View Transitions y el árbol se reemplaza en
+    cada astro:page-load, no solo en la carga inicial del documento. */}
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+
     {/* Aplica el tema guardado antes de pintar para evitar parpadeo (FOUC). */}
     <script is:inline>
       ;(function () {
