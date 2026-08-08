@@ -116,7 +116,8 @@ export class WordPressAdapter implements ContentRepository {
     try {
       const posts = await this.request<TPost[]>(`${postType}?_embed=1&per_page=${DEFAULT_PER_PAGE}`)
       return posts.map(mapper)
-    } catch {
+    } catch (error) {
+      console.error(`[WordPressAdapter] Fallo al listar "${postType}" desde ${this.baseUrl}:`, error)
       return []
     }
   }
@@ -133,7 +134,8 @@ export class WordPressAdapter implements ContentRepository {
         `${postType}?_embed=1&slug=${encodeURIComponent(slug)}&per_page=1`,
       )
       return posts[0] ? mapper(posts[0]) : null
-    } catch {
+    } catch (error) {
+      console.error(`[WordPressAdapter] Fallo al buscar "${postType}" con slug "${slug}" desde ${this.baseUrl}:`, error)
       return null
     }
   }

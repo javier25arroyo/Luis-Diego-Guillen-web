@@ -13,6 +13,7 @@
   --accent:        #9d5b37;
   --accent-soft:   #C0784E;
   --accent-deep:   #834829;
+  --danger:        #A23B2E;
   --cover-1:       #2c2922;
   --cover-2:       #1C1A17;
   --font-display:  'Newsreader', Georgia, serif;
@@ -34,6 +35,7 @@
   --muted:         #8F877B;
   --hairline:      rgba(248, 246, 241, 0.10);
   --hairline-soft: rgba(248, 246, 241, 0.06);
+  --danger:        #D97462;
 }
 
 /* Mapear tokens a utilidades Tailwind */
@@ -45,6 +47,7 @@
   --color-ink2:     var(--ink-2);
   --color-muted:    var(--muted);
   --color-accent:   var(--accent);
+  --color-danger:   var(--danger);
   --font-display:   var(--font-display);
   --font-body:      var(--font-body);
   --font-mono:      var(--font-mono);
@@ -96,6 +99,7 @@
   .text-ink-2   { color: var(--ink-2); }
   .text-muted   { color: var(--muted); }
   .text-accent  { color: var(--accent); }
+  .text-danger  { color: var(--danger); }
   .text-onaccent { color: var(--page); }
   .font-display { font-family: var(--font-display); }
   .font-body    { font-family: var(--font-body); }

@@ -4,9 +4,31 @@
 	"compatibility_date": "2026-07-28",
 	"compatibility_flags": [
 		"nodejs_compat"
-	]
+	],
 	// El adaptador @astrojs/cloudflare inyecta automáticamente "main"
 	// (@astrojs/cloudflare/entrypoints/server) y la config de "assets" durante el
 	// build vía el plugin de Vite de Cloudflare. No declararlos aquí a mano.
-	// Añade aquí bindings (kv_namespaces, d1_databases, r2_buckets, vars) si se necesitan.
+	//
+	// Binding de envío de correo (formularios de contacto/comentarios →
+	// src/pages/api/contact.ts). Requiere onboarding del dominio remitente vía
+	// `wrangler email sending enable <dominio>` (ver DEPLOY_CLOUDFLARE.md §8).
+	// Sin "remote": true a propósito: con esa opción `astro dev`/`wrangler dev`
+	// exige sesión de Cloudflare activa (CLOUDFLARE_API_TOKEN) solo para
+	// arrancar el servidor, y sin ella se queda colgado en "Establishing
+	// remote connection...". Así, en local usa el binding simulado de
+	// Miniflare (no entrega correo real, pero deja probar todo el flujo:
+	// validación, Turnstile, respuesta HTTP). Para probar envíos reales en
+	// local, añadir "remote": true a mano (ver DEPLOY_CLOUDFLARE.md §8).
+	"send_email": [
+		{ "name": "EMAIL" }
+	]
+	// TURNSTILE_SITEKEY es pública, pero NO va aquí como "var" de Workers: hay
+	// páginas de artículo/podcast/publicación prerenderizadas en build
+	// (`prerender = true`), sin acceso a bindings en tiempo de ejecución. Por
+	// eso se resuelve como var de build (VITE_TURNSTILE_SITEKEY), igual que
+	// VITE_CMS/VITE_WORDPRESS_API_URL — ver DEPLOY_CLOUDFLARE.md §2 y §8.
+	// TURNSTILE_SECRET sí es un binding de runtime (solo la usa
+	// src/pages/api/contact.ts, que nunca se prerenderiza): se define con
+	// `wrangler secret put TURNSTILE_SECRET` en producción y en `.dev.vars`
+	// en local.
 }
