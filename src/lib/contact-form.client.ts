@@ -1,7 +1,9 @@
-// Wiring compartido para los formularios de contacto/comentarios
-// (src/pages/contacto.astro y src/components/ConversationForm.astro).
+// Wiring compartido para los formularios de contacto/comentarios/boletín
+// (src/pages/contacto.astro, src/components/ConversationForm.astro y
+// src/pages/suscribase.astro).
 //
-// Cada raíz marcada con [data-contact-form] debe contener:
+// Cada raíz marcada con [data-contact-form] o [data-subscribe-form] debe
+// contener:
 //   [data-form]     el <form>, con un contenedor .cf-turnstile dentro
 //   [data-success]  mensaje a mostrar cuando el envío tuvo éxito
 //   [data-error]    mensaje a mostrar cuando falla (oculto por defecto)
@@ -69,7 +71,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 }
 const DEFAULT_ERROR = 'Ocurrió un error inesperado. Inténtelo de nuevo.'
 
-function initForm(root: Element): void {
+function initForm(root: Element, endpoint: string): void {
   const form = root.querySelector<HTMLFormElement>('[data-form]')
   const success = root.querySelector<HTMLElement>('[data-success]')
   const error = root.querySelector<HTMLElement>('[data-error]')
@@ -96,7 +98,7 @@ function initForm(root: Element): void {
     }
 
     try {
-      const res = await fetch('/api/contact', { method: 'POST', body: data })
+      const res = await fetch(endpoint, { method: 'POST', body: data })
       const payload = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null
       if (res.ok && payload?.ok) {
         form.hidden = true
@@ -124,5 +126,10 @@ function initForm(root: Element): void {
 
 export function initContactForms(): void {
   renderTurnstileWidgetsWhenReady()
-  document.querySelectorAll('[data-contact-form]').forEach(initForm)
+  document.querySelectorAll('[data-contact-form]').forEach((root) => initForm(root, '/api/contact'))
+}
+
+export function initSubscribeForms(): void {
+  renderTurnstileWidgetsWhenReady()
+  document.querySelectorAll('[data-subscribe-form]').forEach((root) => initForm(root, '/api/subscribe'))
 }
