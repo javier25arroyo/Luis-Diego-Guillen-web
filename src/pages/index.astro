@@ -48,7 +48,22 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
       </div>
       <Reveal delay={200}>
         <a class="relative text-left w-full block" href={withBase(`/articulos/${site.home.heroFeaturedSlug}`)}>
-          <PH label={site.home.heroImageLabel} ratio="3/4" />
+          {site.author.portrait ? (
+            <div class="relative overflow-hidden rounded-token" style="aspect-ratio:3/4">
+              <img
+                src={withBase(site.author.portrait)}
+                alt={`Retrato de ${site.author.name}`}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                width={900}
+                height={1200}
+                class="absolute inset-0 w-full h-full object-cover"
+              />
+            </div>
+          ) : (
+            <PH label={site.home.heroImageLabel} ratio="3/4" />
+          )}
           <div class="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
             <div class="meta text-muted">EN PORTADA</div>
             <div class="display-s" style="font-size:1rem">{site.home.heroFeaturedTitle}</div>

@@ -19,6 +19,11 @@ export const PERMANENT_COVERS: Record<string, string> = {
   'la-alquimia-de-la-bestia': '/images/la-alquimia-de-la-bestia.webp',
 }
 
+// Slugs de las mismas obras permanentes, para garantizar que la publicación
+// completa (no solo la portada) se muestre desde el código aunque el CMS
+// activo (WordPress) no tenga esas entradas o esté inalcanzable.
+export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
+
 export const NAV = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'autor', label: 'El autor' },
