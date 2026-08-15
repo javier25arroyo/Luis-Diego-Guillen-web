@@ -1,6 +1,6 @@
 # WordPress Content Model
 
-WordPress funciona como CMS headless. El cliente administra el contenido en WordPress Admin y el frontend React/Vite consume la REST API.
+WordPress funciona como CMS headless. El cliente administra el contenido en WordPress Admin y el frontend Astro (SSR, `@astrojs/cloudflare`) consume la REST API en cada visita — ver `MIGRATION_ASTRO.md`.
 
 ## Requisitos
 
