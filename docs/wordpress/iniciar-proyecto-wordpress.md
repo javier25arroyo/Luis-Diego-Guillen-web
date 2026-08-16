@@ -1,5 +1,31 @@
 # Iniciar este proyecto con WordPress
 
+> **Documento parcialmente desactualizado.** Esta guia se escribio cuando el
+> frontend era una SPA de React + Vite. El proyecto migro a **Astro con SSR**
+> (ver `MIGRATION_ASTRO.md`) y el stack local de Docker cambio de repositorio
+> y de puertos. La explicacion conceptual (que es un CMS headless, que rol
+> cumple WordPress aqui, orden de carga de contenido, roles editoriales)
+> sigue siendo valida. Lo que **no** es valido si lo sigues literalmente:
+>
+> - Cualquier mencion a "React", "React y Vite" o `vite.config.ts`: el
+>   frontend es Astro. Ver `MIGRATION_ASTRO.md`.
+> - `.env.local` como archivo de configuracion del frontend: usa `.env` o el
+>   mecanismo de variables de tu entorno de desarrollo/CI; ver `.env.example`.
+> - El puerto `5173` para el frontend: el dev server de Astro usa `4321` por
+>   defecto.
+> - El repositorio externo `wordpress-docker-local-dev` y el puerto `18000`:
+>   el CMS local vive en `docker-compose.wordpress.yml`, dentro de este mismo
+>   repo, con puerto `18100` por defecto (`.env.wordpress.example`).
+> - Cualquier proxy de Vite hacia WordPress: en SSR, Astro consulta
+>   `VITE_WORDPRESS_API_URL` directamente como URL absoluta; el proxy
+>   same-origin real es `src/pages/wp-json/[...path].ts`.
+>
+> Para los comandos y la configuracion vigentes, usa
+> `docs/guia-wordpress-hostgator.md` (local, produccion y checklist de
+> campos) y `docs/wordpress/checklist-verificar-contenedor-y-puerto.md`
+> (diagnostico de Docker/puertos). Esta guia queda como introduccion
+> conceptual, no como referencia de comandos.
+
 ## Para quien es esta guia
 
 Esta guia esta pensada para alguien que:

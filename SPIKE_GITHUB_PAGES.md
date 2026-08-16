@@ -1,5 +1,13 @@
 # Spike: viabilidad de GitHub Pages (BKL-05)
 
+> **Estado: cerrado, no adoptado.** Este documento es el registro histórico
+> del resultado del spike, no una guía vigente. El código que describe
+> (`DEPLOY_TARGET=pages`, `getStaticPaths()` condicional,
+> `.github/workflows/deploy-pages.yml`, `withBase()` con base path) **ya fue
+> retirado del repositorio** una vez se cerró la decisión a favor de
+> Cloudflare Workers — ver `HOSTING.md` y `BKL-05`/`BKL-01` en
+> `BACKLOG_DESPLIEGUE.md`. Para desplegar hoy, usa `DEPLOY_CLOUDFLARE.md`.
+
 Prueba aislada para decidir con evidencia si **GitHub Pages** puede sustituir a
 **Cloudflare Workers** como hosting del frontend. No afecta `www` ni el
 despliegue de producción; se publica en un entorno de Pages de prueba.
