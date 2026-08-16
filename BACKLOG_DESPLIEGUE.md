@@ -12,10 +12,9 @@ cms.luisdiegoguillen.com  -> WordPress headless administrado en HostGator
 luisdiegoguillen.com      -> Redireccion permanente a www
 ```
 
-Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloudflare`) y HostGator para el CMS WordPress headless, en un subdominio (`cms.`) aislado del dominio principal. Vercel y GitHub Pages fueron evaluados como alternativas de frontend y quedaron descartados como destino final (ver `BKL-01` y `BKL-05`). El detalle tecnico completo de esta arquitectura vive en
-[`docs/superpowers/specs/2026-08-04-despliegue-wordpress-cloudflare-design.md`](docs/superpowers/specs/2026-08-04-despliegue-wordpress-cloudflare-design.md)
-y el plan de ejecucion en
-[`docs/superpowers/plans/2026-08-04-despliegue-wordpress-cloudflare.md`](docs/superpowers/plans/2026-08-04-despliegue-wordpress-cloudflare.md).
+Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloudflare`) y HostGator para el CMS WordPress headless, en un subdominio (`cms.`) aislado del dominio principal. Vercel y GitHub Pages fueron evaluados como alternativas de frontend y quedaron descartados como destino final (ver `BKL-01` y `BKL-05`). El detalle tecnico y los comandos de despliegue del frontend viven en
+[`DEPLOY_CLOUDFLARE.md`](DEPLOY_CLOUDFLARE.md), y el aprovisionamiento del CMS en
+[`docs/guia-wordpress-hostgator.md`](docs/guia-wordpress-hostgator.md).
 
 ## Convenciones
 
@@ -83,11 +82,11 @@ y el plan de ejecucion en
 ## BKL-06 - Configurar el despliegue de frontend recomendado
 
 - Tipo: AFK
-- Estado: Repropuesto a Cloudflare Workers. La implementacion original fue para Vercel (`DEPLOY_VERCEL.md`, adaptador `@astrojs/vercel`), que sigue en el repo pero ya no es la ruta de produccion.
+- Estado: **Abierto.** Repropuesto a Cloudflare Workers. La implementacion original evaluada fue Vercel; no llego a implementarse (no existe adaptador `@astrojs/vercel` en `package.json` ni archivo `DEPLOY_VERCEL.md` en el repo). La guia vigente de despliegue es `DEPLOY_CLOUDFLARE.md`.
 - Bloqueado por: BKL-01, BKL-03
-- Descripcion: Preparar el despliegue continuo del frontend en Cloudflare Workers, con proxy de WordPress y cache de borde para todas las rutas. Ver `DEPLOY_CLOUDFLARE.md` y el Task 2/Task 5 de `docs/superpowers/plans/2026-08-04-despliegue-wordpress-cloudflare.md`.
+- Descripcion: Preparar el despliegue continuo del frontend en Cloudflare Workers, con proxy de WordPress y cache de borde para todas las rutas. Ver `DEPLOY_CLOUDFLARE.md`.
 - Criterios de aceptacion:
-- [ ] El proyecto compila con `pnpm run build:cloudflare` y `wrangler deploy` publica el resultado en un entorno de preview (`*.workers.dev`).
+- [ ] El proyecto compila con `pnpm run build:cloudflare` y `wrangler deploy` publica el resultado en un entorno de preview (`*.workers.dev`) — procedimiento documentado en `DEPLOY_CLOUDFLARE.md` seccion 3, pendiente de ejecutarse con una cuenta real de Cloudflare.
 - [ ] La configuracion usa `VITE_CMS=wordpress` y `VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2`.
 - [ ] `/wp-json/*` se reenvia al CMS sin exponer CORS al navegador.
 - [ ] Las recargas directas de rutas publicas y detalles por slug responden con la aplicacion, no con 404.
@@ -138,12 +137,66 @@ y el plan de ejecucion en
 - [ ] Se documenta como cambiar configuracion de frontend, CMS y DNS, junto con los accesos responsables.
 - [ ] Se acuerda la frecuencia de mantenimiento y la revision posterior al lanzamiento.
 
+## BKL-11 - Reemplazar el contenido de muestra por contenido real
+
+- Tipo: HITL
+- Bloqueado por: Ninguno
+- Descripcion: `src/data/{articles,publications,podcasts,multimedia}/*.mdx` y `REVIEWS` en `src/data/constants.ts` contienen contenido de demostracion bien escrito pero ficticio: fechas en 2026, una editorial inventada ("Editorial Summa" en `src/data/publications/p1.mdx`) y reseñas externas con `url: '#'`. Este ticket cubre reemplazarlo por el contenido definitivo del autor antes de considerar el frontend listo para produccion. Si el destino final es WordPress (`VITE_CMS=wordpress`), el contenido real se carga directamente ahi siguiendo `docs/wordpress/editorial-guide.md`, y este ticket se resuelve como parte de `BKL-07`; si en cambio el sitio sigue en `VITE_CMS=mdx` para el lanzamiento inicial, el contenido real se escribe directamente en los `.mdx` de `src/data/`.
+- Criterios de aceptacion:
+- [ ] Ningun articulo, publicacion, podcast, pieza de multimedia o reseña usa fecha, editorial o URL de muestra.
+- [ ] `REVIEWS` no contiene ninguna `url: '#'`.
+- [ ] El cliente aprobo el contenido publicado como definitivo.
+
+## BKL-12 - Producir y cargar las imagenes reales del sitio
+
+- Tipo: HITL
+- Bloqueado por: Ninguno
+- Descripcion: `public/` solo contiene `favicon.svg`, `apple-touch-icon.png` y `site.webmanifest`; no hay ninguna fotografia. Faltan: retrato del autor (`autor.astro`), portadas de publicaciones, miniaturas de articulos/podcasts/multimedia y una imagen Open Graph para compartir en redes.
+- Criterios de aceptacion:
+- [ ] Existe un retrato real del autor en produccion.
+- [ ] Cada publicacion, articulo, podcast y pieza de multimedia tiene su imagen o portada real.
+- [ ] Existe una imagen `ogImage` por defecto para paginas sin una propia (ver `Layout.astro`).
+- [ ] Las imagenes estan optimizadas (peso y formato) antes de publicarse.
+
+## BKL-13 - Conectar los formularios a un backend real
+
+- Tipo: HITL
+- Bloqueado por: Ninguno
+- Descripcion: `src/pages/contacto.astro` y `src/pages/suscribase.astro` (y el formulario de newsletter en `src/pages/index.astro`) hacen `event.preventDefault()` y solo muestran un mensaje de exito simulado — no envian nada a ningun lado. Se necesita decidir un proveedor (por ejemplo un endpoint propio en el Worker, un servicio como Formspree, o integrarlo con el envio de correo que ya usa WordPress via `wordpress-config/msmtprc`) y conectar los tres formularios.
+- Criterios de aceptacion:
+- [ ] Se eligio el proveedor o mecanismo de envio.
+- [ ] Un envio real desde Contactenos llega al correo indicado en `SITE.email`.
+- [ ] Un envio real desde Suscribase y desde el newsletter de portada queda registrado en la lista de correo elegida.
+- [ ] Los formularios manejan el caso de error de red o de servidor, no solo el exito.
+
+## BKL-14 - Instalar analitica de produccion
+
+- Tipo: HITL
+- Bloqueado por: Ninguno
+- Descripcion: no hay ninguna herramienta de analitica instalada en el sitio hoy. Cloudflare Web Analytics es la opcion mas directa porque el frontend ya vive en Cloudflare Workers (no requiere cookies ni un script de terceros pesado); alternativas como Plausible o Google Analytics son validas si el cliente ya las usa en otro lado.
+- Criterios de aceptacion:
+- [ ] Se eligio la herramienta de analitica.
+- [ ] Esta instalada en `Layout.astro` (o via Cloudflare, sin cambio de codigo) y registra visitas reales en el entorno de preview.
+- [ ] Se documenta quien tiene acceso al panel de analitica.
+
+## BKL-15 - Automatizar el deploy a Cloudflare en el workflow de release
+
+- Tipo: AFK
+- Bloqueado por: BKL-01 *(cerrado)*
+- Descripcion: `.github/workflows/release.yml` valida (`pnpm test` + `pnpm build`) cada tag `vX.Y.Z` pero no publica nada — el deploy a Cloudflare Workers sigue siendo manual (ver `DEPLOY_CLOUDFLARE.md`, seccion 7). Automatizarlo requiere generar un token de API de Cloudflare con permiso `Workers Scripts:Edit` y agregarlo como secret del repositorio; los pasos exactos estan en `DEPLOY_CLOUDFLARE.md`, seccion 7, "Como automatizar este paso en CI".
+- Criterios de aceptacion:
+- [ ] Existen los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el repositorio.
+- [ ] `release.yml` incluye un paso de `wrangler deploy` (via `cloudflare/wrangler-action@v3`) despues de "Compilar", condicionado a que los pasos previos de validacion del tag hayan pasado.
+- [ ] Un tag de prueba `vX.Y.Z` publica realmente el Worker, verificado con `wrangler deployments list`.
+- [ ] El cambio a `release.yml` paso por el mismo protocolo de confirmacion de acciones riesgosas que el resto del CI (ver Task 3 de `docs/superpowers/plans/2026-07-23-cicd-github-actions.md`).
+
 ## Orden de ejecucion
 
-1. BKL-01 y BKL-02 en paralelo. *(BKL-01 cerrado.)*
+1. BKL-01 y BKL-02 en paralelo. *(BKL-01 cerrado.)* BKL-11, BKL-12, BKL-13 y BKL-14 pueden avanzar en paralelo con todo lo anterior: son trabajo de contenido y de producto, no dependen del hosting.
 2. BKL-03 y BKL-04.
 3. BKL-05 *(cerrado, no adoptado)*; BKL-06 para la ruta vigente (Cloudflare Workers).
-4. BKL-07, BKL-08, BKL-09 y BKL-10.
+4. BKL-07, BKL-08, BKL-09 y BKL-10. **BKL-09 (corte a produccion) no debe ejecutarse hasta que BKL-11, BKL-12 y BKL-13 esten cerrados** — cortar a produccion con contenido, imagenes o formularios de muestra expone eso mismo al publico.
+5. BKL-15 es la unica mejora que no bloquea el lanzamiento: automatiza un paso que hoy se hace a mano.
 
 ## Decisiones registradas
 
@@ -151,3 +204,9 @@ y el plan de ejecucion en
 - CMS: **WordPress headless en HostGator**, subdominio `cms.` aislado del dominio principal (`BKL-03`).
 - Stack del frontend: **Astro (SSR) + TypeScript + Tailwind CSS** — ya no React/Vite (ver `MIGRATION_ASTRO.md`).
 - Contenido del sitio Elementor actual en `www.luisdiegoguillen.com`: se descarta, no se migra (`BKL-02`, `BKL-08`).
+
+## Decisiones pendientes
+
+- Proveedor de envio para los formularios de Contacto, Suscribase y newsletter (`BKL-13`). No hay eleccion registrada todavia.
+- Herramienta de analitica (`BKL-14`). No hay eleccion registrada todavia.
+- Si el lanzamiento inicial sale con `VITE_CMS=mdx` (contenido fijo en el repo) o ya integrado con WordPress (`VITE_CMS=wordpress`) desde el primer corte. Afecta el orden real entre `BKL-11` y `BKL-07`.
