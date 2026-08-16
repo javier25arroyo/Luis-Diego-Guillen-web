@@ -2,6 +2,19 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Nota de actualización (post-implementación):** este plan se escribió cuando
+> Vercel era la plataforma de frontend asumida. Esa decisión se revirtió
+> después: `BKL-01` en `BACKLOG_DESPLIEGUE.md` cerró con **Cloudflare
+> Workers** como plataforma de producción del frontend, y no llegó a existir
+> ni el adaptador `@astrojs/vercel` ni un archivo `DEPLOY_VERCEL.md` en el
+> repo. Las referencias a Vercel que siguen abajo describen el supuesto
+> original de esta sesión de planificación, no la arquitectura vigente — se
+> conservan para que el historial de decisiones sea legible, pero para
+> desplegar hoy usa `DEPLOY_CLOUDFLARE.md`. Los dos workflows sí se
+> implementaron tal como describe este plan (`Task 1` y `Task 2` están
+> cerrados) y siguen vigentes: validan pull requests y tags, pero **ninguno
+> despliega** — ese paso pendiente es `BKL-15`.
+
 **Goal:** Dos workflows de GitHub Actions: uno que valida cada pull request hacia `main` (install reproducible + test + build), y otro que se activa solo con un tag `vX.Y.Z` para revalidar esa versión y dejar un registro trazable del release. Ninguno de los dos despliega directamente a Vercel: Vercel despliega producción por su propia integración de Git una vez el proyecto quede conectado desde su dashboard (fuera del alcance de este plan).
 
 **Architecture:** Dos archivos YAML independientes en `.github/workflows/`. `pr-validation.yml` corre en cada PR hacia `main`. `release.yml` corre solo cuando se empuja un tag que matchea `v*.*.*`; primero valida con un script bash que el tag cumple `^v[0-9]+\.[0-9]+\.[0-9]+$` exacto (rechaza `-rc`, `-beta`), que el commit taggeado es ancestro de `main`, y que `package.json` coincide con el tag; solo entonces reinstala, testea, compila y escribe un resumen con tag/SHA/fecha en `$GITHUB_STEP_SUMMARY`.
@@ -255,6 +268,6 @@ Nota: si `v1.0.0` se quiere conservar como el primer release real del proyecto (
 
 ## Fuera de alcance de este plan
 
-- Configurar `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` y un paso de deploy explícito por Vercel CLI: se retoma cuando el proyecto Vercel esté conectado.
+- Configurar `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` y un paso de deploy explícito por Vercel CLI: quedó sin efecto, la plataforma de producción es Cloudflare Workers (`BKL-01`). El equivalente vigente — configurar `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` y un paso de `wrangler deploy` — es `BKL-15` en `BACKLOG_DESPLIEGUE.md`, documentado en `DEPLOY_CLOUDFLARE.md` sección 6.
 - Protección de la rama `main` y checks requeridos: el usuario pidió dejarlo para después.
-- Cualquier cambio a `.github/workflows/deploy-pages.yml` o a `astro.config.mjs`.
+- Cualquier cambio a `.github/workflows/deploy-pages.yml` (el archivo ya no existe en el repo, retirado tras cerrarse `BKL-05`) o a `astro.config.mjs`.
