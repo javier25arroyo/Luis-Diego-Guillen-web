@@ -1,3 +1,13 @@
+# vitest acepta vite ^6||^7||^8 (peerDependencies), pero sin este override
+# pnpm le resuelve un vite@8 propio que usa rolldown como bundler en vez de
+# rollup, y los bindings nativos de rolldown (@rolldown/binding-*) no se
+# instalan de forma fiable con pnpm 11 (falla con "Cannot find native
+# binding" incluso con las versiones correctas declaradas). Forzar una sola
+# versión de vite (la 7.x que ya usa Astro) evita que rolldown entre al
+# árbol de dependencias.
+overrides:
+  vite: ^7.3.6
+
 nodeLinker: hoisted
 
 allowBuilds:
