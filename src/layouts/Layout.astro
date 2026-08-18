@@ -68,7 +68,7 @@ const FONTS_URL =
     render=explicit: los widgets se montan a mano (src/lib/contact-form.client.ts)
     porque las páginas navegan por View Transitions y el árbol se reemplaza en
     cada astro:page-load, no solo en la carga inicial del documento. */}
-    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady" async defer></script>
 
     {/* Aplica el tema guardado antes de pintar para evitar parpadeo (FOUC). */}
     <script is:inline>

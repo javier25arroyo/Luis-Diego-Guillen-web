@@ -23,10 +23,8 @@
 		{ "name": "EMAIL" }
 	],
 	// Lista de correos suscritos al boletín (src/pages/api/subscribe.ts).
-	// El "id" es un placeholder: crear el namespace real con
-	// `wrangler kv namespace create SUBSCRIBERS` y pegar el id que devuelve
-	// (ver DEPLOY_CLOUDFLARE.md §9). Sin namespace real, en local Miniflare
-	// simula el binding igual que con EMAIL — deja probar todo el flujo.
+	// Namespace real ya creado en Cloudflare (verificado vía API). En local
+	// Miniflare simula el binding igual que con EMAIL — deja probar todo el flujo.
 	"kv_namespaces": [
 		{ "binding": "SUBSCRIBERS", "id": "866bf1c2438b44d3a898f1e4771e16d8" }
 	]

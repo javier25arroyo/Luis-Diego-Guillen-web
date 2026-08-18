@@ -28,7 +28,7 @@ const site = await repository.getSiteContent()
         <div class="lg:sticky" style="top:90px">
           {site.author.portrait ? (
             <div class="mb-4 rounded-token overflow-hidden" style="aspect-ratio:3/4">
-              <img src={withBase(site.author.portrait)} alt={`Retrato de ${site.author.name}`} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
+              <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
             </div>
           ) : (
             <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4" />

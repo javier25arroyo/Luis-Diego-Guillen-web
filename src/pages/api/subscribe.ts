@@ -1,14 +1,9 @@
 import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
 import { verifyTurnstile } from '../../lib/turnstile'
+import { EMAIL_RE, json, getClientIp } from '../../lib/http-form'
 
 export const prerender = false
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-function json(body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-}
 
 /**
  * Recibe el formulario de "Suscríbase" y guarda el correo en Cloudflare KV
@@ -36,16 +31,7 @@ export const POST: APIRoute = async (ctx) => {
     return json({ ok: false, error: 'validation' }, 400)
   }
 
-  // @astrojs/cloudflare 13.x aún no soporta Astro.clientAddress (lanza al
-  // leerlo, no al desestructurarlo — por eso el acceso va dentro del try).
-  let remoteIp: string | undefined
-  try {
-    remoteIp = ctx.clientAddress
-  } catch {
-    remoteIp = undefined
-  }
-
-  const humanVerified = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, remoteIp)
+  const humanVerified = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, getClientIp(ctx))
   if (!humanVerified) {
     return json({ ok: false, error: 'turnstile' }, 400)
   }
@@ -54,7 +40,7 @@ export const POST: APIRoute = async (ctx) => {
     await env.SUBSCRIBERS.put(email, new Date().toISOString())
   } catch (error) {
     console.error('Fallo al guardar suscripción:', error)
-    return json({ ok: false, error: 'send' }, 502)
+    return json({ ok: false, error: 'save' }, 502)
   }
 
   return json({ ok: true }, 200)

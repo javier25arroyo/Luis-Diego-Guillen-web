@@ -28,8 +28,12 @@ export class MdxAdapter implements ContentRepository {
   }
 
   async getPublications(cat?: PubCategory): Promise<Publication[]> {
+    // year vacío ("") es un placeholder para obras sin fecha aún; Number("") da 0
+    // y las hundiría al final del listado como si fueran las más antiguas, así
+    // que se tratan como "sin fecha" y se muestran primero (Infinity).
+    const sortKey = (year: string) => (year && !Number.isNaN(Number(year)) ? Number(year) : Infinity)
     const all = fromModules<Publication>(publicationModules)
-      .sort((a, b) => Number(b.year) - Number(a.year))
+      .sort((a, b) => sortKey(b.year) - sortKey(a.year))
     return cat ? all.filter((p) => p.cat === cat) : all
   }
 

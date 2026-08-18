@@ -2,7 +2,6 @@
 import Icon from './Icon.astro'
 import type { Publication } from '../cms/types'
 import { withBase } from '../lib/base'
-import { PERMANENT_COVERS } from '../data/constants'
 
 interface Props {
   pub: Publication
@@ -11,7 +10,7 @@ interface Props {
 }
 
 const { pub, href, transitionName } = Astro.props
-const cover = PERMANENT_COVERS[pub.slug] ?? pub.cover
+const cover = pub.cover
 ---
 
 <a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>

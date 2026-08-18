@@ -2,10 +2,10 @@ import type { APIRoute } from 'astro'
 import { env } from 'cloudflare:workers'
 import { repository } from '../../cms'
 import { verifyTurnstile } from '../../lib/turnstile'
+import { EMAIL_RE, json, getClientIp } from '../../lib/http-form'
 
 export const prerender = false
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const FROM_ADDRESS = 'formulario@luisdiegoguillen.com'
 
 function escapeHtml(value: string): string {
@@ -15,10 +15,6 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
-}
-
-function json(body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 }
 
 /**
@@ -49,21 +45,21 @@ export const POST: APIRoute = async (ctx) => {
   const context = String(form.get('context') ?? '').trim()
   const turnstileToken = form.get('cf-turnstile-response')
 
-  if (!name || !email || !message || !consent || name.length > 200 || message.length > 5000 || !EMAIL_RE.test(email)) {
+  if (
+    !name ||
+    !email ||
+    !message ||
+    !consent ||
+    name.length > 200 ||
+    email.length > 320 ||
+    message.length > 5000 ||
+    context.length > 200 ||
+    !EMAIL_RE.test(email)
+  ) {
     return json({ ok: false, error: 'validation' }, 400)
   }
 
-  // @astrojs/cloudflare 13.x aún no soporta Astro.clientAddress (lanza al
-  // leerlo, no al desestructurarlo — por eso el acceso va dentro del try).
-  // remoteip es opcional para Turnstile; sin él, siteverify igual valida.
-  let remoteIp: string | undefined
-  try {
-    remoteIp = ctx.clientAddress
-  } catch {
-    remoteIp = undefined
-  }
-
-  const humanVerified = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, remoteIp)
+  const humanVerified = await verifyTurnstile(turnstileToken, env.TURNSTILE_SECRET, getClientIp(ctx))
   if (!humanVerified) {
     return json({ ok: false, error: 'turnstile' }, 400)
   }

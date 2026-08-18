@@ -10,7 +10,15 @@ import type {
   Review,
 } from './types'
 import type { SiteContent } from './site-content'
-import { PERMANENT_PUBLICATION_SLUGS } from '../data/constants'
+import { PERMANENT_COVERS, PERMANENT_PUBLICATION_SLUGS } from '../data/constants'
+
+// Las portadas permanentes tienen prioridad sobre `Publication.cover` sin
+// importar el origen (ver PERMANENT_COVERS): se aplican una sola vez aquí en
+// vez de repetirse en cada componente/página que lee una Publication.
+function withPermanentCover(pub: Publication): Publication {
+  const cover = PERMANENT_COVERS[pub.slug]
+  return cover ? { ...pub, cover } : pub
+}
 
 // Garantiza que las obras permanentes (ver PERMANENT_COVERS) siempre estén
 // presentes, aunque el adaptador activo (WordPress) no tenga esas entradas o
@@ -62,14 +70,15 @@ class PermanentPublicationsRepository implements ContentRepository {
     const missing = permanent.filter(
       (p) => PERMANENT_PUBLICATION_SLUGS.includes(p.slug) && !remoteSlugs.has(p.slug),
     )
-    return [...remote, ...missing]
+    // Las permanentes van primero para que sobrevivan a un slice() del caller
+    // (p. ej. el destacado de la portada), cumpliendo la garantía del comentario de arriba.
+    return [...missing, ...remote].map(withPermanentCover)
   }
 
   async getPublication(slug: string): Promise<Publication | null> {
     const remote = await this.base.getPublication(slug)
-    if (remote) return remote
-    if (!PERMANENT_PUBLICATION_SLUGS.includes(slug)) return null
-    return this.staticSource.getPublication(slug)
+    const found = remote ?? (PERMANENT_PUBLICATION_SLUGS.includes(slug) ? await this.staticSource.getPublication(slug) : null)
+    return found ? withPermanentCover(found) : null
   }
 }
 

@@ -1,6 +1,5 @@
 ---
 import { withBase } from '../../lib/base'
-import { PERMANENT_COVERS } from '../../data/constants'
 import Layout from '../../layouts/Layout.astro'
 import Section from '../../components/Section.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
@@ -22,7 +21,7 @@ export async function getStaticPaths() {
 const { slug } = Astro.params
 const publications = await repository.getPublications()
 const pub = publications.find((p) => p.slug === slug) ?? null
-const cover = pub ? (PERMANENT_COVERS[pub.slug] ?? pub.cover) : undefined
+const cover = pub?.cover
 
 if (!pub) {
   Astro.response.status = 404

@@ -20,6 +20,7 @@ declare global {
       render: (container: Element, options: { sitekey: string }) => string
       reset: (widgetId: string) => void
     }
+    onTurnstileReady?: () => void
   }
 }
 
@@ -39,22 +40,25 @@ function renderTurnstileWidgets(): void {
  * El script de Turnstile (api.js) es `async defer`: en la primera carga de
  * página puede no estar listo todavía cuando corre este módulo. En
  * navegaciones posteriores (View Transitions) ya está cacheado y `window.turnstile`
- * existe de inmediato. Reintenta brevemente en vez de depender de un timing exacto.
+ * existe de inmediato.
+ *
+ * Si aún no cargó, se apoya en el callback `onload` del propio script (ver
+ * Layout.astro) — pero ese callback se rinde en silencio si no nos encuentra
+ * ~1s después de terminar de cargar, y esta función corre recién cuando
+ * dispara `astro:page-load` (puede tardar más que eso). Por eso el poll de
+ * abajo queda como red de seguridad: sin límite de intentos, se detiene solo
+ * cuando `window.turnstile` aparece — nunca abandona en silencio.
  */
 function renderTurnstileWidgetsWhenReady(): void {
   if (window.turnstile) {
     renderTurnstileWidgets()
     return
   }
-  let attempts = 0
+  window.onTurnstileReady = renderTurnstileWidgets
   const id = window.setInterval(() => {
-    attempts += 1
-    if (window.turnstile) {
-      renderTurnstileWidgets()
-      window.clearInterval(id)
-    } else if (attempts > 40) {
-      window.clearInterval(id) // ~4s: api.js no cargó (red, bloqueador) — se rinde en silencio
-    }
+    if (!window.turnstile) return
+    renderTurnstileWidgets()
+    window.clearInterval(id)
   }, 100)
 }
 
@@ -68,6 +72,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   validation: 'Revise los campos: falta información o el correo no es válido.',
   turnstile: 'No pudimos verificar que es una persona. Inténtelo de nuevo.',
   send: 'El mensaje no se pudo enviar. Inténtelo de nuevo en unos minutos.',
+  save: 'No se pudo guardar la suscripción. Inténtelo de nuevo en unos minutos.',
 }
 const DEFAULT_ERROR = 'Ocurrió un error inesperado. Inténtelo de nuevo.'
 

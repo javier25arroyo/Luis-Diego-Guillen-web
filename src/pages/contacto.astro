@@ -73,7 +73,7 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
           conforme a los principios de minimización y confidencialidad.
         </label>
         <label class="flex items-start gap-2.5 text-sm text-ink-2">
-          <input type="checkbox" class="mt-1" /> Consiento recibir comunicaciones ocasionales (opcional).
+          <input type="checkbox" name="marketing_consent" class="mt-1" /> Consiento recibir comunicaciones ocasionales (opcional).
         </label>
         <div class="cf-turnstile" data-sitekey={turnstileSitekey}></div>
         <Button type="submit" icon="arrow" class="justify-center">Enviar mensaje</Button>
