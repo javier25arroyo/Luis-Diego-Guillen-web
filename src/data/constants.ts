@@ -8,6 +8,22 @@ export const SITE = {
   license: 'Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International',
 }
 
+// Portadas de obras reales del autor: activos permanentes del sitio, no
+// contenido gestionado por el CMS (ver docs/superpowers/specs/2026-08-06-
+// imagenes-autor-obras-design.md). Se resuelven por slug, con prioridad sobre
+// `Publication.cover`, para que se vean igual sin importar VITE_CMS
+// (mdx o wordpress) — el adaptador WordPress no tiene campo ACF de imagen
+// para portadas.
+export const PERMANENT_COVERS: Record<string, string> = {
+  'el-nectar-de-las-tinieblas': '/images/el-nectar-de-las-tinieblas.webp',
+  'la-alquimia-de-la-bestia': '/images/la-alquimia-de-la-bestia.webp',
+}
+
+// Slugs de las mismas obras permanentes, para garantizar que la publicación
+// completa (no solo la portada) se muestre desde el código aunque el CMS
+// activo (WordPress) no tenga esas entradas o esté inalcanzable.
+export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
+
 export const NAV = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'autor', label: 'El autor' },

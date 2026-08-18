@@ -25,6 +25,7 @@ export interface Publication {
   awards?: string
   backcover: string
   review?: string
+  cover?: string
 }
 
 export interface Podcast {

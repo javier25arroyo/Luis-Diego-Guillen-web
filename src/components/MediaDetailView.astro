@@ -96,7 +96,7 @@ const itemLd = item
       </Section>
       <Section class="pb-4 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
-          <ConversationForm />
+          <ConversationForm context={item.title} />
         </div>
       </Section>
       {prev && next && items.length > 1 && (

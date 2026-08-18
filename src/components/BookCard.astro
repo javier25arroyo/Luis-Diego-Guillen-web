@@ -2,6 +2,7 @@
 import Icon from './Icon.astro'
 import type { Publication } from '../cms/types'
 import { withBase } from '../lib/base'
+import { PERMANENT_COVERS } from '../data/constants'
 
 interface Props {
   pub: Publication
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { pub, href, transitionName } = Astro.props
+const cover = PERMANENT_COVERS[pub.slug] ?? pub.cover
 ---
 
 <a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>
@@ -18,13 +20,25 @@ const { pub, href, transitionName } = Astro.props
     style="aspect-ratio:2/3;box-shadow:0 14px 30px -16px var(--hairline)"
     transition:name={transitionName}
   >
-    <div
-      class="ph absolute inset-0 !rounded-none flex-col gap-2 p-5 justify-end items-start"
-      style="background:linear-gradient(160deg, var(--cover-1) 0%, var(--cover-2) 100%)"
-    >
-      <span class="font-display" style="font-size:1.05rem;color:var(--page);line-height:1.15">{pub.title}</span>
-      <span class="font-mono" style="font-size:9px;color:color-mix(in oklab, var(--page) 50%, transparent)">{pub.year}</span>
-    </div>
+    {cover ? (
+      <img
+        src={withBase(cover)}
+        alt={`Portada de «${pub.title}»`}
+        loading="lazy"
+        decoding="async"
+        width={652}
+        height={1024}
+        class="absolute inset-0 w-full h-full object-cover"
+      />
+    ) : (
+      <div
+        class="ph absolute inset-0 !rounded-none flex-col gap-2 p-5 justify-end items-start"
+        style="background:linear-gradient(160deg, var(--cover-1) 0%, var(--cover-2) 100%)"
+      >
+        <span class="font-display" style="font-size:1.05rem;color:var(--page);line-height:1.15">{pub.title}</span>
+        <span class="font-mono" style="font-size:9px;color:color-mix(in oklab, var(--page) 50%, transparent)">{pub.year}</span>
+      </div>
+    )}
     <div
       class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       style="background:color-mix(in oklab, var(--accent) 92%, transparent)"

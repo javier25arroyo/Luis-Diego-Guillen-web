@@ -8,6 +8,7 @@ import PH from '../components/PH.astro'
 import Reveal from '../components/Reveal.astro'
 import Signature from '../components/Signature.astro'
 import { repository } from '../cms'
+import { withBase } from '../lib/base'
 
 const site = await repository.getSiteContent()
 ---
@@ -25,7 +26,13 @@ const site = await repository.getSiteContent()
     <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
       <Reveal>
         <div class="lg:sticky" style="top:90px">
-          <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4" />
+          {site.author.portrait ? (
+            <div class="mb-4 rounded-token overflow-hidden" style="aspect-ratio:3/4">
+              <img src={withBase(site.author.portrait)} alt={`Retrato de ${site.author.name}`} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
+            </div>
+          ) : (
+            <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4" />
+          )}
           <div class="grid grid-cols-2 gap-3">
             <PH label={site.author.galleryLabels[0] ?? 'en actividad'} ratio="1/1" />
             <PH label={site.author.galleryLabels[1] ?? 'conferencia'} ratio="1/1" />
