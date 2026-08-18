@@ -14,9 +14,9 @@ const outDir = join('public', 'images')
 await mkdir(outDir, { recursive: true })
 
 const jobs = [
-  { in: 'autor.jpeg', out: 'autor.webp', width: 400, quality: 80 },
-  { in: 'el-nectar-de-las-tinieblas.jpeg', out: 'el-nectar-de-las-tinieblas.webp', width: null, quality: 80 },
-  { in: 'la-alquimia-de-la-Bestia.jpeg', out: 'la-alquimia-de-la-bestia.webp', width: 800, quality: 78 },
+  { in: 'autor.webp', out: 'autor.webp', width: 400, quality: 80 },
+  { in: 'el-nectar-de-las-tinieblas.png', out: 'el-nectar-de-las-tinieblas.webp', width: 800, quality: 75 },
+  { in: 'la-alquimia-de-la-Bestia.png', out: 'la-alquimia-de-la-bestia.webp', width: 800, quality: 78 },
 ]
 
 for (const job of jobs) {
