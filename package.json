@@ -37,7 +37,7 @@
   },
   "type": "module",
   "dependencies": {
-    "astro": "^6.4.8"
+    "astro": "^7.2.3"
   },
   "//optionalDependencies": "Bindings nativos de rolldown (motor de bundling de Astro 6 / Vite 8). pnpm 11 omite estos opcionales cuando son transitivos de rolldown, y el build falla con 'Cannot find native binding'. Declarados aquí como opcionales directos: cada SO instala el que coincide (win32/linux/darwin) y omite el resto sin error. La versión debe seguir a la de rolldown en el lockfile.",
   "optionalDependencies": {
