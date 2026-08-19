@@ -116,9 +116,11 @@ describe('WordPressAdapter', () => {
 
   it('returns an empty list when WordPress is unreachable', async () => {
     vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('network down'))
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     const adapter = new WordPressAdapter('https://cms.example.com/wp-json/wp/v2')
 
     await expect(adapter.getArticles()).resolves.toEqual([])
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('articulo'), expect.any(Error))
   })
 })

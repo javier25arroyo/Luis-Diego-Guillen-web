@@ -21,6 +21,7 @@ export async function getStaticPaths() {
 const { slug } = Astro.params
 const publications = await repository.getPublications()
 const pub = publications.find((p) => p.slug === slug) ?? null
+const cover = pub?.cover
 
 if (!pub) {
   Astro.response.status = 404
@@ -30,15 +31,18 @@ const idx = pub ? publications.findIndex((p) => p.slug === pub.slug) : -1
 const prev = pub ? publications[(idx - 1 + publications.length) % publications.length] : null
 const next = pub ? publications[(idx + 1) % publications.length] : null
 
-const meta: [string, string | number][] = pub
-  ? [
-      ['Género', pub.genre],
-      ['Editorial', pub.publisher],
-      ['Año', pub.year],
-      ['Páginas', pub.pages],
-    ]
-  : []
-if (pub?.awards) meta.push(['Galardones', pub.awards])
+const meta: [string, string | number][] = []
+if (pub) {
+  meta.push(['Género', pub.genre])
+  meta.push(['Editorial', pub.publisher])
+  if (pub.year) meta.push(['Año', pub.year])
+  if (pub.pages) meta.push(['Páginas', pub.pages])
+  if (pub.awards) meta.push(['Galardones', pub.awards])
+}
+
+const seoDescription = pub
+  ? (pub.backcover || `Obra de Luis Diego Guillén (${pub.genre}) publicada por ${pub.publisher}.`)
+  : ''
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
 const bookLd = pub
@@ -46,7 +50,7 @@ const bookLd = pub
       { origin },
       {
         title: pub.title,
-        description: pub.backcover,
+        description: seoDescription,
         path: `/publicaciones/${pub.slug}`,
         authorName: 'Luis Diego Guillén',
         publisher: pub.publisher,
@@ -60,8 +64,8 @@ const bookLd = pub
     <Layout
       title={`${pub.title} — Luis Diego Guillén`}
       ogTitle={pub.title}
-      ogDescription={pub.backcover}
-      description={pub.backcover}
+      ogDescription={seoDescription}
+      description={seoDescription}
     >
       {bookLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
       <Section class="pt-14 pb-6">
@@ -82,12 +86,23 @@ const bookLd = pub
                 style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)"
                 transition:name={`portada-${pub.slug}`}
               >
-                <PH
-                  label="portada"
-                  ratio="2/3"
-                  class="h-full !rounded-none"
-                  style="background:linear-gradient(160deg, var(--cover-1) 0%, var(--cover-2) 100%)"
-                />
+                {cover ? (
+                  <img
+                    src={withBase(cover)}
+                    alt={`Portada de «${pub.title}»`}
+                    decoding="async"
+                    width={652}
+                    height={1024}
+                    class="w-full h-full object-cover"
+                  />
+                ) : (
+                  <PH
+                    label="portada"
+                    ratio="2/3"
+                    class="h-full !rounded-none"
+                    style="background:linear-gradient(160deg, var(--cover-1) 0%, var(--cover-2) 100%)"
+                  />
+                )}
               </div>
             </div>
           </Reveal>
@@ -99,9 +114,11 @@ const bookLd = pub
                 {pub.review}
               </p>
             )}
-            <div class="prose">
-              <p>{pub.backcover}</p>
-            </div>
+            {pub.backcover && (
+              <div class="prose">
+                <p>{pub.backcover}</p>
+              </div>
+            )}
             <dl class="grid sm:grid-cols-2 gap-px mt-10 rounded-token overflow-hidden" style="background:var(--hairline)">
               {meta.map(([k, v]) => (
                 <div class="bg-surface p-5">
@@ -119,7 +136,7 @@ const bookLd = pub
       </Section>
       <Section class="pb-4 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
-          <ConversationForm />
+          <ConversationForm context={pub.title} />
         </div>
       </Section>
       {prev && next && publications.length > 1 && (

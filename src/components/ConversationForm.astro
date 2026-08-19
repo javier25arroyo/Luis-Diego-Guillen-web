@@ -4,12 +4,15 @@ import Eyebrow from './Eyebrow.astro'
 
 interface Props {
   idPrefix?: string
+  /** Título del artículo/podcast/publicación, para identificar el hilo en el correo. */
+  context?: string
 }
 
-const { idPrefix = 'conv' } = Astro.props
+const { idPrefix = 'conv', context = '' } = Astro.props
+const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
 ---
 
-<div class="bg-surface-2 rounded-token p-8 border border-hair-soft" data-conversation-form>
+<div class="bg-surface-2 rounded-token p-8 border border-hair-soft" data-contact-form>
   <Eyebrow class="mb-3">Conversemos</Eyebrow>
   <h4 class="display-m mb-2">Dialogue con el autor</h4>
   <p class="text-ink-2 text-sm mb-6 measure">
@@ -18,7 +21,10 @@ const { idPrefix = 'conv' } = Astro.props
   <div class="font-mono text-sm text-accent py-4" data-success hidden>
     ✓ Recibido. Gracias por escribir — recibirá una confirmación por correo.
   </div>
+  <div class="font-mono text-sm text-danger py-2" data-error hidden></div>
   <form class="grid gap-4" data-form>
+    <input type="hidden" name="source" value="conversacion" />
+    <input type="hidden" name="context" value={context} />
     <div class="grid sm:grid-cols-2 gap-4">
       <div>
         <label for={`${idPrefix}-name`} class="sr-only">Nombre o seudónimo</label>
@@ -31,9 +37,10 @@ const { idPrefix = 'conv' } = Astro.props
     </div>
     <label for={`${idPrefix}-message`} class="sr-only">Su mensaje</label>
     <textarea id={`${idPrefix}-message`} name="message" class="field" rows="3" placeholder="Su mensaje" required></textarea>
+    <div class="cf-turnstile" data-sitekey={turnstileSitekey}></div>
     <div class="flex items-center justify-between flex-wrap gap-3">
       <label class="flex items-center gap-2 text-sm text-ink-2">
-        <input type="checkbox" required /> Acepto la política de privacidad
+        <input type="checkbox" name="consent" required /> Acepto la política de privacidad
       </label>
       <Button type="submit" icon="arrow">Enviar</Button>
     </div>
@@ -41,16 +48,6 @@ const { idPrefix = 'conv' } = Astro.props
 </div>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll('[data-conversation-form]').forEach((root) => {
-      const form = root.querySelector('[data-form]') as HTMLFormElement | null
-      const success = root.querySelector('[data-success]') as HTMLElement | null
-      if (!form || !success) return
-      form.addEventListener('submit', (e) => {
-        e.preventDefault()
-        form.hidden = true
-        success.hidden = false
-      })
-    })
-  })
+  import { initContactForms } from '../lib/contact-form.client'
+  document.addEventListener('astro:page-load', initContactForms)
 </script>

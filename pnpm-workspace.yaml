@@ -1,3 +1,13 @@
+# El WASM de @astrojs/compiler-binding-wasm32-wasi (fallback usado por el fix
+# de package.json contra el bug de pnpm 11 con optionalDependencies
+# transitivas) fue compilado contra la línea estable @emnapi/core 1.x. Sin
+# este override, pnpm resuelve 2.0.0-alpha.4 (peerDependency satisface el
+# rango, pero el ABI cambió) y falla en runtime con "WebAssembly.Instance():
+# ... function import requires a callable".
+overrides:
+  "@emnapi/core": 1.11.1
+  "@emnapi/runtime": 1.11.1
+
 nodeLinker: hoisted
 
 allowBuilds:
