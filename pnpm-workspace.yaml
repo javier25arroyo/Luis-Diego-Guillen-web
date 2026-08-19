@@ -1,12 +1,12 @@
-# vitest acepta vite ^6||^7||^8 (peerDependencies), pero sin este override
-# pnpm le resuelve un vite@8 propio que usa rolldown como bundler en vez de
-# rollup, y los bindings nativos de rolldown (@rolldown/binding-*) no se
-# instalan de forma fiable con pnpm 11 (falla con "Cannot find native
-# binding" incluso con las versiones correctas declaradas). Forzar una sola
-# versión de vite (la 7.x que ya usa Astro) evita que rolldown entre al
-# árbol de dependencias.
+# El WASM de @astrojs/compiler-binding-wasm32-wasi (fallback usado por el fix
+# de package.json contra el bug de pnpm 11 con optionalDependencies
+# transitivas) fue compilado contra la línea estable @emnapi/core 1.x. Sin
+# este override, pnpm resuelve 2.0.0-alpha.4 (peerDependency satisface el
+# rango, pero el ABI cambió) y falla en runtime con "WebAssembly.Instance():
+# ... function import requires a callable".
 overrides:
-  vite: ^7.3.6
+  "@emnapi/core": 1.11.1
+  "@emnapi/runtime": 1.11.1
 
 nodeLinker: hoisted
 

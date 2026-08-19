@@ -36,12 +36,19 @@
     }
   },
   "type": "module",
+  "//native-binding-fallbacks": "@astrojs/compiler-binding (transitivo de astro vía @astrojs/compiler-rs) y rolldown (transitivo de astro vía vite@^8, que usa rolldown como bundler) son wrappers napi-rs con optionalDependencies por plataforma. pnpm 11 no instala físicamente esas optionalDependencies cuando son transitivas ('Cannot find native binding' para CUALQUIER plataforma, incluida la actual). Declararlas aquí como dependencias directas no-opcionales hace que pnpm sí las instale (los campos os/cpu de cada paquete siguen aplicando: cada SO instala solo el binding que le corresponde y omite el resto sin error). El binding WASM universal de compiler-binding funciona bien como fallback, pero el de rolldown tiene bugs reales de bundling (falla resolviendo entry points) — por eso rolldown usa binarios nativos por plataforma en vez de WASM. Las versiones deben seguir a las de @astrojs/compiler-binding y rolldown en el lockfile.",
   "dependencies": {
+    "@astrojs/compiler-binding-wasm32-wasi": "0.3.2",
+    "@rolldown/binding-darwin-arm64": "1.2.4",
+    "@rolldown/binding-darwin-x64": "1.2.4",
+    "@rolldown/binding-linux-x64-gnu": "1.2.4",
+    "@rolldown/binding-linux-x64-musl": "1.2.4",
+    "@rolldown/binding-win32-x64-msvc": "1.2.4",
     "astro": "^7.2.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
-    "@astrojs/cloudflare": "^13.7.0",
+    "@astrojs/cloudflare": "^14.2.2",
     "@astrojs/markdown-satteri": "0.3.0",
     "@astrojs/mdx": "^6.0.3",
     "@astrojs/sitemap": "^3.7.3",
