@@ -3,9 +3,13 @@ name: Deploy Cloudflare
 permissions:
   contents: read
 
+# Solo manual por ahora: BKL-03/04 (CMS en HostGator) y BKL-09 (corte DNS) en
+# BACKLOG_DESPLIEGUE.md siguen abiertos, así que un deploy automático en cada
+# push a main publicaría el sitio con las listas de contenido vacías (el CMS
+# en cms.luisdiegoguillen.com todavía no resuelve). Reactivar `push: branches:
+# [main]` cuando esos bloqueantes cierren.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch: {}
 
 concurrency:
   group: deploy-cloudflare
@@ -40,9 +44,10 @@ jobs:
           VITE_CMS: ${{ vars.VITE_CMS }}
           VITE_WORDPRESS_API_URL: ${{ vars.VITE_WORDPRESS_API_URL }}
           VITE_TURNSTILE_SITEKEY: ${{ vars.VITE_TURNSTILE_SITEKEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Desplegar en Cloudflare Workers
-        run: npx wrangler deploy
+        run: pnpm exec wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
