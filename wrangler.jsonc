@@ -25,8 +25,16 @@
 	// Lista de correos suscritos al boletín (src/pages/api/subscribe.ts).
 	// Namespace real ya creado en Cloudflare (verificado vía API). En local
 	// Miniflare simula el binding igual que con EMAIL — deja probar todo el flujo.
+	//
+	// SESSION: el adaptador @astrojs/cloudflare habilita las sesiones de Astro
+	// con driver KV y, si no encuentra aquí un binding llamado "SESSION", inyecta
+	// uno SIN id en el build; entonces `wrangler deploy` intenta auto-crear el
+	// namespace y falla con "already exists [code: 10014]" porque ya existe de un
+	// intento previo (ver dist/@astrojs/cloudflare/wrangler.js). Declararlo con su
+	// id real evita el provisioning y reutiliza el namespace existente.
 	"kv_namespaces": [
-		{ "binding": "SUBSCRIBERS", "id": "866bf1c2438b44d3a898f1e4771e16d8" }
+		{ "binding": "SUBSCRIBERS", "id": "866bf1c2438b44d3a898f1e4771e16d8" },
+		{ "binding": "SESSION", "id": "0a0d99f9f2cf4ebc9ced597412a3e1df" }
 	]
 	// TURNSTILE_SITEKEY es pública, pero NO va aquí como "var" de Workers: hay
 	// páginas de artículo/podcast/publicación prerenderizadas en build
