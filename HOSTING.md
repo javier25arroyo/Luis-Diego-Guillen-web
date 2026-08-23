@@ -26,25 +26,35 @@ pnpm run deploy:cloudflare
 
 ## Publicar en producción, paso a paso
 
-1. Verificar que `main` está actualizado y que `pnpm test` y `pnpm build`
-   pasan localmente.
-2. Exportar las variables de entorno de producción (ver `DEPLOY_CLOUDFLARE.md`
-   sección 2 — son variables de build, no secrets de Worker):
-   ```bash
-   export VITE_CMS=wordpress
-   export VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2
-   export SITE_URL=https://www.luisdiegoguillen.com
-   ```
-3. `pnpm run deploy:cloudflare` (equivale a `build:cloudflare` + `wrangler deploy`).
-4. Correr el checklist de smoke test de `DEPLOY_CLOUDFLARE.md` sección 9.
+Ruta recomendada hoy: ejecutar manualmente el workflow **Deploy Cloudflare** en
+GitHub Actions (`.github/workflows/deploy.yml`). El repositorio ya tiene
+configuradas las variables `VITE_CMS`, `VITE_WORDPRESS_API_URL`,
+`VITE_TURNSTILE_SITEKEY` y `SITE_URL`, más los secrets
+`CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
 
+1. Verificar que `main` contiene el commit que se quiere publicar.
+2. GitHub → Actions → **Deploy Cloudflare** → **Run workflow** → rama `main`.
+3. Confirmar que los pasos `pnpm test`, `pnpm run build:cloudflare` y
+   `pnpm exec wrangler deploy` terminan en verde.
+4. Correr el checklist de smoke test de `DEPLOY_CLOUDFLARE.md` sección 10.
+
+Ruta local equivalente, cuando se necesita publicar desde una máquina con
+`wrangler login` activo:
+
+```bash
+export VITE_CMS=wordpress
+export VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2
+export VITE_TURNSTILE_SITEKEY=<sitekey publica de Turnstile>
+export SITE_URL=https://www.luisdiegoguillen.com
+pnpm run deploy:cloudflare
+```
 Si el sitio usa WordPress (`VITE_CMS=wordpress`), recuerda además activar la
 Cache Rule de borde descrita en `DEPLOY_CLOUDFLARE.md` sección 6 — sin ella,
 Cloudflare no cachea las respuestas del Worker aunque el código ya envíe las
 cabeceras correctas.
 
 **El release por tag (`vX.Y.Z`) todavía no despliega automáticamente.**
-`.github/workflows/release.yml` valida y compila cada tag, pero el paso de
-`wrangler deploy` no está conectado — ver `BKL-15` en `BACKLOG_DESPLIEGUE.md`
-y la sección 7 de `DEPLOY_CLOUDFLARE.md` para el procedimiento manual
-equivalente y cómo automatizarlo.
+`.github/workflows/release.yml` valida y compila cada tag, pero el deploy real
+se promueve con el workflow manual **Deploy Cloudflare** o con la ruta local
+anterior — ver `BKL-15` en `BACKLOG_DESPLIEGUE.md` y la sección 7 de
+`DEPLOY_CLOUDFLARE.md`.

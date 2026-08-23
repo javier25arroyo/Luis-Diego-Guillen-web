@@ -73,24 +73,24 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - Tipo: AFK
 - Estado: **Cerrado, no adoptado.**
 - Bloqueado por: BKL-01, BKL-03
-- Descripcion: Se construyo un spike aislado de GitHub Pages (`.github/workflows/deploy-pages.yml`, sigue en el repo sin usarse en produccion). Resultado: publica el build estatico con rutas limpias, pero no ofrece SSR ni un proxy nativo para la REST API de WordPress — ambos ya resueltos por Cloudflare Workers. Se descarta como plataforma de produccion.
+- Descripcion: Se construyo un spike aislado de GitHub Pages. Resultado: podia publicar un build estatico de prueba, pero no ofrecía SSR ni un proxy nativo para la REST API de WordPress — ambos ya resueltos por Cloudflare Workers. Se descarta como plataforma de produccion. El workflow de Pages ya no existe en `.github/workflows/`; si `SPIKE_GITHUB_PAGES.md` aparece como borrado en el working tree, es un cambio pendiente del repo que no debe usarse como fuente operativa.
 - Criterios de aceptacion:
-- [x] El workflow de spike existe y genera un build estatico de prueba.
+- [x] Se comparo GitHub Pages contra los requisitos reales del sitio.
 - [x] Se documento la limitacion (sin SSR, sin proxy nativo de WordPress) como motivo de descarte.
 - [x] Cloudflare Workers queda como plataforma aprobada en su lugar (`BKL-01`).
 
 ## BKL-06 - Configurar el despliegue de frontend recomendado
 
 - Tipo: AFK
-- Estado: **Abierto.** Repropuesto a Cloudflare Workers. La implementacion original evaluada fue Vercel; no llego a implementarse (no existe adaptador `@astrojs/vercel` en `package.json` ni archivo `DEPLOY_VERCEL.md` en el repo). La guia vigente de despliegue es `DEPLOY_CLOUDFLARE.md`.
-- Bloqueado por: BKL-01, BKL-03
-- Descripcion: Preparar el despliegue continuo del frontend en Cloudflare Workers, con proxy de WordPress y cache de borde para todas las rutas. Ver `DEPLOY_CLOUDFLARE.md`.
+- Estado: **Cerrado para preview manual en Cloudflare Workers.** Pendiente de corte con dominio personalizado en `BKL-09`.
+- Bloqueado por: BKL-01, BKL-03 para el uso definitivo con WordPress productivo.
+- Descripcion: El frontend ya tiene configuracion de Cloudflare Workers, proxy de WordPress, cache headers y workflow manual de GitHub Actions. El workflow `Deploy Cloudflare` ejecuto exitosamente el 2026-08-20 05:01 UTC y publico `https://luis-diego-guillen.javier25arojas.workers.dev` desde el commit `88027e13c933010f9f85b313dba26f68571d368b`.
 - Criterios de aceptacion:
-- [ ] El proyecto compila con `pnpm run build:cloudflare` y `wrangler deploy` publica el resultado en un entorno de preview (`*.workers.dev`) — procedimiento documentado en `DEPLOY_CLOUDFLARE.md` seccion 3, pendiente de ejecutarse con una cuenta real de Cloudflare.
-- [ ] La configuracion usa `VITE_CMS=wordpress` y `VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2`.
-- [ ] `/wp-json/*` se reenvia al CMS sin exponer CORS al navegador.
-- [ ] Las recargas directas de rutas publicas y detalles por slug responden con la aplicacion, no con 404.
-- [ ] Las publicaciones nuevas no quedan retenidas indefinidamente por cache.
+- [x] El proyecto compila con `pnpm run build:cloudflare` y `wrangler deploy` publica el resultado en `*.workers.dev`.
+- [x] La configuracion de GitHub Actions usa `VITE_CMS=wordpress`, `VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2`, `VITE_TURNSTILE_SITEKEY` y `SITE_URL=https://www.luisdiegoguillen.com`.
+- [x] `/wp-json/*` se reenvia al CMS sin exponer CORS al navegador (`src/pages/wp-json/[...path].ts`).
+- [x] Las recargas directas de rutas publicas y detalles por slug quedan cubiertas por Astro SSR en Workers.
+- [ ] Las publicaciones nuevas no quedan retenidas indefinidamente por cache en el dominio final: falta activar/verificar la Cache Rule de Cloudflare cuando `www.luisdiegoguillen.com` este en la zona.
 
 ## BKL-07 - Validar una pieza editorial de extremo a extremo
 
@@ -161,13 +161,15 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-13 - Conectar los formularios a un backend real
 
 - Tipo: HITL
-- Bloqueado por: Ninguno
-- Descripcion: `src/pages/contacto.astro` y `src/pages/suscribase.astro` (y el formulario de newsletter en `src/pages/index.astro`) hacen `event.preventDefault()` y solo muestran un mensaje de exito simulado — no envian nada a ningun lado. Se necesita decidir un proveedor (por ejemplo un endpoint propio en el Worker, un servicio como Formspree, o integrarlo con el envio de correo que ya usa WordPress via `wordpress-config/msmtprc`) y conectar los tres formularios.
+- Estado: **Implementado en codigo; pendiente de smoke test productivo.**
+- Bloqueado por: BKL-06 para preview y BKL-09 para dominio final.
+- Descripcion: Los formularios ya no son simulados. `src/pages/api/contact.ts` envia contacto/comentarios por Cloudflare Email Sending (`EMAIL`) y `src/pages/api/subscribe.ts` guarda suscripciones en Cloudflare KV (`SUBSCRIBERS`). Ambos endpoints validan Cloudflare Turnstile con `TURNSTILE_SECRET`. Falta verificar entrega real de correo, escritura en KV y comportamiento de error en el Worker publicado.
 - Criterios de aceptacion:
-- [ ] Se eligio el proveedor o mecanismo de envio.
+- [x] Se eligio el mecanismo de envio: Cloudflare Email Sending para contacto/comentarios.
+- [x] Se eligio el mecanismo de suscripcion: Cloudflare KV `SUBSCRIBERS`.
 - [ ] Un envio real desde Contactenos llega al correo indicado en `SITE.email`.
-- [ ] Un envio real desde Suscribase y desde el newsletter de portada queda registrado en la lista de correo elegida.
-- [ ] Los formularios manejan el caso de error de red o de servidor, no solo el exito.
+- [ ] Un envio real desde Suscribase y desde el newsletter de portada queda registrado en KV.
+- [x] Los formularios manejan el caso de error de red o de servidor con respuestas HTTP de error y mensajes del cliente.
 
 ## BKL-14 - Instalar analitica de produccion
 
@@ -182,12 +184,14 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-15 - Automatizar el deploy a Cloudflare en el workflow de release
 
 - Tipo: AFK
-- Bloqueado por: BKL-01 *(cerrado)*
-- Descripcion: `.github/workflows/release.yml` valida (`pnpm test` + `pnpm build`) cada tag `vX.Y.Z` pero no publica nada — el deploy a Cloudflare Workers sigue siendo manual (ver `DEPLOY_CLOUDFLARE.md`, seccion 7). Automatizarlo requiere generar un token de API de Cloudflare con permiso `Workers Scripts:Edit` y agregarlo como secret del repositorio; los pasos exactos estan en `DEPLOY_CLOUDFLARE.md`, seccion 7, "Como automatizar este paso en CI".
+- Estado: **Abierto, acotado al release por tag.** El deploy manual de GitHub Actions ya existe y funciona.
+- Bloqueado por: BKL-01 *(cerrado)* y decision humana sobre si todo tag `vX.Y.Z` debe publicar produccion automaticamente.
+- Descripcion: `.github/workflows/deploy.yml` ya publica manualmente a Cloudflare Workers con variables/secrets configurados y tuvo una ejecucion exitosa el 2026-08-20. `.github/workflows/release.yml` valida (`pnpm test` + `pnpm build`) cada tag `vX.Y.Z`, pero no promueve automaticamente ese tag a Cloudflare. Este ticket queda limitado a decidir e implementar si `release.yml` debe desplegar despues de compilar.
 - Criterios de aceptacion:
-- [ ] Existen los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el repositorio.
-- [ ] `release.yml` incluye un paso de `wrangler deploy` (via `cloudflare/wrangler-action@v3`) despues de "Compilar", condicionado a que los pasos previos de validacion del tag hayan pasado.
-- [ ] Un tag de prueba `vX.Y.Z` publica realmente el Worker, verificado con `wrangler deployments list`.
+- [x] Existen los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el repositorio.
+- [x] Existen las variables `VITE_CMS`, `VITE_WORDPRESS_API_URL`, `VITE_TURNSTILE_SITEKEY` y `SITE_URL` en el repositorio.
+- [ ] `release.yml` incluye un paso de `wrangler deploy` despues de "Compilar", condicionado a que los pasos previos de validacion del tag hayan pasado.
+- [ ] Un tag de prueba `vX.Y.Z` publica realmente el Worker, verificado con `wrangler deployments list` o con el log de GitHub Actions.
 - [ ] El cambio a `release.yml` paso por el mismo protocolo de confirmacion de acciones riesgosas que el resto del CI (ver Task 3 de `docs/superpowers/plans/2026-07-23-cicd-github-actions.md`).
 
 ## Orden de ejecucion
@@ -195,7 +199,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 1. BKL-01 y BKL-02 en paralelo. *(BKL-01 cerrado.)* BKL-11, BKL-12, BKL-13 y BKL-14 pueden avanzar en paralelo con todo lo anterior: son trabajo de contenido y de producto, no dependen del hosting.
 2. BKL-03 y BKL-04.
 3. BKL-05 *(cerrado, no adoptado)*; BKL-06 para la ruta vigente (Cloudflare Workers).
-4. BKL-07, BKL-08, BKL-09 y BKL-10. **BKL-09 (corte a produccion) no debe ejecutarse hasta que BKL-11, BKL-12 y BKL-13 esten cerrados** — cortar a produccion con contenido, imagenes o formularios de muestra expone eso mismo al publico.
+4. BKL-07, BKL-08, BKL-09 y BKL-10. **BKL-09 (corte a produccion) no debe ejecutarse hasta que BKL-11 y BKL-12 esten cerrados y BKL-13 tenga smoke test productivo satisfactorio** — cortar a produccion con contenido, imagenes o formularios sin validar expone eso mismo al publico.
 5. BKL-15 es la unica mejora que no bloquea el lanzamiento: automatiza un paso que hoy se hace a mano.
 
 ## Decisiones registradas
@@ -207,6 +211,6 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 
 ## Decisiones pendientes
 
-- Proveedor de envio para los formularios de Contacto, Suscribase y newsletter (`BKL-13`). No hay eleccion registrada todavia.
+- Si `release.yml` debe desplegar automaticamente a Cloudflare por cada tag `vX.Y.Z` o si se conserva la promocion manual con `Deploy Cloudflare` (`BKL-15`).
 - Herramienta de analitica (`BKL-14`). No hay eleccion registrada todavia.
 - Si el lanzamiento inicial sale con `VITE_CMS=mdx` (contenido fijo en el repo) o ya integrado con WordPress (`VITE_CMS=wordpress`) desde el primer corte. Afecta el orden real entre `BKL-11` y `BKL-07`.

@@ -7,7 +7,7 @@ export const prerender = false
 
 /**
  * Recibe el formulario de "Suscríbase" y guarda el correo en Cloudflare KV
- * (binding `SUBSCRIBERS`, ver wrangler.jsonc y DEPLOY_CLOUDFLARE.md §9).
+ * (binding `SUBSCRIBERS`, ver wrangler.jsonc y DEPLOY_CLOUDFLARE.md §8).
  * Lista simple: clave = correo en minúsculas, valor = fecha ISO de alta.
  * Reenviar el mismo correo solo actualiza la fecha, no duplica.
  *

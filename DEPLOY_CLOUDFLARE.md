@@ -16,24 +16,24 @@ WordPress headless en `cms.luisdiegoguillen.com` (ver
   no es necesario para el primer deploy de prueba en `*.workers.dev`).
 - `wrangler` ya está en `devDependencies` (`^4.115.0`); no se instala aparte.
 
-## 2. Variables de entorno: build-time, no secrets de Worker
+## 2. Variables de entorno de build y bindings runtime
 
-Las variables `VITE_CMS` y `VITE_WORDPRESS_API_URL` (ver `.env.example`) las
-lee **Vite en tiempo de build**, no el runtime del Worker. Esto significa:
+Las variables `VITE_*` y `SITE_URL` (ver `.env.example`) las lee **Vite en
+tiempo de build**, no el runtime del Worker. Esto significa:
 
 - No se configuran con `wrangler secret put`.
 - Deben existir en el entorno donde se ejecuta `pnpm run build:cloudflare`
-  (tu máquina o el runner de CI), **antes** de compilar.
+  (tu máquina o el runner de GitHub Actions), **antes** de compilar.
 - Un build hecho con `VITE_CMS=mdx` publica el sitio con el contenido de
   muestra de `src/data/`, aunque el Worker esté "en producción". Verifica
   siempre qué valor tenía `VITE_CMS` en el build que vas a desplegar.
 
-Configuración de producción objetivo (una vez WordPress esté listo en
-HostGator, ver `BKL-03`/`BKL-04`):
+Configuración de producción vigente en GitHub Actions:
 
 ```bash
 VITE_CMS=wordpress
 VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2
+VITE_TURNSTILE_SITEKEY=<sitekey publica de Cloudflare Turnstile>
 SITE_URL=https://www.luisdiegoguillen.com
 ```
 
@@ -41,10 +41,28 @@ SITE_URL=https://www.luisdiegoguillen.com
 y las URLs absolutas de `SeoMeta`); sin ella, el build cae a
 `https://luisdiegoguillen.com` por defecto.
 
-No hay hoy ningún secreto real que el Worker necesite en runtime (la REST API
-de WordPress que consume es pública y de solo lectura). Si en el futuro se
-agrega algo sensible (por ejemplo una API key de terceros), eso sí va con
-`wrangler secret put <NOMBRE>`, nunca en el código ni en `wrangler.jsonc`.
+Además hay bindings runtime del Worker:
+
+- `EMAIL`: binding de Cloudflare Email Sending, declarado en `wrangler.jsonc`.
+  Lo usa `src/pages/api/contact.ts`.
+- `SUBSCRIBERS`: namespace KV real, declarado en `wrangler.jsonc`. Lo usa
+  `src/pages/api/subscribe.ts`.
+- `SESSION`: namespace KV real, declarado en `wrangler.jsonc`. Lo usa el
+  adaptador de Astro para sesiones.
+- `TURNSTILE_SECRET`: secreto runtime. Se configura con
+  `wrangler secret put TURNSTILE_SECRET` en producción y con `.dev.vars` en
+  local; no va en `.env.example` ni en `wrangler.jsonc`.
+
+En GitHub Actions, el workflow manual de deploy usa estas variables/secrets del
+repositorio:
+
+- Variables: `VITE_CMS`, `VITE_WORDPRESS_API_URL`, `VITE_TURNSTILE_SITEKEY`,
+  `SITE_URL`.
+- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
+
+El secreto `TURNSTILE_SECRET` vive en Cloudflare Workers, no en GitHub Actions,
+porque el workflow solo compila y publica el Worker; la validación de Turnstile
+ocurre en runtime.
 
 ## 3. Primer deploy manual (verificación en `*.workers.dev`)
 
@@ -77,6 +95,23 @@ Para previsualizar localmente sin publicar, usa `pnpm run preview:cloudflare`
 `pnpm run deploy:cloudflare` es el atajo de `build:cloudflare` + `wrangler
 deploy` (ver `package.json`). Úsalo cuando quieras compilar y publicar en un
 solo paso con las variables de entorno ya exportadas en la sesión de shell.
+
+También existe `.github/workflows/deploy.yml` (`Deploy Cloudflare`), activo y
+manual (`workflow_dispatch`). Ese workflow instala dependencias, ejecuta
+`pnpm test`, compila con `pnpm run build:cloudflare` usando las variables de
+Actions y publica con `pnpm exec wrangler deploy` usando los secrets de
+Cloudflare.
+
+Estado verificado en GitHub:
+
+- Repositorio: `javier25arroyo/Luis-Diego-Guillen-web` (privado).
+- Rama por defecto: `main`.
+- Último push visto por GitHub: `2026-08-20T05:01:28Z`.
+- Último deploy manual exitoso: `2026-08-20T05:01:34Z`, run `32334033658`.
+- Commit desplegado: `88027e13c933010f9f85b313dba26f68571d368b`.
+- URL publicada por Wrangler:
+  `https://luis-diego-guillen.javier25arojas.workers.dev`.
+- Version ID de Cloudflare: `018a22c0-5206-4d86-be59-ab6d18e871e0`.
 
 ## 5. Dominio personalizado (`www.luisdiegoguillen.com`)
 
@@ -125,52 +160,71 @@ Verificación: pide dos veces seguidas una misma ruta HTML o `/wp-json/...` y
 revisa la cabecera de respuesta `cf-cache-status` — debe pasar de `MISS` (o
 `DYNAMIC`) a `HIT` en la segunda petición dentro de la ventana de 5 minutos.
 
-## 7. Publicar mediante tag (`vX.Y.Z`)
+## 7. Release por tag (`vX.Y.Z`)
 
 El repo ya sigue el flujo descrito en
 `docs/superpowers/specs/2026-07-19-production-release-workflow-design.md`:
 un tag `vMAJOR.MINOR.PATCH` sobre un commit de `main` dispara
 `.github/workflows/release.yml`.
 
-**Importante:** hoy ese workflow **valida y compila** (`pnpm test` +
-`pnpm build`), pero **no publica en Cloudflare** — no hay ningún paso de
-`wrangler deploy` en `release.yml`. Publicar un tag deja un build validado,
-no un sitio actualizado. Hasta que se complete `BKL-15` (ver
-`BACKLOG_DESPLIEGUE.md`), el deploy real sigue siendo manual con los comandos
-de la sección 3, ejecutados desde el commit del tag:
+**Importante:** `release.yml` **valida y compila** (`pnpm test` + `pnpm build`),
+pero **no publica en Cloudflare**. Publicar un tag deja un build validado, no
+un sitio actualizado. El deploy real se hace por una de estas dos rutas:
+
+- Ejecutar manualmente `.github/workflows/deploy.yml` desde GitHub Actions.
+- Ejecutar localmente los comandos de la sección 3 desde el commit/tag que se
+  quiere publicar.
 
 ```bash
 git fetch origin --tags
 git checkout vX.Y.Z
 pnpm install --frozen-lockfile
-VITE_CMS=wordpress VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2 pnpm run deploy:cloudflare
+VITE_CMS=wordpress VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2 VITE_TURNSTILE_SITEKEY=<sitekey> SITE_URL=https://www.luisdiegoguillen.com pnpm run deploy:cloudflare
 ```
 
-### Cómo automatizar este paso en CI (pendiente, `BKL-15`)
+### Automatización pendiente (`BKL-15`)
 
-Cuando se decida automatizarlo, el cambio es acotado:
+El repositorio ya tiene deploy manual en CI con credenciales configuradas. Lo
+que sigue pendiente es **conectar el deploy al flujo de release por tag**:
 
-1. Cloudflare Dashboard → **My Profile** → **API Tokens** → crear un token
-   con permiso `Workers Scripts:Edit` acotado a la cuenta y zona del
-   proyecto (no uses el Global API Key).
-2. Agregar `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` como secrets del
-   repositorio en GitHub (Settings → Secrets and variables → Actions).
-3. Agregar `VITE_CMS`, `VITE_WORDPRESS_API_URL` y `SITE_URL` de producción
-   como secrets o variables del repositorio (no son sensibles, pero deben
-   quedar fijas para todo build de release).
-4. Añadir un paso final a `release.yml`, después de "Compilar", usando
-   `cloudflare/wrangler-action@v3` con `command: deploy` y los secrets
-   anteriores como `env`.
-5. Probar con un tag de parche siguiendo el mismo protocolo de confirmación
+1. Reutilizar las variables/secrets ya existentes en GitHub Actions.
+2. Añadir un paso final a `release.yml`, después de "Compilar", que ejecute
+   `pnpm run build:cloudflare` y `pnpm exec wrangler deploy` con las mismas
+   variables que `deploy.yml`.
+3. Probar con un tag de parche siguiendo el mismo protocolo de confirmación
    usado en `docs/superpowers/plans/2026-07-23-cicd-github-actions.md`
    (Task 3): cualquier push de tag a `origin` es una acción visible en el
    repositorio compartido y requiere confirmación explícita antes de
    ejecutarse.
 
-Este paso queda fuera de esta guía porque requiere credenciales reales de la
-cuenta de Cloudflare que el equipo de despliegue debe generar y aprobar.
+No cambies `release.yml` para desplegar automáticamente hasta decidir si cada
+tag debe publicar producción o si se mantiene la promoción manual con
+`Deploy Cloudflare`.
 
-## 8. Rollback
+## 8. Servicios runtime: Turnstile, correo y KV
+
+Antes de validar formularios en producción, confirma estos recursos en
+Cloudflare:
+
+1. Turnstile: el sitekey público debe coincidir con `VITE_TURNSTILE_SITEKEY`
+   en GitHub Actions y el secreto debe existir en el Worker:
+   `wrangler secret put TURNSTILE_SECRET`.
+2. Email Sending: el dominio remitente debe estar habilitado con
+   `wrangler email sending enable luisdiegoguillen.com`, y el binding `EMAIL`
+   debe existir como está declarado en `wrangler.jsonc`.
+3. KV: los namespaces `SUBSCRIBERS` y `SESSION` deben existir con los IDs de
+   `wrangler.jsonc`.
+4. Local: `.dev.vars` debe contener `TURNSTILE_SECRET` para probar los endpoints
+   con `pnpm run preview:cloudflare`. El binding `EMAIL` se simula con
+   Miniflare salvo que se active `remote: true` temporalmente en `wrangler.jsonc`.
+
+Smoke test mínimo:
+
+- Enviar `/contacto` y confirmar correo entregado a `SITE.email`.
+- Enviar `/suscribase` y confirmar que el correo queda en KV `SUBSCRIBERS`.
+- Repetir con token Turnstile inválido y confirmar respuesta 400.
+
+## 9. Rollback
 
 ```bash
 wrangler deployments list      # lista los últimos deploys del Worker con su ID
@@ -182,7 +236,7 @@ servir un artefacto ya publicado. Para un rollback "con historial" (por
 ejemplo tras un hotfix), la alternativa es volver a desplegar el tag estable
 anterior siguiendo la sección 7.
 
-## 9. Checklist de smoke test post-deploy
+## 10. Checklist de smoke test post-deploy
 
 - [ ] Portada carga y muestra el contenido esperado (real, no de muestra).
 - [ ] Las 9 rutas del menú principal responden (`NAV` en
@@ -194,11 +248,14 @@ anterior siguiendo la sección 7.
 - [ ] Metadatos SEO/Open Graph muestran el dominio de producción, no
       `localhost` ni `*.workers.dev`.
 - [ ] Vista móvil revisada.
-- [ ] Si `VITE_CMS=wordpress`: los formularios, imágenes destacadas y
-      campos ACF de una pieza publicada en WordPress se ven bien (ver
-      `docs/wordpress/migration-checklist.md`).
+- [ ] Si `VITE_CMS=wordpress`: las imágenes destacadas y campos ACF de una
+      pieza publicada en WordPress se ven bien.
+- [ ] Formulario de contacto: Turnstile valida, `EMAIL` entrega el correo y
+      la respuesta HTTP es 200.
+- [ ] Formulario de suscripción: Turnstile valida, `SUBSCRIBERS` guarda el
+      correo en KV y la respuesta HTTP es 200.
 
-## 10. Referencias rápidas
+## 11. Referencias rápidas
 
 - Config del Worker: `wrangler.jsonc`
 - Config de Astro / adaptador: `astro.config.mjs`
