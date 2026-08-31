@@ -38,35 +38,42 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-02 - Proteger el sitio actual y preparar el rollback
 
 - Tipo: HITL
+- Estado: **Cerrado 2026-08-31.** El sitio Elementor anterior se eliminó por completo a propósito (confirmado por el cliente) — no hay nada que respaldar. El `public_html` vacío que se investigó este mismo día (restore de backup fallido del 24 de agosto) coincide con esa decisión, no es un incidente pendiente de resolver.
 - Bloqueado por: Ninguno
-- Descripcion: El dominio `www.luisdiegoguillen.com` deberia servir hoy un WordPress clasico (tema Elementor) sin contenido real del cliente. Aun asi, se respalda por completo antes de sobrescribirlo (accion irreversible sobre un sistema en produccion) y se documentan los registros DNS actuales para poder revertir durante el corte.
-- **Hallazgo (2026-08-31, verificado por HTTP/DNS publico, sin acceso a paneles):** el sitio actual **no esta sirviendo WordPress con normalidad**. `https://www.luisdiegoguillen.com/` y el apex devuelven **403 Forbidden** en la portada, y `wp-login.php`/`wp-admin/` devuelven **404** (no el comportamiento esperado de un WordPress activo, ni siquiera con contenido de muestra). Esto contradice la descripcion de este ticket y podria ser un problema independiente de la migracion que valdria la pena revisar en cPanel cuanto antes. Requiere acceso a HostGator para diagnosticar (permisos de archivos, .htaccess, cuenta suspendida, etc.) — no se pudo profundizar mas sin ese acceso.
+- Descripcion: El dominio `www.luisdiegoguillen.com` servía un WordPress clásico (tema Elementor) sin contenido real del cliente; se eliminó a propósito antes de empezar a subir el proyecto nuevo.
 - Criterios de aceptacion:
-- [ ] Existe un backup descargado de archivos y base de datos del WordPress actual.
+- [x] ~~Existe un backup descargado de archivos y base de datos del WordPress actual~~ — no aplica, el cliente eliminó el sitio anterior a propósito y no lo necesita.
 - [x] Se documentan los registros DNS actuales, sus TTL y el procedimiento de restauracion — snapshot completo (NS, A, MX, SPF, autodiscover, DKIM) en `GUIA_CORTE_PRODUCCION.md`, seccion "Snapshot de DNS actual (pre-corte)".
-- [ ] El hosting actual permanece operativo hasta que el smoke test de produccion sea satisfactorio — **en duda**, ver hallazgo del 403/404 arriba.
-- [ ] Se identifican los administradores autorizados para cambiar DNS y restaurar el sitio.
+- [x] ~~El hosting actual permanece operativo~~ — no aplica, ya no hay nada que mantener operativo del sitio anterior.
+- [x] ~~Se identifican los administradores autorizados~~ — ya identificados en la sesión del corte (acceso a HostGator confirmado).
 
 ## BKL-03 - Aprovisionar WordPress de produccion en HostGator
 
 - Tipo: HITL
-- Bloqueado por: BKL-02
+- Estado: **Casi cerrado (2026-08-31).** Solo falta activar copias de seguridad/proteccion de login (decision de herramienta, no urgente).
+- Bloqueado por: BKL-02 *(cerrado)*
 - Descripcion: Crear una instalacion WordPress **nueva y aislada** para el CMS bajo `cms.luisdiegoguillen.com` (no se reutiliza el WordPress actual de `www`), con HTTPS y acceso editorial seguro.
 - Criterios de aceptacion:
-- [ ] El subdominio tiene document root independiente del sitio actual.
-- [ ] WordPress responde por HTTPS y `cms.luisdiegoguillen.com/wp-admin` permite iniciar sesion.
-- [ ] Estan activados copias de seguridad verificadas, actualizaciones y proteccion de inicio de sesion.
-- [ ] El cliente dispone de un usuario `Editor`; la cuenta `Administrator` se reserva para mantenimiento tecnico.
+- [x] El subdominio tiene document root independiente del sitio actual — `cms.luisdiegoguillen.com` creado en cPanel → Domains, docroot `public_html/cms.luisdiegoguillen.com`, sin compartir con `luisdiegoguillen.com`.
+- [x] WordPress 7.0.4 instalado via Softaculous en ese docroot; usuario admin tecnico `diegoeditor` (contrasena reseteada via Softaculous tras un primer intento fallido de login, ver nota).
+- [x] HTTPS activo — AutoSSL de HostGator emitio certificado Let's Encrypt automaticamente para `cms.luisdiegoguillen.com` (verificado en cPanel → SSL/TLS Certificates).
+- [x] `cms.luisdiegoguillen.com/wp-admin` permite iniciar sesion — confirmado con `diegoeditor` tras resolver un retraso de propagacion de DNS local (no era un problema del servidor).
+- [ ] Estan activados copias de seguridad verificadas, actualizaciones y proteccion de inicio de sesion — pendiente, requiere elegir herramienta (ej. Loginizer/Limit Login Attempts).
+- [x] El cliente dispone de un usuario `Editor` (`diego`, correo `luisdiego.guillen+editor@gmail.com` — direccionamiento "+" de Gmail porque el correo base ya lo usa la cuenta `Administrator`); WordPress le envio el enlace para definir su propia contrasena. La cuenta `Administrator` (`diegoeditor`) se reserva para mantenimiento tecnico.
+
+> **Nota:** el primer intento de login con la contrasena que Softaculous generó automáticamente falló — probablemente una lectura incorrecta de un carácter especial al transcribirla desde la pantalla de instalación. Se resolvió reseteando la contraseña de `diegoeditor` desde Softaculous → Installations → Edit Details, escribiendo una nueva a mano y verificándola con el toggle "Show" antes de guardar.
 
 ## BKL-04 - Configurar el contrato editorial de WordPress
 
 - Tipo: HITL
-- Bloqueado por: BKL-03
+- Bloqueado por: BKL-03 *(casi cerrado)*
+- Estado: **En progreso (2026-08-31).** `site-content.php` desplegado y los 5 CPT ya responden en REST; falta instalar los grupos de campos ACF/Meta Box en la UI y publicar contenido de prueba.
 - Descripcion: El modelo de contenido (Custom Post Types + campos ACF/Meta Box) ya esta definido por codigo en `wordpress-config/mu-plugins/site-content.php` y probado contra el frontend (`src/cms/adapters/wordpress.mappers.test.ts`). Este ticket es sobre **desplegar ese archivo en la instancia de produccion** y demostrar que un editor puede publicar una pieza completa — no sobre disenar el modelo.
 - Criterios de aceptacion:
-- [ ] Existen los CPT `articulo`, `publicacion`, `podcast`, `multimedia` y `resena`, con REST bases identicos y `show_in_rest=true`.
-- [ ] Los campos ACF/Meta Box coinciden con `docs/wordpress/content-model.md`, incluidos nombres, tipos y grupos de contenido.
-- [ ] Existe la pagina `ajustes-del-sitio` y sus campos globales aparecen en la REST API.
+- [x] Existen los CPT `articulo`, `publicacion`, `podcast`, `multimedia` y `resena`, con REST bases identicos y `show_in_rest=true` — verificado: los 5 endpoints (`/wp-json/wp/v2/<cpt>`) responden `200` con `[]` (sin contenido todavia, pero la ruta existe).
+- [x] Plugins ACF y Meta Box instalados y activos en `cms.luisdiegoguillen.com`.
+- [x] Los campos ACF/Meta Box coinciden con `docs/wordpress/content-model.md` — no hacia falta crearlos en la UI, ya estan definidos por codigo en `site-content.php` (`acf_add_local_field_group` + filtro `rwmb_meta_boxes`). Verificado en vivo: "Añadir Artículo" muestra los 4 campos ACF (Categoría, Tiempo de lectura, Lecturas, Etiquetas) y "Añadir Página" muestra el Meta Box completo "Ajustes del sitio (contenido global)" con todas sus secciones.
+- [ ] Existe la pagina `ajustes-del-sitio` con contenido real y sus campos globales aparecen en la REST API — pendiente de contenido real del cliente (`BKL-11`), no es tarea de codigo.
 - [ ] Un `articulo` publicado devuelve titulo, slug, imagen destacada y objeto `acf` desde `/wp-json/wp/v2/articulo`.
 
 ## BKL-05 - Spike de viabilidad para GitHub Pages
@@ -145,6 +152,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - Tipo: HITL
 - Bloqueado por: Ninguno
 - Descripcion: `src/data/{articles,publications,podcasts,multimedia}/*.mdx` y `REVIEWS` en `src/data/constants.ts` contienen contenido de demostracion bien escrito pero ficticio: fechas en 2026, editoriales inventadas y reseñas externas con `url: '#'`. Este ticket cubre reemplazarlo por el contenido definitivo del autor antes de considerar el frontend listo para produccion. Si el destino final es WordPress (`VITE_CMS=wordpress`), el contenido real se carga directamente ahi siguiendo `docs/wordpress/editorial-guide.md`, y este ticket se resuelve como parte de `BKL-07`; si en cambio el sitio sigue en `VITE_CMS=mdx` para el lanzamiento inicial, el contenido real se escribe directamente en los `.mdx` de `src/data/`.
+- **Alcance confirmado por el cliente (2026-08-31):** `p7.mdx` (`el-nectar-de-las-tinieblas`) y `p8.mdx` (`la-alquimia-de-la-bestia`) se dejan **intencionalmente sin contenido** (sin `year`, `pages` ni `backcover`) — no son tarea de este proyecto completarlos. Todo el resto del contenido de muestra (los 6 articulos, `p1`-`p6`, los 4 podcasts, las 3 piezas de multimedia y `REVIEWS`) lo carga el cliente por su cuenta despues de que el proyecto se entregue, via WordPress. **No inventar ni completar contenido de ningun tipo en este ticket** — ni siquiera para `p7`/`p8`, que ya tienen titulo/genero/editorial/portada reales y deben quedar exactamente asi.
 - **Auditoria puntual (2026-08-30)**:
   - `REVIEWS` en `src/data/constants.ts:73-76`: las 4 reseñas (`r1`-`r4`) tienen `url: '#'`.
   - Editorial de muestra `"Editorial Summa"` en `src/data/publications/p1.mdx:9` y `p5.mdx:9`; `"Universidad Editorial"` en `p3.mdx:9`. `p2.mdx`, `p4.mdx`, `p6.mdx` no declaran `publisher`. `p7.mdx` y `p8.mdx` ya tienen `cover` real y no usan editorial de muestra.
