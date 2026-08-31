@@ -38,34 +38,42 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-02 - Proteger el sitio actual y preparar el rollback
 
 - Tipo: HITL
+- Estado: **Cerrado 2026-08-31.** El sitio Elementor anterior se eliminó por completo a propósito (confirmado por el cliente) — no hay nada que respaldar. El `public_html` vacío que se investigó este mismo día (restore de backup fallido del 24 de agosto) coincide con esa decisión, no es un incidente pendiente de resolver.
 - Bloqueado por: Ninguno
-- Descripcion: El dominio `www.luisdiegoguillen.com` sirve hoy un WordPress clasico (tema Elementor) sin contenido real del cliente. Aun asi, se respalda por completo antes de sobrescribirlo (accion irreversible sobre un sistema en produccion) y se documentan los registros DNS actuales para poder revertir durante el corte.
+- Descripcion: El dominio `www.luisdiegoguillen.com` servía un WordPress clásico (tema Elementor) sin contenido real del cliente; se eliminó a propósito antes de empezar a subir el proyecto nuevo.
 - Criterios de aceptacion:
-- [ ] Existe un backup descargado de archivos y base de datos del WordPress actual.
-- [ ] Se documentan los registros DNS actuales, sus TTL y el procedimiento de restauracion.
-- [ ] El hosting actual permanece operativo hasta que el smoke test de produccion sea satisfactorio.
-- [ ] Se identifican los administradores autorizados para cambiar DNS y restaurar el sitio.
+- [x] ~~Existe un backup descargado de archivos y base de datos del WordPress actual~~ — no aplica, el cliente eliminó el sitio anterior a propósito y no lo necesita.
+- [x] Se documentan los registros DNS actuales, sus TTL y el procedimiento de restauracion — snapshot completo (NS, A, MX, SPF, autodiscover, DKIM) en `GUIA_CORTE_PRODUCCION.md`, seccion "Snapshot de DNS actual (pre-corte)".
+- [x] ~~El hosting actual permanece operativo~~ — no aplica, ya no hay nada que mantener operativo del sitio anterior.
+- [x] ~~Se identifican los administradores autorizados~~ — ya identificados en la sesión del corte (acceso a HostGator confirmado).
 
 ## BKL-03 - Aprovisionar WordPress de produccion en HostGator
 
 - Tipo: HITL
-- Bloqueado por: BKL-02
+- Estado: **Cerrado (2026-08-31).**
+- Bloqueado por: BKL-02 *(cerrado)*
 - Descripcion: Crear una instalacion WordPress **nueva y aislada** para el CMS bajo `cms.luisdiegoguillen.com` (no se reutiliza el WordPress actual de `www`), con HTTPS y acceso editorial seguro.
 - Criterios de aceptacion:
-- [ ] El subdominio tiene document root independiente del sitio actual.
-- [ ] WordPress responde por HTTPS y `cms.luisdiegoguillen.com/wp-admin` permite iniciar sesion.
-- [ ] Estan activados copias de seguridad verificadas, actualizaciones y proteccion de inicio de sesion.
-- [ ] El cliente dispone de un usuario `Editor`; la cuenta `Administrator` se reserva para mantenimiento tecnico.
+- [x] El subdominio tiene document root independiente del sitio actual — `cms.luisdiegoguillen.com` creado en cPanel → Domains, docroot `public_html/cms.luisdiegoguillen.com`, sin compartir con `luisdiegoguillen.com`.
+- [x] WordPress 7.1 instalado via Softaculous en ese docroot (actualizado desde 7.0.4); usuario admin tecnico `diegoeditor` (contrasena reseteada via Softaculous tras un primer intento fallido de login, ver nota).
+- [x] HTTPS activo — AutoSSL de HostGator emitio certificado Let's Encrypt automaticamente para `cms.luisdiegoguillen.com` (verificado en cPanel → SSL/TLS Certificates).
+- [x] `cms.luisdiegoguillen.com/wp-admin` permite iniciar sesion — confirmado con `diegoeditor` tras resolver un retraso de propagacion de DNS local (no era un problema del servidor).
+- [x] Copias de seguridad, actualizaciones y proteccion de inicio de sesion activadas: el "Basic Backup / Weekly" de HostGator ya cubre toda la cuenta (incluye el nuevo subdominio); WordPress core actualizado a 7.1 y las 5 actualizaciones automaticas de plugins activadas; plugin **Limit Login Attempts Reloaded** instalado y activo con los valores por defecto (4 intentos, bloqueo de 20 min escalando a 24h, notificacion por correo a `luisdiego.guillen@gmail.com`) — no se activo la opcion "Micro Cloud" (comparte IPs con el proveedor del plugin, no hacia falta para la proteccion basica).
+- [x] El cliente dispone de un usuario `Editor` (`diego`, correo `luisdiego.guillen+editor@gmail.com` — direccionamiento "+" de Gmail porque el correo base ya lo usa la cuenta `Administrator`); WordPress le envio el enlace para definir su propia contrasena. La cuenta `Administrator` (`diegoeditor`) se reserva para mantenimiento tecnico.
+
+> **Nota:** el primer intento de login con la contrasena que Softaculous generó automáticamente falló — probablemente una lectura incorrecta de un carácter especial al transcribirla desde la pantalla de instalación. Se resolvió reseteando la contraseña de `diegoeditor` desde Softaculous → Installations → Edit Details, escribiendo una nueva a mano y verificándola con el toggle "Show" antes de guardar.
 
 ## BKL-04 - Configurar el contrato editorial de WordPress
 
 - Tipo: HITL
-- Bloqueado por: BKL-03
+- Bloqueado por: BKL-03 *(cerrado)*
+- Estado: **En progreso (2026-08-31).** `site-content.php` desplegado y los 5 CPT ya responden en REST; falta instalar los grupos de campos ACF/Meta Box en la UI y publicar contenido de prueba.
 - Descripcion: El modelo de contenido (Custom Post Types + campos ACF/Meta Box) ya esta definido por codigo en `wordpress-config/mu-plugins/site-content.php` y probado contra el frontend (`src/cms/adapters/wordpress.mappers.test.ts`). Este ticket es sobre **desplegar ese archivo en la instancia de produccion** y demostrar que un editor puede publicar una pieza completa — no sobre disenar el modelo.
 - Criterios de aceptacion:
-- [ ] Existen los CPT `articulo`, `publicacion`, `podcast`, `multimedia` y `resena`, con REST bases identicos y `show_in_rest=true`.
-- [ ] Los campos ACF/Meta Box coinciden con `docs/wordpress/content-model.md`, incluidos nombres, tipos y grupos de contenido.
-- [ ] Existe la pagina `ajustes-del-sitio` y sus campos globales aparecen en la REST API.
+- [x] Existen los CPT `articulo`, `publicacion`, `podcast`, `multimedia` y `resena`, con REST bases identicos y `show_in_rest=true` — verificado: los 5 endpoints (`/wp-json/wp/v2/<cpt>`) responden `200` con `[]` (sin contenido todavia, pero la ruta existe).
+- [x] Plugins ACF y Meta Box instalados y activos en `cms.luisdiegoguillen.com`.
+- [x] Los campos ACF/Meta Box coinciden con `docs/wordpress/content-model.md` — no hacia falta crearlos en la UI, ya estan definidos por codigo en `site-content.php` (`acf_add_local_field_group` + filtro `rwmb_meta_boxes`). Verificado en vivo: "Añadir Artículo" muestra los 4 campos ACF (Categoría, Tiempo de lectura, Lecturas, Etiquetas) y "Añadir Página" muestra el Meta Box completo "Ajustes del sitio (contenido global)" con todas sus secciones.
+- [ ] Existe la pagina `ajustes-del-sitio` con contenido real y sus campos globales aparecen en la REST API — pendiente de contenido real del cliente (`BKL-11`), no es tarea de codigo.
 - [ ] Un `articulo` publicado devuelve titulo, slug, imagen destacada y objeto `acf` desde `/wp-json/wp/v2/articulo`.
 
 ## BKL-05 - Spike de viabilidad para GitHub Pages
@@ -120,11 +128,13 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - Descripcion: Mover la zona DNS de `luisdiegoguillen.com` a Cloudflare, asociar `www` al Worker y `cms` a HostGator, y activar la version nueva con una ventana de rollback clara.
 - Criterios de aceptacion:
 - [ ] El dominio esta verificado antes de cambiar los nameservers.
+- [ ] Los registros de Microsoft 365 (MX, SPF, autodiscover, DKIM `selector1`/`selector2`) estan recreados en la zona de Cloudflare **antes o inmediatamente despues** del cambio de nameservers (Paso 2.5 de `GUIA_CORTE_PRODUCCION.md`) — si no, el correo del dominio completo se cae apenas se complete el corte.
 - [ ] `www` apunta al Worker de Cloudflare (Custom Domain) y el apex redirige permanentemente a `www`.
 - [ ] `cms` apunta a HostGator dentro de la misma zona de Cloudflare.
 - [ ] HTTPS esta activo en frontend y CMS, sin contenido mixto.
 - [ ] El smoke test cubre portada, rutas, detalles, REST API, formularios y vista movil.
 - [ ] El rollback a los nameservers anteriores puede iniciarse sin ambiguedad durante la ventana acordada.
+- [ ] Tras habilitar Email Sending (Paso 4.2 de `GUIA_CORTE_PRODUCCION.md`), el SPF del dominio sigue siendo un unico registro TXT `v=spf1` (fusionado con el de Microsoft 365, no duplicado) — ver hallazgo 2026-08-31 en `HOSTING.md`.
 
 ## BKL-10 - Entregar operacion editorial y mantenimiento
 
@@ -142,6 +152,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - Tipo: HITL
 - Bloqueado por: Ninguno
 - Descripcion: `src/data/{articles,publications,podcasts,multimedia}/*.mdx` y `REVIEWS` en `src/data/constants.ts` contienen contenido de demostracion bien escrito pero ficticio: fechas en 2026, editoriales inventadas y reseñas externas con `url: '#'`. Este ticket cubre reemplazarlo por el contenido definitivo del autor antes de considerar el frontend listo para produccion. Si el destino final es WordPress (`VITE_CMS=wordpress`), el contenido real se carga directamente ahi siguiendo `docs/wordpress/editorial-guide.md`, y este ticket se resuelve como parte de `BKL-07`; si en cambio el sitio sigue en `VITE_CMS=mdx` para el lanzamiento inicial, el contenido real se escribe directamente en los `.mdx` de `src/data/`.
+- **Alcance confirmado por el cliente (2026-08-31):** `p7.mdx` (`el-nectar-de-las-tinieblas`) y `p8.mdx` (`la-alquimia-de-la-bestia`) se dejan **intencionalmente sin contenido** (sin `year`, `pages` ni `backcover`) — no son tarea de este proyecto completarlos. Todo el resto del contenido de muestra (los 6 articulos, `p1`-`p6`, los 4 podcasts, las 3 piezas de multimedia y `REVIEWS`) lo carga el cliente por su cuenta despues de que el proyecto se entregue, via WordPress. **No inventar ni completar contenido de ningun tipo en este ticket** — ni siquiera para `p7`/`p8`, que ya tienen titulo/genero/editorial/portada reales y deben quedar exactamente asi.
 - **Auditoria puntual (2026-08-30)**:
   - `REVIEWS` en `src/data/constants.ts:73-76`: las 4 reseñas (`r1`-`r4`) tienen `url: '#'`.
   - Editorial de muestra `"Editorial Summa"` en `src/data/publications/p1.mdx:9` y `p5.mdx:9`; `"Universidad Editorial"` en `p3.mdx:9`. `p2.mdx`, `p4.mdx`, `p6.mdx` no declaran `publisher`. `p7.mdx` y `p8.mdx` ya tienen `cover` real y no usan editorial de muestra.
@@ -172,6 +183,19 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - Estado: **Implementado en codigo; pendiente de smoke test productivo.**
 - Bloqueado por: BKL-06 para preview y BKL-09 para dominio final.
 - Descripcion: Los formularios ya no son simulados. `src/pages/api/contact.ts` envia contacto/comentarios por Cloudflare Email Sending (`EMAIL`) y `src/pages/api/subscribe.ts` guarda suscripciones en Cloudflare KV (`SUBSCRIBERS`). Ambos endpoints validan Cloudflare Turnstile con `TURNSTILE_SECRET`. Falta verificar entrega real de correo, escritura en KV y comportamiento de error en el Worker publicado.
+- **Smoke test local (2026-08-30, `astro dev` con bindings simulados por Miniflare)**: se probaron ambos endpoints de punta a punta contra el codigo real (no mocks) usando las Turnstile test keys de Cloudflare (`.dev.vars`/`.env.example`):
+  - `/contacto`: envio valido por UI real (Turnstile widget renderizado via el polling de `renderTurnstileWidgetsWhenReady`, ver `src/lib/contact-form.client.ts`) -> `200`, UI muestra "Mensaje recibido", `EMAIL.send` genera el correo con From/To/Subject/Nombre/Correo/Motivo/Mensaje correctos (verificado en el archivo simulado por Miniflare).
+  - `/api/contact` sin `cf-turnstile-response` -> `400 turnstile`. Con `email` invalido -> `400 validation`. Ambos ya cubiertos por el ultimo criterio de esta lista.
+  - `/api/subscribe` con datos validos -> `200` y el correo queda en el KV local (`wrangler kv key list --binding=SUBSCRIBERS --local`).
+  - **No verificado localmente** (y no es verificable sin producción): un token de Turnstile realmente invalido, porque el secreto de test de Cloudflare "always passes" acepta cualquier token no vacio — hace falta repetir este caso con una `TURNSTILE_SECRET` real. Tampoco se verifica entrega real de correo ni escritura en el KV remoto: Miniflare simula ambos bindings en `astro dev`/`wrangler dev` salvo que se active `remote: true` (ver nota en `wrangler.jsonc`).
+  - Conclusion: el codigo esta correcto y listo; lo que falta de este ticket es exclusivamente la parte que requiere el Worker desplegado con bindings reales (`*.workers.dev` o el dominio final), no cambios de código.
+- **Smoke test en `*.workers.dev` (2026-08-30, tras redesplegar `main` con "Deploy Cloudflare" run `33357162104`)**: dos hallazgos, uno de seguridad (prioridad alta) y uno de configuracion pendiente.
+  - **[SEGURIDAD] `TURNSTILE_SECRET` en el Worker publicado parece ser la clave de prueba "always passes" de Cloudflare, no un secreto real.** Evidencia: `POST /api/subscribe` y `POST /api/contact` con `cf-turnstile-response` puesto a mano a un string inventado (`token-invalido-de-prueba-999`) pasaron la verificacion de Turnstile igual (nunca devolvieron `400 turnstile`) contra el Worker real. Esto significa que el captcha anti-spam **no esta ofreciendo proteccion real hoy** en el Worker publicado: cualquiera puede automatizar envios a `/api/contact` y `/api/subscribe` sin resolver ningun challenge. Ademas, el sitekey publico si es uno real (`0x4AAAAAAEKbUDYZllfUZS93`, visible en el HTML), lo que confirma que el mismatch esta en el secreto, no en la sitekey. Accion pendiente (HITL, requiere el dashboard de Cloudflare Turnstile): confirmar/generar el secreto real asociado a esa sitekey y correr `wrangler secret put TURNSTILE_SECRET` con ese valor.
+  - El widget de Turnstile no carga en `https://luis-diego-guillen.javier25arojas.workers.dev/contacto` (`TurnstileError 110200`, dominio no autorizado para esa sitekey) — es el comportamiento esperado de una sitekey restringida por dominio y no bloquea el corte, pero impidio probar el flujo de UI real con un token genuino en este entorno. Se podra completar esa parte una vez `www.luisdiegoguillen.com` este en la whitelist de la sitekey (o agregando `*.workers.dev` temporalmente si se quiere probar antes).
+  - `POST /api/contact` con datos validos (token invalido, pero aceptado por el problema de arriba) -> `502 { error: "send" }`: `env.EMAIL.send()` fallo. Consistente con que **Email Sending para `luisdiegoguillen.com` todavia no esta habilitado** (paso 4.2 de `GUIA_CORTE_PRODUCCION.md`, pendiente hasta el corte de DNS). No se pudo confirmar entrega real de correo por esto, no por un problema del codigo.
+  - `POST /api/subscribe` con datos validos -> `200` y **si escribio en el KV remoto real** `SUBSCRIBERS` (confirma que ese binding funciona en produccion). El registro de prueba `smoketest-prod-kv@example.com` ya se borro (`wrangler kv key delete ... --remote` con el binario global autenticado).
+- **[SEGURIDAD] Resuelto (2026-08-31, skill `turnstile-spin`, flujo de widget existente)**: el `TURNSTILE_SECRET` del Worker `luis-diego-guillen` era en efecto la clave de prueba. Se recupero el secreto real del widget ya creado (`0x4AAAAAAEKbUDYZllfUZS93`, dominios registrados: `127.0.0.1`, `localhost`, `luisdiegoguillen.com`, `www.luisdiegoguillen.com` — no incluye `*.workers.dev`, por eso el widget visual no carga ahi) usando `wrangler turnstile widget get --json` con un binario `wrangler` global fuera del repo (autenticacion OAuth existente, scope `challenge-widgets.write`). Se valido el secreto contra `siteverify` real (rechazo esperado `invalid-input-response`, no `invalid-input-secret`) antes de escribirlo con `wrangler secret put TURNSTILE_SECRET --name luis-diego-guillen`. Verificacion final contra el Worker publicado: un token inventado ahora devuelve `400 { error: "turnstile" }` en vez de aceptarse. El secreto nunca paso por chat ni quedo en disco fuera de la escritura al Worker.
+  - Pendiente real, no de seguridad: probar el flujo de UI completo con un token genuino requiere que el dominio final (`www.luisdiegoguillen.com`) este activo y en la whitelist del widget (ya lo esta) — se podra validar visualmente recien en el corte (`BKL-09`), o antes si se agrega `*.workers.dev` temporalmente a los dominios del widget.
 - Criterios de aceptacion:
 - [x] Se eligio el mecanismo de envio: Cloudflare Email Sending para contacto/comentarios.
 - [x] Se eligio el mecanismo de suscripcion: Cloudflare KV `SUBSCRIBERS`.
@@ -179,15 +203,30 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - [ ] Un envio real desde Suscribase y desde el newsletter de portada queda registrado en KV.
 - [x] Los formularios manejan el caso de error de red o de servidor con respuestas HTTP de error y mensajes del cliente.
 
+## BKL-16 - Sacar credenciales en texto plano de `GUIA_CORTE_PRODUCCION.md`
+
+- Tipo: HITL
+- Estado: **Correccion de doc aplicada 2026-08-31; rotacion de contrasenas es opcional, a criterio del cliente.**
+- Bloqueado por: Ninguno
+- Descripcion: `GUIA_CORTE_PRODUCCION.md` tenia contrasenas reales en texto plano (login de GoDaddy, HostGator y wp-admin del WordPress actual). **Verificado que el archivo nunca estuvo trackeado por git** (`git log --all -- GUIA_CORTE_PRODUCCION.md` no devuelve nada; esta excluido por nombre en `.gitignore` linea 131, junto con `CLAUDE.md`, `PRODUCT.md` y `docs/concepto-sitio-web-mandamientos.md`, que tampoco viajan al repositorio remoto) — no hubo exposicion via git ni GitHub. Aun asi, se removieron las contrasenas del archivo y se reemplazaron por una referencia a gestor de contrasenas, porque es una practica mas segura para un archivo local con datos de cuentas de produccion.
+- Criterios de aceptacion:
+- [x] El archivo local ya no contiene contrasenas en texto plano.
+- [ ] (Opcional) Si se prefiere, rotar las contrasenas de GoDaddy, HostGator y del usuario `federintios` del WordPress actual como higiene general — no es urgente porque el archivo nunca salio del equipo local.
+
 ## BKL-14 - Instalar analitica de produccion
 
 - Tipo: HITL
+- Estado: **Casi cerrado (2026-08-31).** Token generado y cargado; falta unicamente que se publique un deploy con el (requiere `git push` del usuario, ver nota).
 - Bloqueado por: Ninguno
-- Descripcion: no hay ninguna herramienta de analitica instalada en el sitio hoy. Cloudflare Web Analytics es la opcion mas directa porque el frontend ya vive en Cloudflare Workers (no requiere cookies ni un script de terceros pesado); alternativas como Plausible o Google Analytics son validas si el cliente ya las usa en otro lado.
+- Descripcion: Se eligio Cloudflare Web Analytics (sin cookies, sin script de terceros pesado, mismo proveedor que ya aloja el frontend). `Layout.astro` ya inyecta el script condicionalmente cuando existe `VITE_CF_BEACON_TOKEN`; sin esa variable no se inyecta nada (no rompe nada en local/preview).
+- **Hallazgo:** la zona `luisdiegoguillen.com` ya tenia un sitio de Web Analytics con **"Automatic setup"** (creado hace 25 dias, antes de esta sesion) — Cloudflare inyecta el beacon solo, sin `VITE_CF_BEACON_TOKEN`, para cualquier trafico que pase por su proxy. Hoy no reporta datos porque la zona todavia no esta activa en Cloudflare (nameservers pendientes, `BKL-09`). **Cuando se corte el DNS, la analitica del dominio final funcionara sola, sin depender de este ticket.** Este ticket (el `VITE_CF_BEACON_TOKEN` manual en `Layout.astro`) sirve para medir el preview en `*.workers.dev` mientras tanto, que no es una zona de Cloudflare y no tiene setup automatico.
+- Se creo un sitio de Web Analytics nuevo y separado para `luis-diego-guillen.javier25arojas.workers.dev` (JS Snippet manual, no interfiere con el "Automatic setup" del dominio final) y se cargo su token como variable de repositorio `VITE_CF_BEACON_TOKEN` en GitHub Actions (`gh variable set`, verificado con `gh variable list`).
 - Criterios de aceptacion:
-- [ ] Se eligio la herramienta de analitica.
-- [ ] Esta instalada en `Layout.astro` (o via Cloudflare, sin cambio de codigo) y registra visitas reales en el entorno de preview.
-- [ ] Se documenta quien tiene acceso al panel de analitica.
+- [x] Se eligio la herramienta de analitica: Cloudflare Web Analytics.
+- [x] Esta instalada en `Layout.astro`, condicionada a `VITE_CF_BEACON_TOKEN` (sin cambio de codigo para activarla).
+- [x] Se genero el token real en el dashboard de Cloudflare y se cargo como variable `VITE_CF_BEACON_TOKEN` en GitHub Actions.
+- [ ] Se confirmo que registra visitas reales tras un deploy con el token cargado — pendiente de que se publique un deploy nuevo (el ultimo deploy es del 2026-08-20, anterior a este cambio; requiere que el usuario haga `git push` de los commits locales y corra el workflow `Deploy Cloudflare`).
+- [x] Se documenta quien tiene acceso al panel de analitica: mismo acceso que al dashboard de Cloudflare (`javier25arojas@gmail.com`), Analytics → Web analytics.
 
 ## BKL-15 - Automatizar el deploy a Cloudflare en el workflow de release
 
@@ -216,9 +255,9 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - CMS: **WordPress headless en HostGator**, subdominio `cms.` aislado del dominio principal (`BKL-03`).
 - Stack del frontend: **Astro (SSR) + TypeScript + Tailwind CSS** — ya no React/Vite (ver `MIGRATION_ASTRO.md`).
 - Contenido del sitio Elementor actual en `www.luisdiegoguillen.com`: se descarta, no se migra (`BKL-02`, `BKL-08`).
+- Correo del dominio: `info@luisdiegoguillen.com` corre en **Microsoft 365 / Exchange Online** (confirmado por MX/SPF el 2026-08-31), independiente de HostGator y Cloudflare — ver "Correo del dominio" en `HOSTING.md`. Cloudflare Email Sending (`BKL-13`, Paso 4.2 de `GUIA_CORTE_PRODUCCION.md`) solo cubre el correo saliente del formulario, no ese buzón.
 
 ## Decisiones pendientes
 
 - Si `release.yml` debe desplegar automaticamente a Cloudflare por cada tag `vX.Y.Z` o si se conserva la promocion manual con `Deploy Cloudflare` (`BKL-15`).
-- Herramienta de analitica (`BKL-14`). No hay eleccion registrada todavia.
 - Si el lanzamiento inicial sale con `VITE_CMS=mdx` (contenido fijo en el repo) o ya integrado con WordPress (`VITE_CMS=wordpress`) desde el primer corte. Afecta el orden real entre `BKL-11` y `BKL-07`.

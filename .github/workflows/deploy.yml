@@ -44,6 +44,7 @@ jobs:
           VITE_CMS: ${{ vars.VITE_CMS }}
           VITE_WORDPRESS_API_URL: ${{ vars.VITE_WORDPRESS_API_URL }}
           VITE_TURNSTILE_SITEKEY: ${{ vars.VITE_TURNSTILE_SITEKEY }}
+          VITE_CF_BEACON_TOKEN: ${{ vars.VITE_CF_BEACON_TOKEN }}
           SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Desplegar en Cloudflare Workers

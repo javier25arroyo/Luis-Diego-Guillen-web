@@ -40,6 +40,11 @@ const homeSchema = [
 
 const FONTS_URL =
   "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+
+// Cloudflare Web Analytics (BKL-14): sin cookies, sin librería. Se activa
+// solo cuando existe el token del sitio (Cloudflare Dashboard → Analytics &
+// Logs → Web Analytics → Add a site), ver DEPLOY_CLOUDFLARE.md §8.
+const cfBeaconToken = import.meta.env.VITE_CF_BEACON_TOKEN
 ---
 
 <!doctype html>
@@ -69,6 +74,15 @@ const FONTS_URL =
     porque las páginas navegan por View Transitions y el árbol se reemplaza en
     cada astro:page-load, no solo en la carga inicial del documento. */}
     <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady" async defer></script>
+
+    {cfBeaconToken && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfBeaconToken })}
+      />
+    )}
 
     {/* Aplica el tema guardado antes de pintar para evitar parpadeo (FOUC). */}
     <script is:inline>
