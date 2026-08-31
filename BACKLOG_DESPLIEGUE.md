@@ -50,15 +50,15 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-03 - Aprovisionar WordPress de produccion en HostGator
 
 - Tipo: HITL
-- Estado: **Casi cerrado (2026-08-31).** Solo falta activar copias de seguridad/proteccion de login (decision de herramienta, no urgente).
+- Estado: **Cerrado (2026-08-31).**
 - Bloqueado por: BKL-02 *(cerrado)*
 - Descripcion: Crear una instalacion WordPress **nueva y aislada** para el CMS bajo `cms.luisdiegoguillen.com` (no se reutiliza el WordPress actual de `www`), con HTTPS y acceso editorial seguro.
 - Criterios de aceptacion:
 - [x] El subdominio tiene document root independiente del sitio actual — `cms.luisdiegoguillen.com` creado en cPanel → Domains, docroot `public_html/cms.luisdiegoguillen.com`, sin compartir con `luisdiegoguillen.com`.
-- [x] WordPress 7.0.4 instalado via Softaculous en ese docroot; usuario admin tecnico `diegoeditor` (contrasena reseteada via Softaculous tras un primer intento fallido de login, ver nota).
+- [x] WordPress 7.1 instalado via Softaculous en ese docroot (actualizado desde 7.0.4); usuario admin tecnico `diegoeditor` (contrasena reseteada via Softaculous tras un primer intento fallido de login, ver nota).
 - [x] HTTPS activo — AutoSSL de HostGator emitio certificado Let's Encrypt automaticamente para `cms.luisdiegoguillen.com` (verificado en cPanel → SSL/TLS Certificates).
 - [x] `cms.luisdiegoguillen.com/wp-admin` permite iniciar sesion — confirmado con `diegoeditor` tras resolver un retraso de propagacion de DNS local (no era un problema del servidor).
-- [ ] Estan activados copias de seguridad verificadas, actualizaciones y proteccion de inicio de sesion — pendiente, requiere elegir herramienta (ej. Loginizer/Limit Login Attempts).
+- [x] Copias de seguridad, actualizaciones y proteccion de inicio de sesion activadas: el "Basic Backup / Weekly" de HostGator ya cubre toda la cuenta (incluye el nuevo subdominio); WordPress core actualizado a 7.1 y las 5 actualizaciones automaticas de plugins activadas; plugin **Limit Login Attempts Reloaded** instalado y activo con los valores por defecto (4 intentos, bloqueo de 20 min escalando a 24h, notificacion por correo a `luisdiego.guillen@gmail.com`) — no se activo la opcion "Micro Cloud" (comparte IPs con el proveedor del plugin, no hacia falta para la proteccion basica).
 - [x] El cliente dispone de un usuario `Editor` (`diego`, correo `luisdiego.guillen+editor@gmail.com` — direccionamiento "+" de Gmail porque el correo base ya lo usa la cuenta `Administrator`); WordPress le envio el enlace para definir su propia contrasena. La cuenta `Administrator` (`diegoeditor`) se reserva para mantenimiento tecnico.
 
 > **Nota:** el primer intento de login con la contrasena que Softaculous generó automáticamente falló — probablemente una lectura incorrecta de un carácter especial al transcribirla desde la pantalla de instalación. Se resolvió reseteando la contraseña de `diegoeditor` desde Softaculous → Installations → Edit Details, escribiendo una nueva a mano y verificándola con el toggle "Show" antes de guardar.
@@ -66,7 +66,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-04 - Configurar el contrato editorial de WordPress
 
 - Tipo: HITL
-- Bloqueado por: BKL-03 *(casi cerrado)*
+- Bloqueado por: BKL-03 *(cerrado)*
 - Estado: **En progreso (2026-08-31).** `site-content.php` desplegado y los 5 CPT ya responden en REST; falta instalar los grupos de campos ACF/Meta Box en la UI y publicar contenido de prueba.
 - Descripcion: El modelo de contenido (Custom Post Types + campos ACF/Meta Box) ya esta definido por codigo en `wordpress-config/mu-plugins/site-content.php` y probado contra el frontend (`src/cms/adapters/wordpress.mappers.test.ts`). Este ticket es sobre **desplegar ese archivo en la instancia de produccion** y demostrar que un editor puede publicar una pieza completa — no sobre disenar el modelo.
 - Criterios de aceptacion:
