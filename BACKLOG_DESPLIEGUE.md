@@ -74,7 +74,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - [x] Plugins ACF y Meta Box instalados y activos en `cms.luisdiegoguillen.com`.
 - [x] Los campos ACF/Meta Box coinciden con `docs/wordpress/content-model.md` — no hacia falta crearlos en la UI, ya estan definidos por codigo en `site-content.php` (`acf_add_local_field_group` + filtro `rwmb_meta_boxes`). Verificado en vivo: "Añadir Artículo" muestra los 4 campos ACF (Categoría, Tiempo de lectura, Lecturas, Etiquetas) y "Añadir Página" muestra el Meta Box completo "Ajustes del sitio (contenido global)" con todas sus secciones.
 - [ ] Existe la pagina `ajustes-del-sitio` con contenido real y sus campos globales aparecen en la REST API — pendiente de contenido real del cliente (`BKL-11`), no es tarea de codigo.
-- [ ] Un `articulo` publicado devuelve titulo, slug, imagen destacada y objeto `acf` desde `/wp-json/wp/v2/articulo`.
+- [x] Un `articulo` publicado devuelve titulo, slug, imagen destacada y objeto `acf` desde `/wp-json/wp/v2/articulo` — verificado con un articulo de prueba (`BKL-07`), revertido a borrador despues.
 
 ## BKL-05 - Spike de viabilidad para GitHub Pages
 
@@ -103,13 +103,35 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-07 - Validar una pieza editorial de extremo a extremo
 
 - Tipo: HITL
+- Estado: **Prueba tecnica ejecutada y revertida (2026-08-31). Encontro un bug real, ver `BKL-17`.**
 - Bloqueado por: BKL-04 y BKL-06
 - Descripcion: Publicar un articulo de prueba desde WordPress y validarlo en el frontend de preview de Cloudflare Workers como lo hara el cliente.
+- **Prueba tecnica realizada (2026-08-31):** se publico un articulo de prueba en `cms.luisdiegoguillen.com` (titulo, cuerpo, imagen destacada reutilizando `autor.webp`, y los 4 campos ACF) y se revirtio a borrador al terminar — no queda contenido de prueba visible en produccion.
+  - [x] Se pudo crear, completar y publicar sin tocar el repositorio.
+  - [x] Aparecio en `/articulos` (listado SSR) de inmediato, con titulo, extracto, categoria y fecha correctos.
+  - [x] La REST API devolvio titulo, slug, imagen destacada (`_embedded`) y el objeto `acf` completo y correctos.
+  - [ ] **La ruta de detalle (`/articulos/<slug>`) devolvio 404** — no por el contenido, sino por un bug de arquitectura: ver `BKL-17`. No se pudo verificar visualmente la imagen/cuerpo/ACF en la pagina de detalle por este motivo (si se confirmaron via REST API).
+  - [x] Al revertir a borrador, la REST API publica volvio a devolver 0 resultados para ese slug (ya no visible para visitantes).
+  - [ ] Publicacion programada (fecha futura) — no se probo en esta ronda.
 - Criterios de aceptacion:
-- [ ] El editor crea un borrador, completa los campos requeridos y lo publica sin tocar el repositorio.
-- [ ] El articulo aparece en `/articulos` y en su ruta de detalle con el slug esperado.
-- [ ] La imagen destacada, fecha, cuerpo y campos ACF se visualizan correctamente.
-- [ ] El borrador deja de ser visible para visitantes y una publicacion programada respeta su fecha.
+- [x] El editor crea un borrador, completa los campos requeridos y lo publica sin tocar el repositorio.
+- [ ] El articulo aparece en `/articulos` y en su ruta de detalle con el slug esperado — el listado si, el detalle no (bug, `BKL-17`).
+- [x] La imagen destacada, fecha, cuerpo y campos ACF se visualizan correctamente (verificado via REST API; pendiente verificacion visual hasta que se resuelva `BKL-17`).
+- [x] El borrador deja de ser visible para visitantes — verificado. Publicacion programada: no probado.
+
+## BKL-17 - Corregir 404 en el detalle de contenido publicado (bug de arquitectura)
+
+- Tipo: AFK
+- Estado: **Encontrado y diagnosticado (2026-08-31); no corregido, pendiente de aprobacion.**
+- Bloqueado por: Ninguno
+- Descripcion: `src/pages/articulos/[slug].astro`, `publicaciones/[slug].astro`, `podcasts/[slug].astro` y `multimedia/[slug].astro` tienen `export const prerender = true` — generan sus rutas de detalle como paginas **estaticas en build time** via `getStaticPaths()`, usando el listado de contenido que existia en WordPress en el momento del ultimo deploy. Mientras tanto, `src/pages/articulos/index.astro` (el listado) **no** tiene `prerender`, así que es SSR y siempre refleja WordPress en vivo.
+- **Efecto real:** un editor publica un articulo nuevo en WordPress → aparece de inmediato en `/articulos` (SSR) → pero su propia pagina `/articulos/<slug>` devuelve **404** hasta que alguien vuelve a correr un deploy. Esto contradice el proposito central de usar WordPress headless (que el cliente publique sin depender de un desarrollador) y probablemente rompe la operacion editorial que espera `BKL-10`.
+- **Evidencia de que es un bug, no una decision de diseño:** `src/middleware.ts` fija `cache-control: ... s-maxage=300, stale-while-revalidate=3600` pensado para que Cloudflare cachee una respuesta SSR en el borde por 5 minutos (ver `DEPLOY_CLOUDFLARE.md` seccion 6) — ese middleware **nunca se ejecuta** en una ruta prerenderizada, asi que esas 4 rutas quedan fuera del diseño de cache/frescura que el resto del sitio ya tiene.
+- Descubierto durante la prueba tecnica de `BKL-07`: se publico un articulo de prueba, aparecio en el listado, pero `/articulos/<slug>` dio 404 hasta que se probo con un articulo cualquiera (mismo resultado) — confirmando que ningun articulo tiene pagina de detalle utilizable hoy, sin importar cuando se publico, porque WordPress estaba vacio en el ultimo deploy.
+- Criterios de aceptacion:
+- [ ] Se decide el enfoque: quitar `prerender = true` (pasar a SSR, consistente con el listado y el middleware de cache) es lo mas simple y lo recomendado, salvo que haya una razon de SEO/performance para mantener paginas estaticas que no esta documentada en el repo.
+- [ ] Las 4 rutas de detalle (`articulos`, `publicaciones`, `podcasts`, `multimedia`) quedan consistentes entre si y con el listado.
+- [ ] Se repite la prueba de `BKL-07`: publicar un articulo nuevo y confirmar que su pagina de detalle carga sin necesitar un deploy.
 
 ## BKL-08 - Migrar el contenido y proteger SEO
 
