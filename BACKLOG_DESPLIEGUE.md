@@ -39,11 +39,12 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 
 - Tipo: HITL
 - Bloqueado por: Ninguno
-- Descripcion: El dominio `www.luisdiegoguillen.com` sirve hoy un WordPress clasico (tema Elementor) sin contenido real del cliente. Aun asi, se respalda por completo antes de sobrescribirlo (accion irreversible sobre un sistema en produccion) y se documentan los registros DNS actuales para poder revertir durante el corte.
+- Descripcion: El dominio `www.luisdiegoguillen.com` deberia servir hoy un WordPress clasico (tema Elementor) sin contenido real del cliente. Aun asi, se respalda por completo antes de sobrescribirlo (accion irreversible sobre un sistema en produccion) y se documentan los registros DNS actuales para poder revertir durante el corte.
+- **Hallazgo (2026-08-31, verificado por HTTP/DNS publico, sin acceso a paneles):** el sitio actual **no esta sirviendo WordPress con normalidad**. `https://www.luisdiegoguillen.com/` y el apex devuelven **403 Forbidden** en la portada, y `wp-login.php`/`wp-admin/` devuelven **404** (no el comportamiento esperado de un WordPress activo, ni siquiera con contenido de muestra). Esto contradice la descripcion de este ticket y podria ser un problema independiente de la migracion que valdria la pena revisar en cPanel cuanto antes. Requiere acceso a HostGator para diagnosticar (permisos de archivos, .htaccess, cuenta suspendida, etc.) — no se pudo profundizar mas sin ese acceso.
 - Criterios de aceptacion:
 - [ ] Existe un backup descargado de archivos y base de datos del WordPress actual.
-- [ ] Se documentan los registros DNS actuales, sus TTL y el procedimiento de restauracion.
-- [ ] El hosting actual permanece operativo hasta que el smoke test de produccion sea satisfactorio.
+- [x] Se documentan los registros DNS actuales, sus TTL y el procedimiento de restauracion — snapshot completo (NS, A, MX, SPF, autodiscover, DKIM) en `GUIA_CORTE_PRODUCCION.md`, seccion "Snapshot de DNS actual (pre-corte)".
+- [ ] El hosting actual permanece operativo hasta que el smoke test de produccion sea satisfactorio — **en duda**, ver hallazgo del 403/404 arriba.
 - [ ] Se identifican los administradores autorizados para cambiar DNS y restaurar el sitio.
 
 ## BKL-03 - Aprovisionar WordPress de produccion en HostGator
@@ -120,11 +121,13 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - Descripcion: Mover la zona DNS de `luisdiegoguillen.com` a Cloudflare, asociar `www` al Worker y `cms` a HostGator, y activar la version nueva con una ventana de rollback clara.
 - Criterios de aceptacion:
 - [ ] El dominio esta verificado antes de cambiar los nameservers.
+- [ ] Los registros de Microsoft 365 (MX, SPF, autodiscover, DKIM `selector1`/`selector2`) estan recreados en la zona de Cloudflare **antes o inmediatamente despues** del cambio de nameservers (Paso 2.5 de `GUIA_CORTE_PRODUCCION.md`) — si no, el correo del dominio completo se cae apenas se complete el corte.
 - [ ] `www` apunta al Worker de Cloudflare (Custom Domain) y el apex redirige permanentemente a `www`.
 - [ ] `cms` apunta a HostGator dentro de la misma zona de Cloudflare.
 - [ ] HTTPS esta activo en frontend y CMS, sin contenido mixto.
 - [ ] El smoke test cubre portada, rutas, detalles, REST API, formularios y vista movil.
 - [ ] El rollback a los nameservers anteriores puede iniciarse sin ambiguedad durante la ventana acordada.
+- [ ] Tras habilitar Email Sending (Paso 4.2 de `GUIA_CORTE_PRODUCCION.md`), el SPF del dominio sigue siendo un unico registro TXT `v=spf1` (fusionado con el de Microsoft 365, no duplicado) — ver hallazgo 2026-08-31 en `HOSTING.md`.
 
 ## BKL-10 - Entregar operacion editorial y mantenimiento
 
@@ -192,14 +195,27 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - [ ] Un envio real desde Suscribase y desde el newsletter de portada queda registrado en KV.
 - [x] Los formularios manejan el caso de error de red o de servidor con respuestas HTTP de error y mensajes del cliente.
 
+## BKL-16 - Sacar credenciales en texto plano de `GUIA_CORTE_PRODUCCION.md`
+
+- Tipo: HITL
+- Estado: **Correccion de doc aplicada 2026-08-31; rotacion de contrasenas es opcional, a criterio del cliente.**
+- Bloqueado por: Ninguno
+- Descripcion: `GUIA_CORTE_PRODUCCION.md` tenia contrasenas reales en texto plano (login de GoDaddy, HostGator y wp-admin del WordPress actual). **Verificado que el archivo nunca estuvo trackeado por git** (`git log --all -- GUIA_CORTE_PRODUCCION.md` no devuelve nada; esta excluido por nombre en `.gitignore` linea 131, junto con `CLAUDE.md`, `PRODUCT.md` y `docs/concepto-sitio-web-mandamientos.md`, que tampoco viajan al repositorio remoto) — no hubo exposicion via git ni GitHub. Aun asi, se removieron las contrasenas del archivo y se reemplazaron por una referencia a gestor de contrasenas, porque es una practica mas segura para un archivo local con datos de cuentas de produccion.
+- Criterios de aceptacion:
+- [x] El archivo local ya no contiene contrasenas en texto plano.
+- [ ] (Opcional) Si se prefiere, rotar las contrasenas de GoDaddy, HostGator y del usuario `federintios` del WordPress actual como higiene general — no es urgente porque el archivo nunca salio del equipo local.
+
 ## BKL-14 - Instalar analitica de produccion
 
 - Tipo: HITL
+- Estado: **Codigo listo (2026-08-31); falta solo generar el token en el dashboard de Cloudflare.**
 - Bloqueado por: Ninguno
-- Descripcion: no hay ninguna herramienta de analitica instalada en el sitio hoy. Cloudflare Web Analytics es la opcion mas directa porque el frontend ya vive en Cloudflare Workers (no requiere cookies ni un script de terceros pesado); alternativas como Plausible o Google Analytics son validas si el cliente ya las usa en otro lado.
+- Descripcion: Se eligio Cloudflare Web Analytics (sin cookies, sin script de terceros pesado, mismo proveedor que ya aloja el frontend). `Layout.astro` ya inyecta el script condicionalmente cuando existe `VITE_CF_BEACON_TOKEN`; sin esa variable no se inyecta nada (no rompe nada en local/preview). Falta la parte que requiere el dashboard: crear el sitio en Cloudflare Web Analytics, copiar el token y cargarlo como variable de repositorio en GitHub Actions. Pasos exactos en `DEPLOY_CLOUDFLARE.md` seccion 8, punto 5.
 - Criterios de aceptacion:
-- [ ] Se eligio la herramienta de analitica.
-- [ ] Esta instalada en `Layout.astro` (o via Cloudflare, sin cambio de codigo) y registra visitas reales en el entorno de preview.
+- [x] Se eligio la herramienta de analitica: Cloudflare Web Analytics.
+- [x] Esta instalada en `Layout.astro`, condicionada a `VITE_CF_BEACON_TOKEN` (sin cambio de codigo para activarla).
+- [ ] Se genero el token real en el dashboard de Cloudflare y se cargo como variable `VITE_CF_BEACON_TOKEN` en GitHub Actions.
+- [ ] Se confirmo que registra visitas reales tras un deploy con el token cargado.
 - [ ] Se documenta quien tiene acceso al panel de analitica.
 
 ## BKL-15 - Automatizar el deploy a Cloudflare en el workflow de release
@@ -229,6 +245,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - CMS: **WordPress headless en HostGator**, subdominio `cms.` aislado del dominio principal (`BKL-03`).
 - Stack del frontend: **Astro (SSR) + TypeScript + Tailwind CSS** — ya no React/Vite (ver `MIGRATION_ASTRO.md`).
 - Contenido del sitio Elementor actual en `www.luisdiegoguillen.com`: se descarta, no se migra (`BKL-02`, `BKL-08`).
+- Correo del dominio: `info@luisdiegoguillen.com` corre en **Microsoft 365 / Exchange Online** (confirmado por MX/SPF el 2026-08-31), independiente de HostGator y Cloudflare — ver "Correo del dominio" en `HOSTING.md`. Cloudflare Email Sending (`BKL-13`, Paso 4.2 de `GUIA_CORTE_PRODUCCION.md`) solo cubre el correo saliente del formulario, no ese buzón.
 
 ## Decisiones pendientes
 

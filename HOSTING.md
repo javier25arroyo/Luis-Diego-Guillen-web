@@ -14,6 +14,31 @@ cerrada, ver `BACKLOG_DESPLIEGUE.md` y el reporte del spike en
 `SPIKE_GITHUB_PAGES.md`. El código de esa ruta (workflow, `getStaticPaths`
 condicional, base path) ya fue retirado del repositorio.
 
+## Correo del dominio
+
+`info@luisdiegoguillen.com` (y cualquier otra cuenta `@luisdiegoguillen.com`)
+corre en **Microsoft 365 / Exchange Online**, confirmado por consulta DNS
+pública el 2026-08-31:
+
+```
+MX  luisdiegoguillen.com → luisdiegoguillen-com.mail.protection.outlook.com
+TXT (SPF) → v=spf1 include:spf.protection.outlook.com -all
+```
+
+Esto es **independiente de HostGator y de Cloudflare** — ni uno ni otro alojan
+ese buzón. No confundir con el binding `EMAIL` de Cloudflare Email Sending que
+usa `src/pages/api/contact.ts`: ese binding solo permite que el Worker *envíe*
+correo saliente (remitente `formulario@luisdiegoguillen.com`) hacia
+`info@luisdiegoguillen.com`; no crea, aloja ni afecta ese buzón. El cliente
+lee su correo con Outlook (escritorio) o en https://outlook.office.com — no
+existe webmail de cPanel funcional para esta cuenta.
+
+Ver la advertencia sobre SPF duplicado en `GUIA_CORTE_PRODUCCION.md` §4.2
+antes de habilitar Cloudflare Email Sending: el dominio ya tiene un SPF con
+calificador estricto (`-all`) por Microsoft 365, y agregar un segundo
+registro `v=spf1` en vez de fusionarlo rompe la validación de correo del
+dominio completo.
+
 ## Comandos locales
 
 ```bash

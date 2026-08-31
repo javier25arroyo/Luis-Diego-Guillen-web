@@ -34,6 +34,7 @@ Configuración de producción vigente en GitHub Actions:
 VITE_CMS=wordpress
 VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2
 VITE_TURNSTILE_SITEKEY=<sitekey publica de Cloudflare Turnstile>
+VITE_CF_BEACON_TOKEN=<token de Cloudflare Web Analytics, opcional — BKL-14>
 SITE_URL=https://www.luisdiegoguillen.com
 ```
 
@@ -57,7 +58,7 @@ En GitHub Actions, el workflow manual de deploy usa estas variables/secrets del
 repositorio:
 
 - Variables: `VITE_CMS`, `VITE_WORDPRESS_API_URL`, `VITE_TURNSTILE_SITEKEY`,
-  `SITE_URL`.
+  `VITE_CF_BEACON_TOKEN` (opcional, ver sección 8), `SITE_URL`.
 - Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 
 El secreto `TURNSTILE_SECRET` vive en Cloudflare Workers, no en GitHub Actions,
@@ -201,22 +202,45 @@ No cambies `release.yml` para desplegar automáticamente hasta decidir si cada
 tag debe publicar producción o si se mantiene la promoción manual con
 `Deploy Cloudflare`.
 
-## 8. Servicios runtime: Turnstile, correo y KV
+## 8. Servicios runtime: Turnstile, correo, KV y analítica
 
 Antes de validar formularios en producción, confirma estos recursos en
 Cloudflare:
 
 1. Turnstile: el sitekey público debe coincidir con `VITE_TURNSTILE_SITEKEY`
    en GitHub Actions y el secreto debe existir en el Worker:
-   `wrangler secret put TURNSTILE_SECRET`.
+   `wrangler secret put TURNSTILE_SECRET`. Si el widget ya existe pero se
+   perdió el secreto, se puede recuperar sin entrar al dashboard con un
+   `wrangler` global autenticado (scope `challenge-widgets.write`):
+   `wrangler turnstile widget get --json` — así se resolvió el hallazgo de
+   seguridad de `BKL-13` (ver `BACKLOG_DESPLIEGUE.md`).
 2. Email Sending: el dominio remitente debe estar habilitado con
    `wrangler email sending enable luisdiegoguillen.com`, y el binding `EMAIL`
-   debe existir como está declarado en `wrangler.jsonc`.
+   debe existir como está declarado en `wrangler.jsonc`. **Esto solo afecta
+   el correo saliente del formulario** (`formulario@luisdiegoguillen.com` →
+   `info@luisdiegoguillen.com`); el buzón `info@luisdiegoguillen.com` en sí
+   corre en Microsoft 365, no en Cloudflare — ver "Correo del dominio" en
+   `HOSTING.md`. El dominio ya tiene SPF estricto (`-all`) por Microsoft 365;
+   verifica tras habilitar Email Sending que quede un único registro TXT
+   `v=spf1` fusionado (detalle en `GUIA_CORTE_PRODUCCION.md` §4.2), o el
+   correo del dominio completo puede empezar a fallar validación SPF.
 3. KV: los namespaces `SUBSCRIBERS` y `SESSION` deben existir con los IDs de
    `wrangler.jsonc`.
 4. Local: `.dev.vars` debe contener `TURNSTILE_SECRET` para probar los endpoints
    con `pnpm run preview:cloudflare`. El binding `EMAIL` se simula con
    Miniflare salvo que se active `remote: true` temporalmente en `wrangler.jsonc`.
+5. Web Analytics (`BKL-14`): el código ya está listo en `Layout.astro` — solo
+   inyecta el script de Cloudflare cuando `VITE_CF_BEACON_TOKEN` existe, sin
+   cookies ni librería. Para activarlo:
+   1. Cloudflare Dashboard → **Analytics & Logs** → **Web Analytics** →
+      **Add a site** → `luisdiegoguillen.com` (o el dominio de
+      `*.workers.dev` si querés medir el preview antes del corte).
+   2. Copia el `token` que te da (viene en el snippet `data-cf-beacon`).
+   3. Agrégalo como variable de repositorio `VITE_CF_BEACON_TOKEN` en GitHub
+      → Settings → Secrets and variables → Actions → Variables (es público,
+      no un secreto — viaja al HTML igual que `VITE_TURNSTILE_SITEKEY`).
+   4. Vuelve a desplegar (`Deploy Cloudflare`). Verifica en las DevTools →
+      Network que carga `static.cloudflareinsights.com/beacon.min.js`.
 
 Smoke test mínimo:
 
