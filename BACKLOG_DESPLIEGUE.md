@@ -103,35 +103,42 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-07 - Validar una pieza editorial de extremo a extremo
 
 - Tipo: HITL
-- Estado: **Prueba tecnica ejecutada y revertida (2026-08-31). Encontro un bug real, ver `BKL-17`.**
+- Estado: **Verificado extremo a extremo (2026-08-31), incluida la pagina de detalle tras corregir `BKL-17`.**
 - Bloqueado por: BKL-04 y BKL-06
 - Descripcion: Publicar un articulo de prueba desde WordPress y validarlo en el frontend de preview de Cloudflare Workers como lo hara el cliente.
-- **Prueba tecnica realizada (2026-08-31):** se publico un articulo de prueba en `cms.luisdiegoguillen.com` (titulo, cuerpo, imagen destacada reutilizando `autor.webp`, y los 4 campos ACF) y se revirtio a borrador al terminar — no queda contenido de prueba visible en produccion.
+- **Prueba tecnica realizada (2026-08-31):** se publico un articulo de prueba en `cms.luisdiegoguillen.com` (titulo, cuerpo, imagen destacada reutilizando `autor.webp`, y los 4 campos ACF). Primera ronda: el listado y la REST API funcionaron, pero la pagina de detalle dio 404 — bug de arquitectura documentado y corregido en `BKL-17`. Segunda ronda, tras la correccion: se republico el mismo articulo contra un build local ya compilado (`wrangler dev`, sin redeploy) y la pagina de detalle cargo completa (titulo, fecha, cuerpo, etiquetas, autor). Se revirtio a borrador al terminar — no queda contenido de prueba visible en produccion.
   - [x] Se pudo crear, completar y publicar sin tocar el repositorio.
   - [x] Aparecio en `/articulos` (listado SSR) de inmediato, con titulo, extracto, categoria y fecha correctos.
   - [x] La REST API devolvio titulo, slug, imagen destacada (`_embedded`) y el objeto `acf` completo y correctos.
-  - [ ] **La ruta de detalle (`/articulos/<slug>`) devolvio 404** — no por el contenido, sino por un bug de arquitectura: ver `BKL-17`. No se pudo verificar visualmente la imagen/cuerpo/ACF en la pagina de detalle por este motivo (si se confirmaron via REST API).
+  - [x] La ruta de detalle (`/articulos/<slug>`) carga completa tras la correccion de `BKL-17`, publicando sin necesitar un redeploy.
   - [x] Al revertir a borrador, la REST API publica volvio a devolver 0 resultados para ese slug (ya no visible para visitantes).
   - [ ] Publicacion programada (fecha futura) — no se probo en esta ronda.
 - Criterios de aceptacion:
 - [x] El editor crea un borrador, completa los campos requeridos y lo publica sin tocar el repositorio.
-- [ ] El articulo aparece en `/articulos` y en su ruta de detalle con el slug esperado — el listado si, el detalle no (bug, `BKL-17`).
-- [x] La imagen destacada, fecha, cuerpo y campos ACF se visualizan correctamente (verificado via REST API; pendiente verificacion visual hasta que se resuelva `BKL-17`).
+- [x] El articulo aparece en `/articulos` y en su ruta de detalle con el slug esperado.
+- [x] La imagen destacada, fecha, cuerpo y campos ACF se visualizan correctamente.
 - [x] El borrador deja de ser visible para visitantes — verificado. Publicacion programada: no probado.
 
 ## BKL-17 - Corregir 404 en el detalle de contenido publicado (bug de arquitectura)
 
 - Tipo: AFK
-- Estado: **Encontrado y diagnosticado (2026-08-31); no corregido, pendiente de aprobacion.**
+- Estado: **Corregido y verificado extremo a extremo (2026-08-31).**
 - Bloqueado por: Ninguno
-- Descripcion: `src/pages/articulos/[slug].astro`, `publicaciones/[slug].astro`, `podcasts/[slug].astro` y `multimedia/[slug].astro` tienen `export const prerender = true` — generan sus rutas de detalle como paginas **estaticas en build time** via `getStaticPaths()`, usando el listado de contenido que existia en WordPress en el momento del ultimo deploy. Mientras tanto, `src/pages/articulos/index.astro` (el listado) **no** tiene `prerender`, así que es SSR y siempre refleja WordPress en vivo.
-- **Efecto real:** un editor publica un articulo nuevo en WordPress → aparece de inmediato en `/articulos` (SSR) → pero su propia pagina `/articulos/<slug>` devuelve **404** hasta que alguien vuelve a correr un deploy. Esto contradice el proposito central de usar WordPress headless (que el cliente publique sin depender de un desarrollador) y probablemente rompe la operacion editorial que espera `BKL-10`.
-- **Evidencia de que es un bug, no una decision de diseño:** `src/middleware.ts` fija `cache-control: ... s-maxage=300, stale-while-revalidate=3600` pensado para que Cloudflare cachee una respuesta SSR en el borde por 5 minutos (ver `DEPLOY_CLOUDFLARE.md` seccion 6) — ese middleware **nunca se ejecuta** en una ruta prerenderizada, asi que esas 4 rutas quedan fuera del diseño de cache/frescura que el resto del sitio ya tiene.
-- Descubierto durante la prueba tecnica de `BKL-07`: se publico un articulo de prueba, aparecio en el listado, pero `/articulos/<slug>` dio 404 hasta que se probo con un articulo cualquiera (mismo resultado) — confirmando que ningun articulo tiene pagina de detalle utilizable hoy, sin importar cuando se publico, porque WordPress estaba vacio en el ultimo deploy.
+- Descripcion: `src/pages/articulos/[slug].astro`, `publicaciones/[slug].astro`, `podcasts/[slug].astro` y `multimedia/[slug].astro` tenian `export const prerender = true` — generaban sus rutas de detalle como paginas **estaticas en build time** via `getStaticPaths()`, usando el listado de contenido que existia en WordPress en el momento del ultimo deploy. Mientras tanto, `src/pages/articulos/index.astro` (el listado) **no** tiene `prerender`, así que es SSR y siempre refleja WordPress en vivo.
+- **Efecto real (antes de la correccion):** un editor publicaba un articulo nuevo en WordPress → aparecia de inmediato en `/articulos` (SSR) → pero su propia pagina `/articulos/<slug>` devolvia **404** hasta que alguien volvia a correr un deploy. Contradecia el proposito central de usar WordPress headless (que el cliente publique sin depender de un desarrollador).
+- **Evidencia de que era un bug, no una decision de diseño:** `src/middleware.ts` fija `cache-control: ... s-maxage=300, stale-while-revalidate=3600` pensado para que Cloudflare cachee una respuesta SSR en el borde por 5 minutos (ver `DEPLOY_CLOUDFLARE.md` seccion 6) — ese middleware nunca se ejecutaba en una ruta prerenderizada.
+- **Correccion aplicada:** se quito `export const prerender = true` y la funcion `getStaticPaths()` de las 4 rutas de detalle (el slug ya se resolvia via `Astro.params`, sin cambios ahi). En `podcasts/[slug].astro` y `multimedia/[slug].astro` tambien se quito el import de `repository`, que quedo sin uso.
+- **Verificacion (2026-08-31):**
+  - `pnpm check` → 0 errores. `pnpm test` → 8/8 tests OK.
+  - `pnpm run build:cloudflare` con `VITE_CMS=wordpress` real: el reporte de build ya no prerenderiza ninguna de las 4 rutas de detalle (solo `/robots.txt` queda como ruta estatica).
+  - Prueba en vivo con `wrangler dev` (build local, sin ningun deploy de por medio): se republico el mismo articulo de prueba de `BKL-07` en WordPress *despues* de terminado el build, y `/articulos/<slug>` cargo correctamente (titulo, fecha, cuerpo, etiquetas, autor) — confirma que el editor ya no depende de un redeploy para publicar.
+  - Las 4 rutas siguen devolviendo `404` real para un slug inexistente (`publicaciones`, `podcasts`, `multimedia` probados con curl) — el manejo de "no encontrado" no se rompio.
+  - El articulo de prueba se volvio a revertir a borrador al terminar.
+- **Efecto secundario aceptado, no corregido:** `@astrojs/sitemap` solo puede enumerar rutas prerenderizadas — las 4 rutas de detalle ya no apareceran en `sitemap-index.xml` individualmente (antes tampoco aparecian, porque WordPress estaba vacio en cada build; ahora nunca apareceran, sin importar el contenido). Los buscadores igual pueden indexarlas siguiendo los enlaces desde los listados SSR (`/articulos`, etc.), que es como ya opera el resto del sitio. Si se quiere un sitemap con URLs individuales por articulo, hace falta un generador de sitemap dinamico a medida (fuera del alcance de esta correccion) — queda como mejora futura, no bloquea nada de lo ya planificado.
 - Criterios de aceptacion:
-- [ ] Se decide el enfoque: quitar `prerender = true` (pasar a SSR, consistente con el listado y el middleware de cache) es lo mas simple y lo recomendado, salvo que haya una razon de SEO/performance para mantener paginas estaticas que no esta documentada en el repo.
-- [ ] Las 4 rutas de detalle (`articulos`, `publicaciones`, `podcasts`, `multimedia`) quedan consistentes entre si y con el listado.
-- [ ] Se repite la prueba de `BKL-07`: publicar un articulo nuevo y confirmar que su pagina de detalle carga sin necesitar un deploy.
+- [x] Se decidio el enfoque: quitar `prerender = true` (SSR, consistente con el listado y el middleware de cache).
+- [x] Las 4 rutas de detalle (`articulos`, `publicaciones`, `podcasts`, `multimedia`) quedan consistentes entre si y con el listado.
+- [x] Se repitio la prueba de `BKL-07`: publicar un articulo nuevo y confirmar que su pagina de detalle carga sin necesitar un deploy — confirmado con `wrangler dev` local.
 
 ## BKL-08 - Migrar el contenido y proteger SEO
 

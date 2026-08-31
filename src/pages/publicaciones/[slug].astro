@@ -12,12 +12,6 @@ import PrevNext from '../../components/PrevNext.astro'
 import { repository } from '../../cms'
 import { bookSchema } from '../../lib/schema'
 
-export const prerender = true
-export async function getStaticPaths() {
-  const items = await repository.getPublications()
-  return items.map((it) => ({ params: { slug: it.slug } }))
-}
-
 const { slug } = Astro.params
 const publications = await repository.getPublications()
 const pub = publications.find((p) => p.slug === slug) ?? null
