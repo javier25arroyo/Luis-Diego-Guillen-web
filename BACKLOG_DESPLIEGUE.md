@@ -216,15 +216,17 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-14 - Instalar analitica de produccion
 
 - Tipo: HITL
-- Estado: **Codigo listo (2026-08-31); falta solo generar el token en el dashboard de Cloudflare.**
+- Estado: **Casi cerrado (2026-08-31).** Token generado y cargado; falta unicamente que se publique un deploy con el (requiere `git push` del usuario, ver nota).
 - Bloqueado por: Ninguno
-- Descripcion: Se eligio Cloudflare Web Analytics (sin cookies, sin script de terceros pesado, mismo proveedor que ya aloja el frontend). `Layout.astro` ya inyecta el script condicionalmente cuando existe `VITE_CF_BEACON_TOKEN`; sin esa variable no se inyecta nada (no rompe nada en local/preview). Falta la parte que requiere el dashboard: crear el sitio en Cloudflare Web Analytics, copiar el token y cargarlo como variable de repositorio en GitHub Actions. Pasos exactos en `DEPLOY_CLOUDFLARE.md` seccion 8, punto 5.
+- Descripcion: Se eligio Cloudflare Web Analytics (sin cookies, sin script de terceros pesado, mismo proveedor que ya aloja el frontend). `Layout.astro` ya inyecta el script condicionalmente cuando existe `VITE_CF_BEACON_TOKEN`; sin esa variable no se inyecta nada (no rompe nada en local/preview).
+- **Hallazgo:** la zona `luisdiegoguillen.com` ya tenia un sitio de Web Analytics con **"Automatic setup"** (creado hace 25 dias, antes de esta sesion) — Cloudflare inyecta el beacon solo, sin `VITE_CF_BEACON_TOKEN`, para cualquier trafico que pase por su proxy. Hoy no reporta datos porque la zona todavia no esta activa en Cloudflare (nameservers pendientes, `BKL-09`). **Cuando se corte el DNS, la analitica del dominio final funcionara sola, sin depender de este ticket.** Este ticket (el `VITE_CF_BEACON_TOKEN` manual en `Layout.astro`) sirve para medir el preview en `*.workers.dev` mientras tanto, que no es una zona de Cloudflare y no tiene setup automatico.
+- Se creo un sitio de Web Analytics nuevo y separado para `luis-diego-guillen.javier25arojas.workers.dev` (JS Snippet manual, no interfiere con el "Automatic setup" del dominio final) y se cargo su token como variable de repositorio `VITE_CF_BEACON_TOKEN` en GitHub Actions (`gh variable set`, verificado con `gh variable list`).
 - Criterios de aceptacion:
 - [x] Se eligio la herramienta de analitica: Cloudflare Web Analytics.
 - [x] Esta instalada en `Layout.astro`, condicionada a `VITE_CF_BEACON_TOKEN` (sin cambio de codigo para activarla).
-- [ ] Se genero el token real en el dashboard de Cloudflare y se cargo como variable `VITE_CF_BEACON_TOKEN` en GitHub Actions.
-- [ ] Se confirmo que registra visitas reales tras un deploy con el token cargado.
-- [ ] Se documenta quien tiene acceso al panel de analitica.
+- [x] Se genero el token real en el dashboard de Cloudflare y se cargo como variable `VITE_CF_BEACON_TOKEN` en GitHub Actions.
+- [ ] Se confirmo que registra visitas reales tras un deploy con el token cargado — pendiente de que se publique un deploy nuevo (el ultimo deploy es del 2026-08-20, anterior a este cambio; requiere que el usuario haga `git push` de los commits locales y corra el workflow `Deploy Cloudflare`).
+- [x] Se documenta quien tiene acceso al panel de analitica: mismo acceso que al dashboard de Cloudflare (`javier25arojas@gmail.com`), Analytics → Web analytics.
 
 ## BKL-15 - Automatizar el deploy a Cloudflare en el workflow de release
 
@@ -258,5 +260,4 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## Decisiones pendientes
 
 - Si `release.yml` debe desplegar automaticamente a Cloudflare por cada tag `vX.Y.Z` o si se conserva la promocion manual con `Deploy Cloudflare` (`BKL-15`).
-- Herramienta de analitica (`BKL-14`). No hay eleccion registrada todavia.
 - Si el lanzamiento inicial sale con `VITE_CMS=mdx` (contenido fijo en el repo) o ya integrado con WordPress (`VITE_CMS=wordpress`) desde el primer corte. Afecta el orden real entre `BKL-11` y `BKL-07`.
