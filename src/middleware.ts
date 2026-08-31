@@ -3,10 +3,10 @@ import type { MiddlewareHandler } from 'astro'
 /**
  * Cache en el CDN para las páginas HTML renderizadas en servidor.
  *
- * `s-maxage=60` permite que el CDN (Cloudflare) sirva la página desde el borde
- * durante 60s (rápido), y `stale-while-revalidate` la revalida en segundo
+ * `s-maxage=300` permite que el CDN (Cloudflare) sirva la página desde el borde
+ * durante 5 minutos, y `stale-while-revalidate` la revalida en segundo
  * plano. Así las
- * publicaciones nuevas de WordPress aparecen en ~1 minuto, sin quedar retenidas
+ * publicaciones nuevas de WordPress aparecen en ~5 minutos, sin quedar retenidas
  * indefinidamente por caché (criterio de BKL-06).
  */
 export const onRequest: MiddlewareHandler = async (_context, next) => {

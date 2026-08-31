@@ -69,3 +69,48 @@ jobs:
             echo "- Commit: $GITHUB_SHA"
             echo "- Fecha: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # BKL-15 (BACKLOG_DESPLIEGUE.md): deploy automático a Cloudflare tras un
+  # release válido. Pausado por defecto por la misma razón que deploy.yml
+  # (BKL-03/04 y BKL-09 abiertos: el CMS en cms.luisdiegoguillen.com todavía
+  # no resuelve, así que publicar en cada tag serviría listas vacías).
+  # Activar: crear la variable de repositorio `AUTO_DEPLOY_ON_RELEASE=true`
+  # en Settings → Secrets and variables → Actions → Variables cuando el corte
+  # (BKL-09) esté cerrado.
+  deploy:
+    name: deploy
+    needs: release
+    if: ${{ vars.AUTO_DEPLOY_ON_RELEASE == 'true' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-cloudflare
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Compilar para Cloudflare
+        run: pnpm run build:cloudflare
+        env:
+          VITE_CMS: ${{ vars.VITE_CMS }}
+          VITE_WORDPRESS_API_URL: ${{ vars.VITE_WORDPRESS_API_URL }}
+          VITE_TURNSTILE_SITEKEY: ${{ vars.VITE_TURNSTILE_SITEKEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+
+      - name: Desplegar en Cloudflare Workers
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

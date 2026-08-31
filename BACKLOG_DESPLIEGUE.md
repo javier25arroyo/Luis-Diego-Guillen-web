@@ -141,7 +141,11 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 
 - Tipo: HITL
 - Bloqueado por: Ninguno
-- Descripcion: `src/data/{articles,publications,podcasts,multimedia}/*.mdx` y `REVIEWS` en `src/data/constants.ts` contienen contenido de demostracion bien escrito pero ficticio: fechas en 2026, una editorial inventada ("Editorial Summa" en `src/data/publications/p1.mdx`) y reseñas externas con `url: '#'`. Este ticket cubre reemplazarlo por el contenido definitivo del autor antes de considerar el frontend listo para produccion. Si el destino final es WordPress (`VITE_CMS=wordpress`), el contenido real se carga directamente ahi siguiendo `docs/wordpress/editorial-guide.md`, y este ticket se resuelve como parte de `BKL-07`; si en cambio el sitio sigue en `VITE_CMS=mdx` para el lanzamiento inicial, el contenido real se escribe directamente en los `.mdx` de `src/data/`.
+- Descripcion: `src/data/{articles,publications,podcasts,multimedia}/*.mdx` y `REVIEWS` en `src/data/constants.ts` contienen contenido de demostracion bien escrito pero ficticio: fechas en 2026, editoriales inventadas y reseñas externas con `url: '#'`. Este ticket cubre reemplazarlo por el contenido definitivo del autor antes de considerar el frontend listo para produccion. Si el destino final es WordPress (`VITE_CMS=wordpress`), el contenido real se carga directamente ahi siguiendo `docs/wordpress/editorial-guide.md`, y este ticket se resuelve como parte de `BKL-07`; si en cambio el sitio sigue en `VITE_CMS=mdx` para el lanzamiento inicial, el contenido real se escribe directamente en los `.mdx` de `src/data/`.
+- **Auditoria puntual (2026-08-30)**:
+  - `REVIEWS` en `src/data/constants.ts:73-76`: las 4 reseñas (`r1`-`r4`) tienen `url: '#'`.
+  - Editorial de muestra `"Editorial Summa"` en `src/data/publications/p1.mdx:9` y `p5.mdx:9`; `"Universidad Editorial"` en `p3.mdx:9`. `p2.mdx`, `p4.mdx`, `p6.mdx` no declaran `publisher`. `p7.mdx` y `p8.mdx` ya tienen `cover` real y no usan editorial de muestra.
+  - Fechas: los 6 articulos, 4 podcasts y 3 piezas de multimedia usan fechas entre abril y junio de 2026 — no se puede confirmar desde el codigo si son reales o de relleno; requiere confirmacion del autor.
 - Criterios de aceptacion:
 - [ ] Ningun articulo, publicacion, podcast, pieza de multimedia o reseña usa fecha, editorial o URL de muestra.
 - [ ] `REVIEWS` no contiene ninguna `url: '#'`.
@@ -151,9 +155,13 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 
 - Tipo: HITL
 - Bloqueado por: Ninguno
-- Descripcion: `public/` solo contiene `favicon.svg`, `apple-touch-icon.png` y `site.webmanifest`; no hay ninguna fotografia. Faltan: retrato del autor (`autor.astro`), portadas de publicaciones, miniaturas de articulos/podcasts/multimedia y una imagen Open Graph para compartir en redes.
+- Descripcion: Faltan: portadas de la mayoria de publicaciones, miniaturas de articulos/podcasts/multimedia y una imagen Open Graph por defecto para compartir en redes.
+- **Auditoria puntual (2026-08-30)**: `public/images/` ya tiene 3 archivos reales: `autor.webp` (retrato del autor, usado en `autor.astro`), `el-nectar-de-las-tinieblas.webp` y `la-alquimia-de-la-bestia.webp` (cover de `p7.mdx` y `p8.mdx`). Pendiente:
+  - `p1.mdx`-`p6.mdx` (6 publicaciones) no declaran `cover` — el campo es opcional en `src/cms/types.ts:28`, asi que el build no falla, pero se veran sin portada.
+  - El modelo de datos actual (`src/cms/types.ts`) **no tiene campo de imagen para `Article`, `Podcast` ni `Multimedia`** en el modo `VITE_CMS=mdx` — ninguno de los 6 articulos, 4 podcasts o 3 piezas de multimedia puede tener miniatura hasta que se decida: (a) anadir el campo al schema y a cada `.mdx`, o (b) lanzar directamente con `VITE_CMS=wordpress`, donde la imagen destacada (`featured_media`) ya viene resuelta por el adaptador de WordPress. Esto interactua con la "Decision pendiente" ya registrada al final de este documento sobre `VITE_CMS`.
+  - No existe ninguna imagen `ogImage` por defecto en `public/images/og/` (ver `Layout.astro`).
 - Criterios de aceptacion:
-- [ ] Existe un retrato real del autor en produccion.
+- [x] Existe un retrato real del autor en produccion.
 - [ ] Cada publicacion, articulo, podcast y pieza de multimedia tiene su imagen o portada real.
 - [ ] Existe una imagen `ogImage` por defecto para paginas sin una propia (ver `Layout.astro`).
 - [ ] Las imagenes estan optimizadas (peso y formato) antes de publicarse.
@@ -184,15 +192,15 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-15 - Automatizar el deploy a Cloudflare en el workflow de release
 
 - Tipo: AFK
-- Estado: **Abierto, acotado al release por tag.** El deploy manual de GitHub Actions ya existe y funciona.
-- Bloqueado por: BKL-01 *(cerrado)* y decision humana sobre si todo tag `vX.Y.Z` debe publicar produccion automaticamente.
-- Descripcion: `.github/workflows/deploy.yml` ya publica manualmente a Cloudflare Workers con variables/secrets configurados y tuvo una ejecucion exitosa el 2026-08-20. `.github/workflows/release.yml` valida (`pnpm test` + `pnpm build`) cada tag `vX.Y.Z`, pero no promueve automaticamente ese tag a Cloudflare. Este ticket queda limitado a decidir e implementar si `release.yml` debe desplegar despues de compilar.
+- Estado: **Implementado y pausado a proposito.** Job `deploy` anadido a `release.yml`, con gate `if: vars.AUTO_DEPLOY_ON_RELEASE == 'true'`. Mientras esa variable de repositorio no exista, el job no corre.
+- Bloqueado por: BKL-01 *(cerrado)*. La decision humana ya se tomo el 2026-08-30: implementar el paso pero dejarlo pausado hasta que BKL-09 (corte a produccion) este cerrado, por la misma razon que `deploy.yml` esta en modo manual (el CMS en `cms.luisdiegoguillen.com` todavia no resuelve).
+- Descripcion: `.github/workflows/deploy.yml` ya publica manualmente a Cloudflare Workers con variables/secrets configurados y tuvo una ejecucion exitosa el 2026-08-20. `.github/workflows/release.yml` ahora incluye un job `deploy` (`needs: release`) que repite el mismo build+deploy que `deploy.yml`, mas la validacion previa del tag. Para activarlo: crear la variable de repositorio `AUTO_DEPLOY_ON_RELEASE=true` en Settings -> Secrets and variables -> Actions -> Variables, cuando BKL-09 este cerrado.
 - Criterios de aceptacion:
 - [x] Existen los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en el repositorio.
 - [x] Existen las variables `VITE_CMS`, `VITE_WORDPRESS_API_URL`, `VITE_TURNSTILE_SITEKEY` y `SITE_URL` en el repositorio.
-- [ ] `release.yml` incluye un paso de `wrangler deploy` despues de "Compilar", condicionado a que los pasos previos de validacion del tag hayan pasado.
-- [ ] Un tag de prueba `vX.Y.Z` publica realmente el Worker, verificado con `wrangler deployments list` o con el log de GitHub Actions.
-- [ ] El cambio a `release.yml` paso por el mismo protocolo de confirmacion de acciones riesgosas que el resto del CI (ver Task 3 de `docs/superpowers/plans/2026-07-23-cicd-github-actions.md`).
+- [x] `release.yml` incluye un paso de `wrangler deploy` despues de "Compilar", condicionado a que los pasos previos de validacion del tag hayan pasado (via `needs: release`) y a la variable `AUTO_DEPLOY_ON_RELEASE`.
+- [ ] Un tag de prueba `vX.Y.Z` publica realmente el Worker, verificado con `wrangler deployments list` o con el log de GitHub Actions (pendiente: requiere activar la variable y publicar un tag real).
+- [x] El cambio a `release.yml` paso por confirmacion explicita del riesgo (deploy automatico con CMS/contenido aun no listos) antes de implementarse.
 
 ## Orden de ejecucion
 
