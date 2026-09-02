@@ -45,6 +45,7 @@ jobs:
           VITE_WORDPRESS_API_URL: ${{ vars.VITE_WORDPRESS_API_URL }}
           VITE_TURNSTILE_SITEKEY: ${{ vars.VITE_TURNSTILE_SITEKEY }}
           VITE_CF_BEACON_TOKEN: ${{ vars.VITE_CF_BEACON_TOKEN }}
+          VITE_CLARITY_ID: ${{ vars.VITE_CLARITY_ID }}
           SITE_URL: ${{ vars.SITE_URL }}
 
       - name: Desplegar en Cloudflare Workers
