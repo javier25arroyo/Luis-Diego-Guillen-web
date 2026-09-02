@@ -128,9 +128,14 @@ Desktop.ini
 # ==============================================================================
 /studio-luis-diego-guillen-web/
 /docs/
-/.github
+# Config/skills locales de herramientas (Claude Code, etc.), no del proyecto.
+# .github/workflows/ SÍ debe trackearse (CI) — antes esto ignoraba /.github
+# entero por error, lo que impedía agregar workflows nuevos sin `git add -f`.
+/.github/hooks/
+/.github/skills/
 PRODUCT.md
 *.md
 PRODUCT.md
 wordpress-hostgator.txt
 BACKLOG_DESPLIEGUE.md
+/.github/skills
