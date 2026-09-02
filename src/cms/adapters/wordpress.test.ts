@@ -31,7 +31,7 @@ describe('WordPressAdapter', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       'https://cms.example.com/wp-json/wp/v2/articulo?_embed=1&per_page=100',
-      { headers: { Accept: 'application/json' } },
+      { headers: { Accept: 'application/json' }, signal: expect.any(AbortSignal) },
     )
     expect(articles).toHaveLength(1)
     expect(articles[0]?.slug).toBe('el-cerebro-que-se-cuenta-historias')
@@ -96,7 +96,7 @@ describe('WordPressAdapter', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       'https://cms.example.com/wp-json/wp/v2/pages?_embed=1&slug=ajustes-del-sitio&per_page=1',
-      { headers: { Accept: 'application/json' } },
+      { headers: { Accept: 'application/json' }, signal: expect.any(AbortSignal) },
     )
     expect(site.siteName).toBe('Sitio administrable')
     expect(site.home.news[0]?.text).toBe('Nueva noticia')

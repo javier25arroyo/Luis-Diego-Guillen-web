@@ -98,7 +98,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - [x] La configuracion de GitHub Actions usa `VITE_CMS=wordpress`, `VITE_WORDPRESS_API_URL=https://cms.luisdiegoguillen.com/wp-json/wp/v2`, `VITE_TURNSTILE_SITEKEY` y `SITE_URL=https://www.luisdiegoguillen.com`.
 - [x] `/wp-json/*` se reenvia al CMS sin exponer CORS al navegador (`src/pages/wp-json/[...path].ts`).
 - [x] Las recargas directas de rutas publicas y detalles por slug quedan cubiertas por Astro SSR en Workers.
-- [ ] Las publicaciones nuevas no quedan retenidas indefinidamente por cache en el dominio final: falta activar/verificar la Cache Rule de Cloudflare cuando `www.luisdiegoguillen.com` este en la zona.
+- [x] Las publicaciones nuevas no quedan retenidas indefinidamente por cache: resuelto en codigo (`src/middleware.ts`) con la Cache API del propio Worker (`caches.default`, TTL 5 min via `s-maxage`), sin depender de la Cache Rule del dashboard ni de que `www.luisdiegoguillen.com` este en la zona de Cloudflare — funciona igual en `*.workers.dev` hoy. La Cache Rule de `DEPLOY_CLOUDFLARE.md` §6 queda como opcional/redundante despues del corte, no como bloqueante.
 
 ## BKL-07 - Validar una pieza editorial de extremo a extremo
 

@@ -33,7 +33,7 @@ export const GET: APIRoute = async ({ params, request }) => {
   const target = `${cmsOrigin()}/wp-json/${path}${search}`
 
   try {
-    const upstream = await fetch(target, { headers: { Accept: 'application/json' } })
+    const upstream = await fetch(target, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10_000) })
     const body = await upstream.arrayBuffer()
     const headers = new Headers()
     const contentType = upstream.headers.get('content-type')
