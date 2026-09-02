@@ -143,6 +143,7 @@ export class WordPressAdapter implements ContentRepository {
   private async request<T>(path: string): Promise<T> {
     const response = await fetch(`${this.baseUrl}/${path}`, {
       headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(10_000),
     })
 
     if (!response.ok) {

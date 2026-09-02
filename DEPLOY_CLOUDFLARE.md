@@ -131,6 +131,15 @@ dejar el dominio apuntando a un Worker sin contenido real.
 
 ## 6. Cache Rule en el borde para HTML y `/wp-json/*`
 
+> **Actualización:** desde la corrección de estabilidad de `BKL-06`
+> (prueba de carga: la portada pasó de ~1.5s a ~9.4s bajo 30 peticiones
+> concurrentes por falta de caché real), `src/middleware.ts` ya cachea
+> explícitamente en el borde usando la Cache API del propio Worker
+> (`caches.default`), que funciona en `*.workers.dev` hoy mismo sin
+> necesitar esta Cache Rule ni que el dominio esté en la zona de
+> Cloudflare. La Cache Rule de esta sección queda como capa extra
+> opcional para después del corte (`BKL-09`), no como bloqueante.
+
 El código ya envía las cabeceras necesarias para cachear en el borde de
 Cloudflare sin retener publicaciones nuevas indefinidamente (criterio de
 `BKL-06`):
