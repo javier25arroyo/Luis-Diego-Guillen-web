@@ -170,6 +170,52 @@ Verificación: pide dos veces seguidas una misma ruta HTML o `/wp-json/...` y
 revisa la cabecera de respuesta `cf-cache-status` — debe pasar de `MISS` (o
 `DYNAMIC`) a `HIT` en la segunda petición dentro de la ventana de 5 minutos.
 
+### 6.1. Worker de pre-calentamiento de caché
+
+`cron-warmup/` es un **Worker aparte e independiente** del sitio
+(`luis-diego-guillen-warmup`, no `luis-diego-guillen`). Su único trabajo:
+cada 5 minutos (mismo TTL que `s-maxage` de arriba), visita las rutas de más
+tráfico del sitio para que su respuesta quede en el caché de borde antes de
+que la pida un visitante real. Así ningún usuario real paga nunca la
+latencia de origen (WordPress en HostGator) — ni siquiera el "primer"
+visitante después de que expira el caché.
+
+Se mantiene separado del Worker principal a propósito: `wrangler.jsonc` de
+la raíz recibe su `main` inyectado automáticamente por
+`@astrojs/cloudflare` en cada build (ver comentario ahí) — meterle un
+segundo entrypoint con `scheduled()` a mano ahí competiría con ese
+mecanismo. Un Worker propio, sin esa complejidad, es más simple y no se
+rompe en el próximo build.
+
+**Deploy inicial (una sola vez) o tras editar `cron-warmup/warmup.mjs`:**
+
+```bash
+cd cron-warmup
+pnpm exec wrangler deploy --config wrangler.jsonc
+```
+
+Requiere la misma sesión de Cloudflare que el Worker principal
+(`wrangler login`, o `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID` en el
+entorno). El cron trigger queda configurado en Cloudflare al desplegar — no
+hace falta volver a desplegar salvo que cambie el código o la lista de
+rutas.
+
+**Cuando se complete el corte de DNS (`BKL-09`):** cambiar
+`WARMUP_BASE_URL` en `cron-warmup/wrangler.jsonc` de la URL de
+`*.workers.dev` a `https://www.luisdiegoguillen.com` y volver a desplegar.
+El caché de Cloudflare se indexa por host completo, así que calentar el
+host equivocado no calienta nada para los visitantes reales del dominio
+final.
+
+**Verificación local sin esperar 5 minutos:**
+
+```bash
+cd cron-warmup
+pnpm exec wrangler dev --config wrangler.jsonc --test-scheduled
+# en otra terminal:
+curl http://localhost:8787/__scheduled
+```
+
 ## 7. Release por tag (`vX.Y.Z`)
 
 El repo ya sigue el flujo descrito en
