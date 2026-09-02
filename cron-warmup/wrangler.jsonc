@@ -1,0 +1,26 @@
+{
+	"$schema": "../node_modules/wrangler/config-schema.json",
+	// Worker separado e independiente del sitio (luis-diego-guillen): su único
+	// trabajo es pre-calentar el caché de borde del sitio cada 5 minutos, para
+	// que ningún visitante real pague nunca la latencia de origen (WordPress en
+	// HostGator). Se mantiene aparte del Worker principal a propósito — evitar
+	// tocar el entrypoint que @astrojs/cloudflare genera e inyecta solo en
+	// wrangler.jsonc de la raíz (ver comentario ahí).
+	"name": "luis-diego-guillen-warmup",
+	"main": "warmup.mjs",
+	"compatibility_date": "2026-07-28",
+	"triggers": {
+		// Cada 5 min = el mismo s-maxage que src/middleware.ts. El cron llega
+		// siempre antes de que el caché expire, así que en la práctica nunca
+		// hay una visita real que encuentre el caché frío.
+		"crons": ["*/5 * * * *"]
+	},
+	"vars": {
+		// Host que se pre-calienta. Hoy es el preview de *.workers.dev porque el
+		// dominio real todavía no está en la zona de Cloudflare (BKL-09) — el
+		// caché se indexa por host completo, así que calentar el host equivocado
+		// no sirve de nada una vez que el corte esté hecho. Cambiar a
+		// "https://www.luisdiegoguillen.com" en ese momento.
+		"WARMUP_BASE_URL": "https://luis-diego-guillen.javier25arojas.workers.dev"
+	}
+}
