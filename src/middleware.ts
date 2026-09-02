@@ -11,7 +11,14 @@ const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3
  * memoria del isolate, se autolimpia por request; no es coordinación global
  * entre isolates, pero cubre el caso real (ráfaga contra el mismo PoP).
  */
-const inFlight = new Map<string, Promise<Response>>()
+interface RenderedResponse {
+  body: ArrayBuffer
+  status: number
+  statusText: string
+  headers: Headers
+}
+
+const inFlight = new Map<string, Promise<RenderedResponse>>()
 
 /**
  * Cache en el borde de Cloudflare para las páginas HTML renderizadas en
@@ -38,24 +45,37 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   if (cached) return cached
 
   const key = request.url
-  const pending = inFlight.get(key)
-  if (pending) return (await pending).clone()
+  const pending =
+    inFlight.get(key) ??
+    (async (): Promise<RenderedResponse> => {
+      const response = await next()
+      const contentType = response.headers.get('content-type') || ''
+      if (response.status === 200 && contentType.includes('text/html') && !response.headers.has('cache-control')) {
+        response.headers.set('cache-control', CACHE_CONTROL)
+      }
+      // Bufferiza el cuerpo una sola vez: varias peticiones concurrentes van a
+      // construir su propio Response a partir de este mismo ArrayBuffer más
+      // abajo, y un stream de Response solo se puede leer/clonar una vez —
+      // clonarlo por cada esperador corre el riesgo de que el dueño ya haya
+      // empezado a transmitirlo cuando otro intenta clonarlo ("body already
+      // used"), que es exactamente lo que causaba 500s bajo carga real.
+      const body = await response.arrayBuffer()
+      if (response.status === 200 && contentType.includes('text/html')) {
+        locals.cfContext.waitUntil(
+          cache.put(request, new Response(body, { status: response.status, headers: response.headers })),
+        )
+      }
+      return { body, status: response.status, statusText: response.statusText, headers: response.headers }
+    })()
 
-  const render = (async () => {
-    const response = await next()
-    const contentType = response.headers.get('content-type') || ''
-    if (response.status === 200 && contentType.includes('text/html') && !response.headers.has('cache-control')) {
-      response.headers.set('cache-control', CACHE_CONTROL)
-    }
-    if (response.status === 200 && contentType.includes('text/html')) {
-      locals.cfContext.waitUntil(cache.put(request, response.clone()))
-    }
-    return response
-  })()
-
-  inFlight.set(key, render)
+  inFlight.set(key, pending)
   try {
-    return await render
+    const rendered = await pending
+    return new Response(rendered.body, {
+      status: rendered.status,
+      statusText: rendered.statusText,
+      headers: rendered.headers,
+    })
   } finally {
     inFlight.delete(key)
   }
