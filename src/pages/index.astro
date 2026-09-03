@@ -22,6 +22,7 @@ const [articles, publications, podcasts, multimedia] = await Promise.all([
 ])
 
 const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
+const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
 ---
 
 <Layout>
@@ -228,12 +229,15 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
 
   {/* Newsletter */}
   <Section class="pb-24">
-    <div class="bg-surface-2 rounded-token p-10 lg:p-14 text-center border border-hair-soft">
+    <div class="bg-surface-2 rounded-token p-10 lg:p-14 text-center border border-hair-soft" data-subscribe-form>
       <h2 class="display-l mb-4">{site.home.newsletterTitle}</h2>
       <p class="text-ink-2 mb-8 mx-auto measure">{site.home.newsletterLead}</p>
-      <form class="flex flex-wrap gap-3 justify-center max-w-md mx-auto" data-newsletter>
+      <div class="font-mono text-accent" data-success hidden>✓ Suscripción recibida. Gracias por escribir.</div>
+      <div class="font-mono text-sm text-danger py-2" data-error hidden></div>
+      <form class="flex flex-wrap gap-3 justify-center max-w-md mx-auto" data-form>
         <label for="home-newsletter-email" class="sr-only">Su correo electrónico</label>
         <input id="home-newsletter-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" style="min-width:220px" required />
+        <div class="cf-turnstile" data-sitekey={turnstileSitekey}></div>
         <Button type="submit">Suscríbase</Button>
       </form>
     </div>
@@ -241,9 +245,6 @@ const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
 </Layout>
 
 <script>
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll('[data-newsletter]').forEach((form) => {
-      form.addEventListener('submit', (e) => e.preventDefault())
-    })
-  })
+  import { initSubscribeForms } from '../lib/contact-form.client'
+  document.addEventListener('astro:page-load', initSubscribeForms)
 </script>
