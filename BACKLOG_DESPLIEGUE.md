@@ -210,7 +210,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-13 - Conectar los formularios a un backend real
 
 - Tipo: HITL
-- Estado: **Implementado en codigo; pendiente de smoke test productivo.**
+- Estado: **Suscripcion (Suscribase + newsletter de portada) verificada extremo a extremo en produccion (2026-09-02).** Solo falta el envio real de Contactenos, bloqueado por Cloudflare Email Sending (pendiente hasta el corte de DNS, `BKL-09`) — no es un problema de codigo.
 - Bloqueado por: BKL-06 para preview y BKL-09 para dominio final.
 - Descripcion: Los formularios ya no son simulados. `src/pages/api/contact.ts` envia contacto/comentarios por Cloudflare Email Sending (`EMAIL`) y `src/pages/api/subscribe.ts` guarda suscripciones en Cloudflare KV (`SUBSCRIBERS`). Ambos endpoints validan Cloudflare Turnstile con `TURNSTILE_SECRET`. Falta verificar entrega real de correo, escritura en KV y comportamiento de error en el Worker publicado.
 - **Smoke test local (2026-08-30, `astro dev` con bindings simulados por Miniflare)**: se probaron ambos endpoints de punta a punta contra el codigo real (no mocks) usando las Turnstile test keys de Cloudflare (`.dev.vars`/`.env.example`):
@@ -233,7 +233,7 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 - [x] Se eligio el mecanismo de envio: Cloudflare Email Sending para contacto/comentarios.
 - [x] Se eligio el mecanismo de suscripcion: Cloudflare KV `SUBSCRIBERS`.
 - [ ] Un envio real desde Contactenos llega al correo indicado en `SITE.email`.
-- [x] Un envio real desde Suscribase queda registrado en KV — verificado con token genuino de Turnstile. El newsletter de portada tenia el mismo objetivo pero nunca se implemento; corregido en codigo, falta repetir la prueba de UI tras el deploy.
+- [x] Un envio real desde Suscribase y desde el newsletter de portada queda registrado en KV — ambos verificados con token genuino de Turnstile tras el deploy del fix (2026-09-02): widget carga, "Success!", "✓ Suscripcion recibida", correo de prueba confirmado y borrado del KV remoto real en los dos casos.
 - [x] Los formularios manejan el caso de error de red o de servidor con respuestas HTTP de error y mensajes del cliente.
 
 ## BKL-16 - Sacar credenciales en texto plano de `GUIA_CORTE_PRODUCCION.md`

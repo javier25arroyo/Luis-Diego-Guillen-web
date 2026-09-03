@@ -27,16 +27,21 @@ const site = await repository.getSiteContent()
       <Reveal>
         <div class="lg:sticky" style="top:90px">
           {site.author.portrait ? (
-            <div class="mb-4 rounded-token overflow-hidden" style="aspect-ratio:3/4">
-              <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
+            <div class="relative mb-4">
+              <div class="rounded-token overflow-hidden" style="aspect-ratio:3/4">
+                <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
+              </div>
+              <Signature
+                class="absolute inset-x-0 mx-auto"
+                style="max-width:220px;color:#fff;bottom:-32px"
+                duration={2.8}
+                delay={0.2}
+                ariaHidden
+              />
             </div>
           ) : (
             <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4" />
           )}
-          <div class="grid grid-cols-2 gap-3">
-            <PH label={site.author.galleryLabels[0] ?? 'en actividad'} ratio="1/1" />
-            <PH label={site.author.galleryLabels[1] ?? 'conferencia'} ratio="1/1" />
-          </div>
         </div>
       </Reveal>
       <Reveal delay={120}>
@@ -67,16 +72,6 @@ const site = await repository.getSiteContent()
           <Button variant="ghost" icon="arrow" href="/publicaciones">{site.author.publicationsCta}</Button>
         </div>
       </Reveal>
-    </div>
-  </Section>
-
-  <Section class="pb-20">
-    <div class="flex justify-center">
-      <div class="text-center">
-        <div class="meta text-muted mb-2" style="letter-spacing:0.12em">FIRMADO EN EL MOMENTO</div>
-        <Signature class="mx-auto" style="max-width:240px;color:var(--accent)" duration={2.8} delay={0.2} />
-        <div class="font-display mt-2" style="font-size:0.95rem;color:var(--ink-2)">{site.author.signatureLabel}</div>
-      </div>
     </div>
   </Section>
 </Layout>

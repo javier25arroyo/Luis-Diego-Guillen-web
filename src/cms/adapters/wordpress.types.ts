@@ -127,7 +127,6 @@ export interface WordPressSiteContentAcf {
   author_stats?: WordPressSiteStatItem[]
   author_signature?: string
   author_portrait_label?: string
-  author_gallery_labels?: string[]
   author_articles_cta?: string
   author_publications_cta?: string
   summa_eyebrow?: string

@@ -66,7 +66,6 @@ describe('WordPressAdapter', () => {
             author_stats: [{ value: '2', label: 'Stats' }],
             author_signature: 'Firma',
             author_portrait_label: 'Retrato',
-            author_gallery_labels: ['A', 'B'],
             author_articles_cta: 'Articulos',
             author_publications_cta: 'Publicaciones',
             summa_eyebrow: 'Summa',
