@@ -75,7 +75,6 @@ export interface SiteContent {
     signatureLabel: string
     portraitLabel: string
     portrait?: string
-    galleryLabels: string[]
     articlesCta: string
     publicationsCta: string
   }
@@ -150,7 +149,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     signatureLabel: SITE.name,
     portraitLabel: 'retrato del autor',
     portrait: '/images/autor.webp',
-    galleryLabels: ['en actividad', 'conferencia'],
     articlesCta: 'Leer sus artículos',
     publicationsCta: 'Ver publicaciones',
   },
