@@ -9,6 +9,7 @@ import { ClientRouter } from 'astro:transitions'
 import { withBase } from '../lib/base'
 import { repository } from '../cms'
 import { websiteSchema, personSchema } from '../lib/schema'
+import { SITE } from '../data/constants'
 
 interface Props {
   title?: string
@@ -35,7 +36,10 @@ const site = await repository.getSiteContent()
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
 const homeSchema = [
   websiteSchema({ origin }, site.siteName),
-  personSchema({ origin }, { name: site.siteName, description: site.roles }),
+  personSchema(
+    { origin },
+    { name: site.siteName, alternateName: SITE.legalName, description: site.roles },
+  ),
 ]
 
 const FONTS_URL =

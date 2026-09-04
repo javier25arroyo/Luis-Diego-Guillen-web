@@ -2,6 +2,12 @@ import type { Review } from '../cms/types'
 
 export const SITE = {
   name: 'Luis Diego Guillén',
+  // Nombre legal completo (titular responsable, ver docs/concepto-sitio-web-mandamientos.md
+  // seccion 0 y el texto de /politica). No sustituye la marca publica "Luis Diego
+  // Guillén" (no negociable) en ningun lugar visible: solo se usa en metadata
+  // estructurada (Person.alternateName), para que buscadores asocien el nombre
+  // legal completo con este sitio sin cambiar lo que ve el visitante.
+  legalName: 'Luis Diego Guillén Martínez',
   roles: 'Psicólogo · Científico cognitivo · Escritor',
   tagline: 'Pensar la ciencia para comprender el mundo',
   email: 'info@luisdiegoguillen.com',

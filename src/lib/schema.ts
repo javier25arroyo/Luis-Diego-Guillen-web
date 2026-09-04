@@ -11,11 +11,15 @@ export function websiteSchema(ctx: SchemaContext, name: string) {
   }
 }
 
-export function personSchema(ctx: SchemaContext, opts: { name: string; description: string }) {
+export function personSchema(
+  ctx: SchemaContext,
+  opts: { name: string; description: string; alternateName?: string },
+) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: opts.name,
+    ...(opts.alternateName ? { alternateName: opts.alternateName } : {}),
     description: opts.description,
     url: ctx.origin,
   }
