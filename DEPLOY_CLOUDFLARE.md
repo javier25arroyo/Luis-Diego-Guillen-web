@@ -44,8 +44,6 @@ y las URLs absolutas de `SeoMeta`); sin ella, el build cae a
 
 Además hay bindings runtime del Worker:
 
-- `EMAIL`: binding de Cloudflare Email Sending, declarado en `wrangler.jsonc`.
-  Lo usa `src/pages/api/contact.ts`.
 - `SUBSCRIBERS`: namespace KV real, declarado en `wrangler.jsonc`. Lo usa
   `src/pages/api/subscribe.ts`.
 - `SESSION`: namespace KV real, declarado en `wrangler.jsonc`. Lo usa el
@@ -53,6 +51,19 @@ Además hay bindings runtime del Worker:
 - `TURNSTILE_SECRET`: secreto runtime. Se configura con
   `wrangler secret put TURNSTILE_SECRET` en producción y con `.dev.vars` en
   local; no va en `.env.example` ni en `wrangler.jsonc`.
+- `CONTACT_RELAY_SECRET`: secreto runtime que usa `src/pages/api/contact.ts`
+  para autenticarse contra el endpoint `POST /wp-json/ldg/v1/relay-mail` de
+  `cms.luisdiegoguillen.com` (mu-plugin `contact-relay.php`). Reemplaza al
+  binding `send_email` de Cloudflare: Email Sending exige el plan Workers
+  Paid para enviar desde un dominio propio, y este relay envía el correo con
+  `wp_mail()` desde el hosting de HostGator que ya está pagado. Se configura
+  igual que `TURNSTILE_SECRET` (`wrangler secret put CONTACT_RELAY_SECRET` en
+  producción, `.dev.vars` en local) y debe coincidir exactamente con la
+  constante `LDG_CONTACT_RELAY_SECRET` definida en el `wp-config.php` de ese
+  WordPress (nunca en un archivo versionado). En local, como el secreto no
+  coincide con el real, el relay siempre responde 401 y `/api/contact` cae al
+  502 — no hay forma de probar el envío real de correo sin apuntar a un
+  WordPress con el mismo secreto configurado.
 
 En GitHub Actions, el workflow manual de deploy usa estas variables/secrets del
 repositorio:
@@ -251,21 +262,32 @@ Cloudflare:
    `wrangler` global autenticado (scope `challenge-widgets.write`):
    `wrangler turnstile widget get --json` — así se resolvió el hallazgo de
    seguridad de `BKL-13` (ver `BACKLOG_DESPLIEGUE.md`).
-2. Email Sending: el dominio remitente debe estar habilitado con
-   `wrangler email sending enable luisdiegoguillen.com`, y el binding `EMAIL`
-   debe existir como está declarado en `wrangler.jsonc`. **Esto solo afecta
-   el correo saliente del formulario** (`formulario@luisdiegoguillen.com` →
-   `info@luisdiegoguillen.com`); el buzón `info@luisdiegoguillen.com` en sí
-   corre en Microsoft 365, no en Cloudflare — ver "Correo del dominio" en
-   `HOSTING.md`. El dominio ya tiene SPF estricto (`-all`) por Microsoft 365;
-   verifica tras habilitar Email Sending que quede un único registro TXT
-   `v=spf1` fusionado (detalle en `GUIA_CORTE_PRODUCCION.md` §4.2), o el
-   correo del dominio completo puede empezar a fallar validación SPF.
+2. Correo del formulario (relay a HostGator): Cloudflare Email Sending exige
+   el plan Workers Paid para enviar desde un dominio propio (verificado
+   2026-09-03, ver `GUIA_CORTE_PRODUCCION.md` §4.2), así que el formulario no
+   usa el binding `send_email` de Cloudflare. En su lugar:
+   - `wordpress-config/mu-plugins/contact-relay.php` expone
+     `POST /wp-json/ldg/v1/relay-mail` en `cms.luisdiegoguillen.com` y entrega
+     el correo con `wp_mail()` (servidor de HostGator).
+   - El `wp-config.php` de ese WordPress debe definir
+     `LDG_CONTACT_RELAY_SECRET` (nunca versionado).
+   - El Worker necesita el secreto gemelo: `wrangler secret put
+     CONTACT_RELAY_SECRET`.
+   - El remitente es `formulario@cms.luisdiegoguillen.com` (subdominio), no
+     la raíz del dominio: la raíz tiene SPF `-all` por Microsoft 365 y un
+     correo "From" saliente de HostGator lo fallaría. `cms.luisdiegoguillen.com`
+     necesita su propio TXT SPF en Cloudflare DNS autorizando el servidor de
+     HostGator (`v=spf1 a ~all`, dado que el registro A de `cms` ya apunta a
+     ese servidor).
+   - **Esto solo afecta el correo saliente del formulario**; el buzón
+     `info@luisdiegoguillen.com` en sí corre en Microsoft 365, no en
+     HostGator ni en Cloudflare — ver "Correo del dominio" en `HOSTING.md`.
 3. KV: los namespaces `SUBSCRIBERS` y `SESSION` deben existir con los IDs de
    `wrangler.jsonc`.
-4. Local: `.dev.vars` debe contener `TURNSTILE_SECRET` para probar los endpoints
-   con `pnpm run preview:cloudflare`. El binding `EMAIL` se simula con
-   Miniflare salvo que se active `remote: true` temporalmente en `wrangler.jsonc`.
+4. Local: `.dev.vars` debe contener `TURNSTILE_SECRET` y `CONTACT_RELAY_SECRET`
+   para que los endpoints arranquen con `pnpm run preview:cloudflare`. Como el
+   `CONTACT_RELAY_SECRET` local no coincide con el real, el envío de correo no
+   se puede probar completo en local (el relay siempre responde 401).
 5. Web Analytics (`BKL-14`): el código ya está listo en `Layout.astro` — solo
    inyecta el script de Cloudflare cuando `VITE_CF_BEACON_TOKEN` existe, sin
    cookies ni librería. Para activarlo:

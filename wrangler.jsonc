@@ -9,19 +9,13 @@
 	// (@astrojs/cloudflare/entrypoints/server) y la config de "assets" durante el
 	// build vía el plugin de Vite de Cloudflare. No declararlos aquí a mano.
 	//
-	// Binding de envío de correo (formularios de contacto/comentarios →
-	// src/pages/api/contact.ts). Requiere onboarding del dominio remitente vía
-	// `wrangler email sending enable <dominio>` (ver DEPLOY_CLOUDFLARE.md §8).
-	// Sin "remote": true a propósito: con esa opción `astro dev`/`wrangler dev`
-	// exige sesión de Cloudflare activa (CLOUDFLARE_API_TOKEN) solo para
-	// arrancar el servidor, y sin ella se queda colgado en "Establishing
-	// remote connection...". Así, en local usa el binding simulado de
-	// Miniflare (no entrega correo real, pero deja probar todo el flujo:
-	// validación, Turnstile, respuesta HTTP). Para probar envíos reales en
-	// local, añadir "remote": true a mano (ver DEPLOY_CLOUDFLARE.md §8).
-	"send_email": [
-		{ "name": "EMAIL" }
-	],
+	// El envío de correo del formulario de contacto (src/pages/api/contact.ts)
+	// NO usa el binding "send_email" de Cloudflare: onboardear un dominio propio
+	// a Email Sending exige el plan Workers Paid. En su lugar, el Worker llama
+	// por HTTP a un endpoint en el WordPress de cms.luisdiegoguillen.com
+	// (HostGator) que entrega el correo con wp_mail(). Ver CONTACT_RELAY_SECRET
+	// en DEPLOY_CLOUDFLARE.md §8 y wordpress-config/mu-plugins/contact-relay.php.
+	//
 	// Lista de correos suscritos al boletín (src/pages/api/subscribe.ts).
 	// Namespace real ya creado en Cloudflare (verificado vía API). En local
 	// Miniflare simula el binding igual que con EMAIL — deja probar todo el flujo.

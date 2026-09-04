@@ -6,7 +6,12 @@ import { EMAIL_RE, json, getClientIp } from '../../lib/http-form'
 
 export const prerender = false
 
-const FROM_ADDRESS = 'formulario@luisdiegoguillen.com'
+// El From va en el subdominio `cms` (servido por HostGator), no en la raíz
+// del dominio: la raíz tiene SPF "-all" para Microsoft 365 (ver
+// GUIA_CORTE_PRODUCCION.md) y un correo "From: @luisdiegoguillen.com"
+// enviado desde el servidor de HostGator fallaría esa verificación.
+const FROM_ADDRESS = 'formulario@cms.luisdiegoguillen.com'
+const RELAY_URL = 'https://cms.luisdiegoguillen.com/wp-json/ldg/v1/relay-mail'
 
 function escapeHtml(value: string): string {
   return value
@@ -21,9 +26,12 @@ function escapeHtml(value: string): string {
  * Recibe los formularios de contacto/comentarios del sitio (página de
  * Contáctenos y el widget "Dialogue con el autor" de artículos, podcasts y
  * publicaciones) y los envía por correo a la dirección del cliente
- * (`site.email`, configurable desde WordPress) vía el binding de Cloudflare
- * Email Sending. El `reply-to` queda en el visitante, así el cliente puede
- * responder directo desde su bandeja.
+ * (`site.email`, configurable desde WordPress) vía un endpoint de relay en
+ * el propio WordPress (wp-mail-relay en cms.luisdiegoguillen.com/HostGator).
+ * Cloudflare Email Sending exige el plan Workers Paid para enviar desde un
+ * dominio propio; este relay usa hosting que ya está pagado. El `reply-to`
+ * queda en el visitante, así el cliente puede responder directo desde su
+ * bandeja.
  *
  * Protegido con Cloudflare Turnstile: el token se valida contra `siteverify`
  * antes de tocar nada más.
@@ -81,17 +89,25 @@ export const POST: APIRoute = async (ctx) => {
     </table>
     <p style="white-space:pre-wrap;margin-top:16px;font-family:sans-serif;font-size:14px;color:#1c1a17">${escapeHtml(message)}</p>
   `
-  const text = `${metaRows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${message}`
 
   try {
-    await env.EMAIL.send({
-      to: site.email,
-      from: { email: FROM_ADDRESS, name: 'Formulario web' },
-      replyTo: { email, name },
-      subject,
-      html,
-      text,
+    const relayResponse = await fetch(RELAY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Relay-Secret': env.CONTACT_RELAY_SECRET },
+      body: JSON.stringify({
+        to: site.email,
+        from_email: FROM_ADDRESS,
+        from_name: 'Formulario web',
+        reply_to_email: email,
+        reply_to_name: name,
+        subject,
+        html,
+      }),
+      signal: AbortSignal.timeout(10_000),
     })
+    if (!relayResponse.ok) {
+      throw new Error(`relay respondió ${relayResponse.status}`)
+    }
   } catch (error) {
     console.error('Fallo al enviar correo de formulario:', error)
     return json({ ok: false, error: 'send' }, 502)

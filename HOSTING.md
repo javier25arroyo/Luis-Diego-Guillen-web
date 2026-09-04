@@ -26,18 +26,20 @@ TXT (SPF) → v=spf1 include:spf.protection.outlook.com -all
 ```
 
 Esto es **independiente de HostGator y de Cloudflare** — ni uno ni otro alojan
-ese buzón. No confundir con el binding `EMAIL` de Cloudflare Email Sending que
-usa `src/pages/api/contact.ts`: ese binding solo permite que el Worker *envíe*
-correo saliente (remitente `formulario@luisdiegoguillen.com`) hacia
-`info@luisdiegoguillen.com`; no crea, aloja ni afecta ese buzón. El cliente
-lee su correo con Outlook (escritorio) o en https://outlook.office.com — no
-existe webmail de cPanel funcional para esta cuenta.
+ese buzón. No confundir con el relay de correo saliente que usa
+`src/pages/api/contact.ts`: ese relay (WordPress en `cms.luisdiegoguillen.com`,
+ver `wordpress-config/mu-plugins/contact-relay.php`) solo permite que el
+formulario web *envíe* correo saliente (remitente
+`formulario@cms.luisdiegoguillen.com`) hacia `info@luisdiegoguillen.com`; no
+crea, aloja ni afecta ese buzón. El cliente lee su correo con Outlook
+(escritorio) o en https://outlook.office.com — no existe webmail de cPanel
+funcional para esta cuenta.
 
-Ver la advertencia sobre SPF duplicado en `GUIA_CORTE_PRODUCCION.md` §4.2
-antes de habilitar Cloudflare Email Sending: el dominio ya tiene un SPF con
-calificador estricto (`-all`) por Microsoft 365, y agregar un segundo
-registro `v=spf1` en vez de fusionarlo rompe la validación de correo del
-dominio completo.
+**Por qué no se usa Cloudflare Email Sending:** onboardear un dominio propio
+para poder enviar correo con él exige el plan Workers Paid (verificado
+2026-09-03) — ver `GUIA_CORTE_PRODUCCION.md` §4.2. El remitente del relay usa
+el subdominio `cms.luisdiegoguillen.com` (no la raíz) justamente para no
+chocar con el SPF estricto (`-all`) que la raíz ya tiene por Microsoft 365.
 
 ## Comandos locales
 
