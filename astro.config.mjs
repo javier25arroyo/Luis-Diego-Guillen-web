@@ -13,7 +13,18 @@ export default defineConfig({
   site: siteUrl,
   output: 'server',
   adapter: cloudflare(),
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    // El sitemap emite la misma forma sin barra final que el canonical y los
+    // enlaces internos, para no dar señales contradictorias a los buscadores.
+    // La raíz (`${siteUrl}/`) se conserva con barra.
+    sitemap({
+      serialize(item) {
+        if (item.url !== `${siteUrl}/`) item.url = item.url.replace(/\/$/, '')
+        return item
+      },
+    }),
+  ],
   vite: {
     // Tailwind v4 se procesa vía PostCSS (postcss.config.mjs), no con el plugin
     // de Vite: el plugin nativo de rolldown (Astro 6 / Vite 8) es incompatible
