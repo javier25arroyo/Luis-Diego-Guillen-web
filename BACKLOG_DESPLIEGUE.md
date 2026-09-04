@@ -178,13 +178,16 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-10 - Entregar operacion editorial y mantenimiento
 
 - Tipo: HITL
+- Estado: **En progreso (2026-09-04).** Documento de entrega consolidado creado en [`ENTREGA.md`](ENTREGA.md): punto de entrada único que enlaza la guía editorial, el hosting y el deploy ya documentados, y llena los huecos (inventario de accesos/responsables, plan de mantenimiento, cadencia). Lo que resta son **acciones y decisiones del cliente**, no trabajo de documentación.
 - Bloqueado por: BKL-09
 - Descripcion: Dejar al cliente capaz de publicar y al responsable tecnico capaz de mantener la plataforma sin depender de conocimiento implicito.
+- **Hecho:** `ENTREGA.md` documenta la arquitectura multi-proveedor (corrige la idea de "todo en HostGator"), el inventario de accesos, el mantenimiento (backups, actualizaciones, SSL, renovación de dominio) y cómo cambiar la configuración de frontend/CMS/DNS.
+- **Decisión de handoff destacada (no tomada):** casi toda la infraestructura (Cloudflare, GitHub, Turnstile) está hoy bajo cuentas personales del desarrollador (`javier25arojas@gmail.com`). Hay que acordar si el desarrollador sigue administrando como servicio, o si se transfiere la titularidad al cliente. Ver `ENTREGA.md` §2.
 - Criterios de aceptacion:
-- [ ] El cliente recibe la guia editorial (`docs/wordpress/editorial-guide.md`) y completa una publicacion supervisada.
-- [ ] El equipo conoce el proceso de backups, actualizaciones, restauracion y renovacion de dominios/SSL.
-- [ ] Se documenta como cambiar configuracion de frontend, CMS y DNS, junto con los accesos responsables.
-- [ ] Se acuerda la frecuencia de mantenimiento y la revision posterior al lanzamiento.
+- [ ] El cliente recibe la guia editorial (`docs/wordpress/editorial-guide.md`) y completa una publicacion supervisada — guía enlazada en `ENTREGA.md` §3 con el procedimiento de la publicación supervisada; **falta ejecutarla con el cliente** (acción HITL).
+- [ ] El equipo conoce el proceso de backups, actualizaciones, restauracion y renovacion de dominios/SSL — documentado en `ENTREGA.md` §4; **falta la sesión de traspaso** con el responsable técnico.
+- [ ] Se documenta como cambiar configuracion de frontend, CMS y DNS, junto con los accesos responsables — **documentado** (`ENTREGA.md` §2 y §5); pendiente completar los campos `(confirmar)` del inventario (titular de GoDaddy/HostGator).
+- [ ] Se acuerda la frecuencia de mantenimiento y la revision posterior al lanzamiento — propuesta de cadencia en `ENTREGA.md` §4.5; **falta acordarla y registrarla** con el cliente.
 
 ## BKL-11 - Reemplazar el contenido de muestra por contenido real
 
