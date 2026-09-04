@@ -36,19 +36,16 @@ export const NAV = [
   { id: 'contacto', label: 'Contáctenos' },
 ] as const
 
-export const NEWS = [
-  { id: 'n1', date: '10 jun 2026', text: 'Nueva entrega del proyecto Summa Scientiae: «El espíritu de la ciencia».' },
-  { id: 'n2', date: '02 jun 2026', text: 'Publicado el ensayo sobre pensamiento crítico y desinformación.' },
-  { id: 'n3', date: '24 may 2026', text: 'Episodio de podcast: cómo distinguir ciencia de pseudociencia.' },
-  { id: 'n4', date: '15 may 2026', text: 'Reseña externa de «La gran familia humana» en revista cultural.' },
-]
+// Vacios a proposito. Estos arrays contenian datos de muestra inventados que
+// estaban publicados en produccion a nombre del autor: 4 novedades ficticias
+// (un ensayo, un episodio de podcast y una resena externa que no existen) y 4
+// cifras de trayectoria fabricadas ("120+ articulos", "40+ episodios") que el
+// propio sitio desmentia, porque no hay ningun articulo ni podcast cargado.
+// El ticker y el bloque de cifras se ocultan solos cuando estan vacios.
+// Para reponerlos hace falta que el cliente aporte datos reales verificados.
+export const NEWS: { id: string; date: string; text: string }[] = []
 
-export const STATS = [
-  { value: '120+', label: 'Artículos publicados' },
-  { value: '6', label: 'Libros y ensayos' },
-  { value: '40+', label: 'Episodios de podcast' },
-  { value: '15', label: 'Años divulgando ciencia' },
-]
+export const STATS: { value: string; label: string }[] = []
 
 export const SUMMA_AREAS = [
   { id: 's1', kind: 'entrada', title: 'El espíritu de la ciencia', desc: 'Qué es la ciencia como forma de conocimiento, su método y su actitud ante el mundo.' },

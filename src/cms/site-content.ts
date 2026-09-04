@@ -204,7 +204,13 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     subscribeLabel: 'Suscríbase',
     emailLabel: 'Escribir',
-    legal: `© ${new Date().getFullYear()} ${SITE.name}. Contenido bajo licencia ${SITE.license}.`,
+    // Getter, no valor fijo: en Cloudflare Workers el reloj esta congelado en 0
+    // mientras se evalua el modulo, asi que calcular el anio aqui de forma directa
+    // producia "© 1970" en todas las paginas. Con un getter se resuelve al leerlo,
+    // ya en tiempo de peticion, cuando el reloj es real.
+    get legal() {
+      return `© ${new Date().getFullYear()} ${SITE.name}. Contenido bajo licencia ${SITE.license}.`
+    },
     integrity:
       'Aviso de integridad científica: prohibido el uso comercial, la modificación o la divulgación pseudocientífica o descontextualizada de este contenido.',
   },
