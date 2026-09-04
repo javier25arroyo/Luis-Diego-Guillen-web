@@ -66,6 +66,7 @@ documentación del repositorio.
 | GoDaddy | Registro del dominio | Cuenta del cliente (verificado en vivo 2026-09-04) | **Luis Diego Guillén** — contacto `luisdiego.guillen@gmail.com`, Cartago, Costa Rica | Gestor del cliente |
 | Microsoft 365 | Correo del dominio | `info@luisdiegoguillen.com` | Cliente | Gestor del cliente |
 | GitHub | Código + GitHub Actions | repo del proyecto | Javier (desarrollo) | — |
+| Google Search Console | Indexación y estado en Google | `javier25arojas@gmail.com` (propiedad de dominio verificada 2026-09-04) | Javier (desarrollo) | — |
 | WordPress (admin técnico) | Mantenimiento del CMS | `diegoeditor` (rol Administrator) | Responsable técnico | Gestor de contraseñas |
 | WordPress (editorial) | Publicar contenido | `diego` — `luisdiego.guillen+editor@gmail.com` (rol Editor) | Cliente | El cliente definió la suya |
 
