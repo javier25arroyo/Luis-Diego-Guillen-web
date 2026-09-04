@@ -144,12 +144,18 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-08 - Migrar el contenido y proteger SEO
 
 - Tipo: HITL
+- Estado: **En progreso (2026-09-04).** Auditoría de robots/sitemap/metadatos hecha en producción; corregida una inconsistencia real de trailing slash (canonical vs. sitemap). Pendiente una decisión del cliente sobre una URL heredada indexada (ver criterio 1).
 - Bloqueado por: BKL-07
 - Descripcion: El sitio actual (`www.luisdiegoguillen.com`) no tiene contenido real del cliente que migrar — es un WordPress clasico con contenido placeholder, se descarta sin migracion. Este ticket queda acotado a: revisar `robots.txt`, sitemap y metadatos antes del corte, y confirmar que no hay URLs indexadas del sitio anterior que deban redirigirse.
+- **Auditoría en producción (2026-09-04):**
+  - **`robots.txt`**: en producción no es solo el del Worker (`src/pages/robots.txt.ts`). Cloudflare antepone su **Managed robots.txt** (Content Signals + bloqueo de bots de IA: `Amazonbot`, `GPTBot`, `ClaudeBot`, `Google-Extended`, etc. con `Disallow: /`). Funcionalmente correcto para SEO: mantiene `Content-Signal: search=yes`, `User-agent: * / Allow: /` y expone `Sitemap: https://www.luisdiegoguillen.com/sitemap-index.xml`. No bloquea a buscadores; solo restringe entrenamiento de IA (comportamiento por defecto de la zona, aceptable). El bloque del Worker aparece anexado al final.
+  - **Metadatos por ruta (SSR, verificado en vivo)**: portada, `/articulos`, `/politica`, `/summa` devuelven `title` propio, `robots: index, follow`, `canonical` y `og:url` correctos. Confirma la estrategia de indexación SSR (criterio 2).
+  - **Bug real corregido — trailing slash**: `/articulos` y `/articulos/` servían ambas `200` (Astro default `trailingSlash: 'ignore'`) y cada variante emitía un canonical auto-referencial → señales de contenido duplicado. Además el sitemap listaba las rutas **con** barra final mientras que los enlaces internos (`Nav.astro` vía `withBase`) y el canonical las usaban **sin** barra. Corregido sin cambiar qué sirve `200`: `SeoMeta.astro` normaliza el canonical/`og:url` a la forma sin barra (raíz `/` conservada), y `astro.config.mjs` hace que `@astrojs/sitemap` emita la misma forma sin barra (raíz conservada). Verificado con `wrangler dev`: `/articulos/` ahora canonicaliza a `https://www.luisdiegoguillen.com/articulos`; sitemap generado sin barra. `pnpm check` 0 errores, `pnpm test` 8/8.
+  - **Hallazgo para el criterio 1 — URL heredada indexada**: `site:luisdiegoguillen.com` en Google devuelve una URL real del WordPress antiguo: `/wp-content/uploads/2017/05/En-La-alquimia-de-la-Bestia-la-historia-colonial-cobra-vida-en-ficción.pdf` (un ensayo de 2017 sobre el libro real `la-alquimia-de-la-bestia`, `p8.mdx`). **Hoy devuelve `404`** en producción (el frontend Astro no sirve `/wp-content/`). Contradice parcialmente el supuesto de "el sitio anterior no tenía contenido real": este PDF sí lo es. **Decisión pendiente del cliente**: (a) dejar que caiga del índice (si ese ensayo de 2017 ya no interesa), o (b) redirigir 301 esa URL a un destino equivalente (p. ej. la ficha `/publicaciones/la-alquimia-de-la-bestia`, o el PDF re-alojado). No se implementa un 301 sin esa decisión — el destino y la intención son del cliente.
 - Criterios de aceptacion:
-- [ ] Se confirma que no hay URLs del sitio Elementor actual indexadas que requieran redireccion 301.
-- [ ] La estrategia de indexacion (SSR en cada ruta, ya vigente en Astro) se verifica en produccion, no queda como decision pendiente.
-- [ ] Se revisan `robots.txt`, sitemap y metadatos antes del corte.
+- [ ] Se confirma que no hay URLs del sitio Elementor actual indexadas que requieran redireccion 301 — **hallazgo:** hay al menos una (el PDF de 2017 arriba), que hoy `404`. Requiere decisión del cliente sobre si redirigir o dejar caer del índice.
+- [x] La estrategia de indexacion (SSR en cada ruta, ya vigente en Astro) se verifica en produccion, no queda como decision pendiente — verificado en vivo (canonical/robots/og por ruta).
+- [x] Se revisan `robots.txt`, sitemap y metadatos antes del corte — revisado; corregida la inconsistencia de trailing slash entre canonical, sitemap y enlaces internos.
 
 ## BKL-09 - Ejecutar el corte controlado a produccion
 
@@ -172,13 +178,16 @@ Decision cerrada: Cloudflare Workers para el frontend (adaptador `@astrojs/cloud
 ## BKL-10 - Entregar operacion editorial y mantenimiento
 
 - Tipo: HITL
+- Estado: **En progreso (2026-09-04).** Documento de entrega consolidado creado en [`ENTREGA.md`](ENTREGA.md): punto de entrada único que enlaza la guía editorial, el hosting y el deploy ya documentados, y llena los huecos (inventario de accesos/responsables, plan de mantenimiento, cadencia). Lo que resta son **acciones y decisiones del cliente**, no trabajo de documentación.
 - Bloqueado por: BKL-09
 - Descripcion: Dejar al cliente capaz de publicar y al responsable tecnico capaz de mantener la plataforma sin depender de conocimiento implicito.
+- **Hecho:** `ENTREGA.md` documenta la arquitectura multi-proveedor (corrige la idea de "todo en HostGator"), el inventario de accesos, el mantenimiento (backups, actualizaciones, SSL, renovación de dominio) y cómo cambiar la configuración de frontend/CMS/DNS.
+- **Decisión de handoff destacada (no tomada):** casi toda la infraestructura (Cloudflare, GitHub, Turnstile) está hoy bajo cuentas personales del desarrollador (`javier25arojas@gmail.com`). Hay que acordar si el desarrollador sigue administrando como servicio, o si se transfiere la titularidad al cliente. Ver `ENTREGA.md` §2.
 - Criterios de aceptacion:
-- [ ] El cliente recibe la guia editorial (`docs/wordpress/editorial-guide.md`) y completa una publicacion supervisada.
-- [ ] El equipo conoce el proceso de backups, actualizaciones, restauracion y renovacion de dominios/SSL.
-- [ ] Se documenta como cambiar configuracion de frontend, CMS y DNS, junto con los accesos responsables.
-- [ ] Se acuerda la frecuencia de mantenimiento y la revision posterior al lanzamiento.
+- [ ] El cliente recibe la guia editorial (`docs/wordpress/editorial-guide.md`) y completa una publicacion supervisada — guía enlazada en `ENTREGA.md` §3 con el procedimiento de la publicación supervisada; **falta ejecutarla con el cliente** (acción HITL).
+- [ ] El equipo conoce el proceso de backups, actualizaciones, restauracion y renovacion de dominios/SSL — documentado en `ENTREGA.md` §4; **falta la sesión de traspaso** con el responsable técnico.
+- [ ] Se documenta como cambiar configuracion de frontend, CMS y DNS, junto con los accesos responsables — **documentado** (`ENTREGA.md` §2 y §5); pendiente completar los campos `(confirmar)` del inventario (titular de GoDaddy/HostGator).
+- [ ] Se acuerda la frecuencia de mantenimiento y la revision posterior al lanzamiento — propuesta de cadencia en `ENTREGA.md` §4.5; **falta acordarla y registrarla** con el cliente.
 
 ## BKL-11 - Reemplazar el contenido de muestra por contenido real
 

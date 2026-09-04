@@ -127,15 +127,40 @@ Desktop.ini
 # LOCAL WORKSPACES & DOCUMENTATION DRAFTS
 # ==============================================================================
 /studio-luis-diego-guillen-web/
-/docs/
 # Config/skills locales de herramientas (Claude Code, etc.), no del proyecto.
 # .github/workflows/ SÍ debe trackearse (CI) — antes esto ignoraba /.github
 # entero por error, lo que impedía agregar workflows nuevos sin `git add -f`.
 /.github/hooks/
 /.github/skills/
-PRODUCT.md
-*.md
-PRODUCT.md
 wordpress-hostgator.txt
-BACKLOG_DESPLIEGUE.md
-/.github/skills
+
+# ------------------------------------------------------------------------------
+# Documentación
+# ------------------------------------------------------------------------------
+# Por defecto se ignora (`*.md` evita arrastrar la documentación de skills y
+# herramientas locales), PERO la documentación del proyecto se versiona con las
+# excepciones de abajo. Sin ellas, cualquier documento nuevo se perdía en
+# silencio al commitear: le pasó a ENTREGA.md, que quedó fuera de su propio
+# commit sin ningún aviso. Si añades un documento del proyecto, añádelo aquí.
+*.md
+/docs/*
+
+!ENTREGA.md
+!HOSTING.md
+!DEPLOY_CLOUDFLARE.md
+!MIGRATION_ASTRO.md
+!BACKLOG_DESPLIEGUE.md
+!/docs/guia-wordpress-hostgator.md
+!/docs/verificacion-entrega-2026-09-04.md
+!/docs/wordpress/
+!/docs/wordpress/**/*.md
+!/docs/superpowers/
+!/docs/superpowers/**/*.md
+
+# Sensibles: van al final a propósito, para que ganen sobre cualquier excepción
+# de arriba. No salen del equipo (datos de cuentas, material interno).
+CLAUDE.md
+PRODUCT.md
+GUIA_CORTE_PRODUCCION.md
+CODEBASE-MEMORY-SETUP.md
+/docs/concepto-sitio-web-mandamientos.md

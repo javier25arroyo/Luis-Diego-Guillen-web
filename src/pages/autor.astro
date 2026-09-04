@@ -50,23 +50,26 @@ const site = await repository.getSiteContent()
         <div class="prose">
           {site.author.intro.map((paragraph) => <p>{paragraph}</p>)}
         </div>
-        <div
-          class="grid grid-cols-2 sm:grid-cols-4 gap-px mt-12 rounded-token overflow-hidden"
-          style="background:var(--hairline)"
-        >
-          {
-            site.author.stats.map((s) => (
-              <div class="bg-surface p-6 text-center">
-                <div class="font-display text-accent" style="font-size:2.2rem;line-height:1">
-                  {s.value}
+        {/* Cifras de trayectoria — se omiten si no hay datos reales que mostrar */}
+        {
+          site.author.stats.length > 0 && (
+            <div
+              class="grid grid-cols-2 sm:grid-cols-4 gap-px mt-12 rounded-token overflow-hidden"
+              style="background:var(--hairline)"
+            >
+              {site.author.stats.map((s) => (
+                <div class="bg-surface p-6 text-center">
+                  <div class="font-display text-accent" style="font-size:2.2rem;line-height:1">
+                    {s.value}
+                  </div>
+                  <div class="meta text-muted mt-2">
+                    {s.label}
+                  </div>
                 </div>
-                <div class="meta text-muted mt-2">
-                  {s.label}
-                </div>
-              </div>
-            ))
-          }
-        </div>
+              ))}
+            </div>
+          )
+        }
         <div class="mt-10 flex flex-wrap gap-3">
           <Button icon="arrow" href="/articulos">{site.author.articlesCta}</Button>
           <Button variant="ghost" icon="arrow" href="/publicaciones">{site.author.publicationsCta}</Button>

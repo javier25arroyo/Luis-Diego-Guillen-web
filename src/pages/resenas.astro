@@ -28,6 +28,8 @@ const reviews = await repository.getReviews()
     </p>
   </Section>
   <Section class="pb-12">
+    {/* Estado vacio en el servidor: sin el, la pagina quedaba en blanco bajo el titulo. */}
+    {reviews.length === 0 && <p class="text-center py-16 text-ink-2">Aún no hay reseñas publicadas.</p>}
     <div class="grid md:grid-cols-2 gap-7" data-list-grid>
       {
         reviews.map((r, i) => (

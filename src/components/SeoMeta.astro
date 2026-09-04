@@ -22,7 +22,12 @@ const {
 } = Astro.props
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
-const canonical = `${origin}${Astro.url.pathname}`
+// Normaliza la barra final: los enlaces internos y el sitemap usan la forma sin
+// barra (`/articulos`), pero `/articulos/` también sirve 200. Sin normalizar,
+// cada variante se auto-canonicaliza y Google las trata como contenido
+// duplicado. La raíz "/" se conserva.
+const pathname = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/$/, '')
+const canonical = `${origin}${pathname}`
 const absoluteOgImage = ogImage
   ? ogImage.startsWith('http')
     ? ogImage

@@ -23,6 +23,15 @@ const [articles, publications, podcasts, multimedia] = await Promise.all([
 
 const heroTaglineHtml = emphasize(site.home.heroTitle.replace(/\n/g, ' '))
 const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
+
+// El slug destacado del hero es configurable (por defecto en site-content.ts, o
+// via ACF desde WordPress) y puede apuntar a un articulo que no existe todavia.
+// Si no resuelve, la tarjeta se queda sin enlace y sin la etiqueta "EN PORTADA",
+// en vez de mandar al visitante a un 404 desde el primer elemento de la portada.
+const heroFeatured = articles.find((article) => article.slug === site.home.heroFeaturedSlug)
+const heroFeaturedHref = heroFeatured
+  ? withBase(`/articulos/${site.home.heroFeaturedSlug}`)
+  : undefined
 ---
 
 <Layout>
@@ -48,7 +57,7 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
         </Reveal>
       </div>
       <Reveal delay={200}>
-        <a class="relative text-left w-full block" href={withBase(`/articulos/${site.home.heroFeaturedSlug}`)}>
+        <a class="relative text-left w-full block" href={heroFeaturedHref}>
           {site.author.portrait ? (
             <div class="relative overflow-hidden rounded-token" style="aspect-ratio:3/4">
               <img
@@ -65,34 +74,38 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
           ) : (
             <PH label={site.home.heroImageLabel} ratio="3/4" />
           )}
-          <div class="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
-            <div class="meta text-muted">EN PORTADA</div>
-            <div class="display-s" style="font-size:1rem">{site.home.heroFeaturedTitle}</div>
-          </div>
+          {heroFeatured && (
+            <div class="absolute -bottom-5 -left-5 bg-surface border border-hair rounded-token px-5 py-3.5 shadow-sm hidden sm:block">
+              <div class="meta text-muted">EN PORTADA</div>
+              <div class="display-s" style="font-size:1rem">{site.home.heroFeaturedTitle}</div>
+            </div>
+          )}
         </a>
       </Reveal>
     </div>
   </Section>
 
-  {/* Ticker */}
-  <div class="border-y border-hair-soft" style="background:var(--surface)">
-    <Section class="py-4 flex items-center gap-6 overflow-hidden">
-      <span class="eyebrow shrink-0">Últimas noticias</span>
-      <div class="flex gap-10 overflow-hidden flex-1">
-        {
-          site.home.news.map((n) => (
-            <div class="flex items-center gap-3 shrink-0">
-              <span class="meta text-muted">
-                {n.date}
-              </span>
-              <span class="text-sm text-ink-2">{n.text}</span>
-              <span class="text-muted">·</span>
-            </div>
-          ))
-        }
+  {/* Ticker — se omite entero si no hay novedades, para no dejar una franja vacia */}
+  {
+    site.home.news.length > 0 && (
+      <div class="border-y border-hair-soft" style="background:var(--surface)">
+        <Section class="py-4 flex items-center gap-6 overflow-hidden">
+          <span class="eyebrow shrink-0">Últimas noticias</span>
+          <div class="flex gap-10 overflow-hidden flex-1">
+            {site.home.news.map((n) => (
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="meta text-muted">
+                  {n.date}
+                </span>
+                <span class="text-sm text-ink-2">{n.text}</span>
+                <span class="text-muted">·</span>
+              </div>
+            ))}
+          </div>
+        </Section>
       </div>
-    </Section>
-  </div>
+    )
+  }
 
   {/* Artículos */}
   <Section class="py-20">

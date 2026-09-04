@@ -20,6 +20,10 @@ const description =
   kind === 'podcast'
     ? 'Episodios de podcast de Luis Diego Guillén sobre psicología, ciencia y pensamiento crítico.'
     : 'Videos y contenido multimedia de Luis Diego Guillén sobre ciencia, psicología y divulgación.'
+const emptyMessage =
+  kind === 'podcast'
+    ? 'Aún no hay episodios publicados.'
+    : 'Aún no hay piezas de multimedia publicadas.'
 ---
 
 <Layout title={`${title} — Luis Diego Guillén`} description={description} ogTitle={title} ogDescription={eyebrow}>
@@ -31,16 +35,24 @@ const description =
     <h1 class="display-l">{title}</h1>
   </Section>
   <Section class="pb-12">
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid>
-      {
-        items.map((it, i) => (
-          <Reveal delay={(i % 3) * 70} class="reveal-item">
-            <ContentCard item={it} kind={kind} href={`${basePath}/${it.slug}`} />
-          </Reveal>
-        ))
-      }
-    </div>
-    <div data-pager></div>
+    {
+      items.length === 0 ? (
+        /* Estado vacio renderizado en el servidor: sin el, la pagina mostraba el
+           titulo y justo debajo el pie, y parecia rota en vez de vacia. */
+        <p class="text-center py-16 text-ink-2">{emptyMessage}</p>
+      ) : (
+        <>
+          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid>
+            {items.map((it, i) => (
+              <Reveal delay={(i % 3) * 70} class="reveal-item">
+                <ContentCard item={it} kind={kind} href={`${basePath}/${it.slug}`} />
+              </Reveal>
+            ))}
+          </div>
+          <div data-pager></div>
+        </>
+      )
+    }
   </Section>
 </Layout>
 
