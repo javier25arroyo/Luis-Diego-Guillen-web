@@ -63,7 +63,7 @@ documentación del repositorio.
 |----------|-------|------------------|--------------------|-----------------|
 | Cloudflare | Frontend, DNS, KV, Turnstile, analítica | `javier25arojas@gmail.com` | Javier (desarrollo) | Gestor de contraseñas |
 | HostGator | WordPress CMS | cuenta cPanel del hosting | (confirmar titular) | Gestor / `GUIA_CORTE_PRODUCCION.md` |
-| GoDaddy | Registro del dominio | (confirmar cuenta) | (confirmar titular) | Gestor / `GUIA_CORTE_PRODUCCION.md` |
+| GoDaddy | Registro del dominio | Cuenta del cliente (verificado en vivo 2026-09-04) | **Luis Diego Guillén** — contacto `luisdiego.guillen@gmail.com`, Cartago, Costa Rica | Gestor del cliente |
 | Microsoft 365 | Correo del dominio | `info@luisdiegoguillen.com` | Cliente | Gestor del cliente |
 | GitHub | Código + GitHub Actions | repo del proyecto | Javier (desarrollo) | — |
 | WordPress (admin técnico) | Mantenimiento del CMS | `diegoeditor` (rol Administrator) | Responsable técnico | Gestor de contraseñas |
@@ -71,16 +71,19 @@ documentación del repositorio.
 
 ### Decisión de handoff pendiente (importante)
 
-Hoy, la mayor parte de la infraestructura (Cloudflare, GitHub, el widget de
-Turnstile) está bajo **cuentas personales del desarrollador**
-(`javier25arojas@gmail.com`), no del cliente. Antes de considerar la entrega
-cerrada hay que **acordar explícitamente** una de dos opciones:
+**GoDaddy ya está resuelto**: verificado en vivo (2026-09-04, sesión iniciada
+como el cliente) que la cuenta es del cliente, no del desarrollador.
 
-- **(a) El desarrollador sigue administrando** la infraestructura como servicio
+Sigue pendiente para **Cloudflare, GitHub y el widget de Turnstile**, que
+están bajo **cuentas personales del desarrollador**
+(`javier25arojas@gmail.com`). Antes de considerar la entrega cerrada hay que
+**acordar explícitamente** una de dos opciones:
+
+- **(a) El desarrollador sigue administrando** esa parte como servicio
   continuo (definir alcance, costo y tiempo de respuesta), o
 - **(b) Se transfiere la titularidad** al cliente: crear cuenta de Cloudflare a
-  nombre del cliente y mover la zona/Worker/KV/Turnstile, dar acceso al repo, y
-  registrar la cuenta de GoDaddy/HostGator a su nombre.
+  nombre del cliente y mover la zona/Worker/KV/Turnstile, y dar acceso al repo
+  de GitHub.
 
 Esta decisión **no está tomada** y condiciona qué pasa si el desarrollador deja
 de estar disponible. Es la última pieza real de la entrega.
@@ -174,11 +177,16 @@ con cada revisión de mantenimiento mensual.
 
 ### 4.4. Renovación del dominio
 
-- El dominio `luisdiegoguillen.com` está registrado en **GoDaddy**. La
-  renovación (anual) se hace **en GoDaddy**, no en Cloudflare ni HostGator.
+- El dominio `luisdiegoguillen.com` está registrado en **GoDaddy**, a nombre
+  del cliente. La renovación (anual) se hace **en GoDaddy**, no en Cloudflare
+  ni HostGator.
 - **Riesgo crítico:** si el dominio caduca, se cae todo (frontend, CMS y
-  correo). Verificar que la renovación automática esté activa en GoDaddy y que
-  la tarjeta asociada esté vigente.
+  correo).
+- **Verificado en vivo (2026-09-04)**, en `account.godaddy.com/subscriptions`:
+  renovación automática **activada** (fecha de próxima renovación 8/8/2027,
+  coincide con el vencimiento del registro) y método de pago (MasterCard
+  terminada en 5347) vigente hasta 6/2028 — **no vence antes** de la próxima
+  renovación. No hace falta ninguna acción.
 
 ### 4.5. Cadencia de mantenimiento y revisión post-lanzamiento *(a acordar)*
 
@@ -251,9 +259,16 @@ Basado en la verificación del 2026-09-04 (informe completo en
 - `/podcasts`, `/multimedia` y `/resenas` aparecían **en blanco**: ahora
   muestran un estado vacío honesto.
 
+**Resuelto (verificado en vivo, 2026-09-04):**
+
+- **GoDaddy es del cliente**, no del desarrollador — titular Luis Diego
+  Guillén. Renovación automática activada, tarjeta vigente hasta después del
+  próximo vencimiento (§4.4). No requiere ninguna acción.
+
 **Bloquea la entrega — requiere una persona:**
 
-- **Decisión de titularidad de cuentas** (§2) — la pieza principal.
+- **Decisión de titularidad de Cloudflare/GitHub/Turnstile** (§2) — sigue
+  bajo cuenta del desarrollador; GoDaddy ya no forma parte de este punto.
 - **Enviar los formularios desde un navegador real** y confirmar que el correo
   llega al buzón. Es la única prueba que descarta un `TURNSTILE_SECRET` mal
   configurado: ese fallo daría el mismo error que un token inválido y sería
@@ -262,8 +277,6 @@ Basado en la verificación del 2026-09-04 (informe completo en
   por HTTP sin cifrar, incluido `/contacto`, que recoge datos personales.
 - Cerrar en el CMS la **enumeración de usuarios** (`/wp-json/wp/v2/users`) y
   **XML-RPC**, que juntos abren una vía de fuerza bruta contra el login.
-- Confirmar en **GoDaddy** que la renovación automática del dominio está
-  encendida y el medio de pago vigente (vence 2027-08-08).
 - Completar los campos `(confirmar)` del inventario (§2) y los contactos de
   soporte (§7.2).
 - Decidir cómo se entrega al cliente el contenido de
@@ -310,7 +323,7 @@ Con cinco proveedores distintos, lo primero es **identificar cuál falla**. El
 |-----------|-----------|----------------------------------|---------|
 | Cloudflare | Frontend, DNS, KV, Turnstile | (completar) | dash.cloudflare.com → Support |
 | HostGator | WordPress / CMS, correo del relay | (completar) | Chat y tickets en el portal de HostGator |
-| GoDaddy | Registro y renovación del dominio | (completar) | Portal de GoDaddy |
+| GoDaddy | Registro y renovación del dominio | Cuenta del cliente (Luis Diego Guillén) | Portal de GoDaddy |
 | Microsoft 365 | Buzón `info@luisdiegoguillen.com` | (completar) | admin.microsoft.com |
 | GitHub | Código y despliegues | (completar) | — |
 
