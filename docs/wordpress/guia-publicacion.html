@@ -251,13 +251,23 @@
   .panel.warn {
     background: var(--surface);
     border: 1px solid var(--hairline);
-    border-left: 3px solid var(--accent-deep);
   }
   .panel h3 {
     font-size: 1.05rem;
     font-family: "Instrument Sans", sans-serif;
     font-weight: 600;
     margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel.warn h3::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-deep);
+    flex-shrink: 0;
   }
   .panel ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 0.94rem; }
   .panel li { margin-bottom: 8px; }
