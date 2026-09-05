@@ -2,6 +2,16 @@ import type { MiddlewareHandler } from 'astro'
 
 const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
 
+// Cabeceras de endurecimiento estaticas, sin riesgo de romper nada (no dependen
+// de un inventario de origenes de terceros como si lo necesitaria una CSP,
+// que por eso queda fuera de aqui — ver docs/plan-seo-posicionamiento.md).
+const SECURITY_HEADERS: [string, string][] = [
+  ['X-Content-Type-Options', 'nosniff'],
+  ['X-Frame-Options', 'SAMEORIGIN'],
+  ['Referrer-Policy', 'strict-origin-when-cross-origin'],
+  ['Permissions-Policy', 'camera=(), microphone=(), geolocation=()'],
+]
+
 /**
  * Colapsa renders concurrentes de la misma URL en una sola ejecución de
  * `next()` dentro de este isolate. Sin esto, una ráfaga de visitantes que
@@ -50,8 +60,13 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
     (async (): Promise<RenderedResponse> => {
       const response = await next()
       const contentType = response.headers.get('content-type') || ''
-      if (response.status === 200 && contentType.includes('text/html') && !response.headers.has('cache-control')) {
-        response.headers.set('cache-control', CACHE_CONTROL)
+      if (response.status === 200 && contentType.includes('text/html')) {
+        if (!response.headers.has('cache-control')) {
+          response.headers.set('cache-control', CACHE_CONTROL)
+        }
+        for (const [name, value] of SECURITY_HEADERS) {
+          if (!response.headers.has(name)) response.headers.set(name, value)
+        }
       }
       // Bufferiza el cuerpo una sola vez: varias peticiones concurrentes van a
       // construir su propio Response a partir de este mismo ArrayBuffer más
