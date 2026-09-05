@@ -145,14 +145,10 @@ wordpress-hostgator.txt
 *.md
 /docs/*
 
-!ENTREGA.md
 !HOSTING.md
 !DEPLOY_CLOUDFLARE.md
 !MIGRATION_ASTRO.md
-!BACKLOG_DESPLIEGUE.md
 !/docs/guia-wordpress-hostgator.md
-!/docs/verificacion-entrega-2026-09-04.md
-!/docs/plan-seo-posicionamiento.md
 !/docs/wordpress/
 !/docs/wordpress/**/*.md
 !/docs/superpowers/

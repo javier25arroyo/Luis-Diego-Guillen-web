@@ -1,0 +1,497 @@
+<title>Bitácora Editorial</title>
+<style>
+  :root {
+    --page: #F8F6F1;
+    --surface: #FFFFFF;
+    --surface-2: #F2EFE8;
+    --ink: #2A241D;
+    --ink-2: #6E6558;
+    --hairline: rgba(28, 26, 23, 0.14);
+    --hairline-soft: rgba(28, 26, 23, 0.08);
+    --accent: #9D5B37;
+    --accent-deep: #834829;
+    --accent-soft: #C0784E;
+    --accent-wash: rgba(157, 91, 55, 0.08);
+    --accent-wash-strong: rgba(157, 91, 55, 0.14);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #1C1A17;
+      --surface: #24211C;
+      --surface-2: #2A2620;
+      --ink: #F2EEE7;
+      --ink-2: #B7AE9E;
+      --hairline: rgba(242, 238, 231, 0.16);
+      --hairline-soft: rgba(242, 238, 231, 0.09);
+      --accent: #D4916A;
+      --accent-deep: #C0784E;
+      --accent-soft: #9D5B37;
+      --accent-wash: rgba(212, 145, 106, 0.12);
+      --accent-wash-strong: rgba(212, 145, 106, 0.2);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --page: #1C1A17;
+    --surface: #24211C;
+    --surface-2: #2A2620;
+    --ink: #F2EEE7;
+    --ink-2: #B7AE9E;
+    --hairline: rgba(242, 238, 231, 0.16);
+    --hairline-soft: rgba(242, 238, 231, 0.09);
+    --accent: #D4916A;
+    --accent-deep: #C0784E;
+    --accent-soft: #9D5B37;
+    --accent-wash: rgba(212, 145, 106, 0.12);
+    --accent-wash-strong: rgba(212, 145, 106, 0.2);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .sheet {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: clamp(28px, 6vw, 72px) clamp(18px, 5vw, 28px) 64px;
+  }
+
+  h1, h2, h3 {
+    font-family: "Newsreader", ui-serif, Georgia, serif;
+    font-weight: 500;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  a { color: var(--accent-deep); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* ---------- Masthead ---------- */
+  .masthead { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent-deep);
+  }
+  .masthead h1 {
+    font-size: clamp(2.1rem, 5vw, 2.9rem);
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  .masthead h1 em { font-style: italic; color: var(--accent-deep); }
+  .masthead p.lead {
+    max-width: 60ch;
+    color: var(--ink-2);
+    font-size: 1.05rem;
+  }
+
+  /* ---------- Quick facts ---------- */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    margin: 36px 0 48px;
+  }
+  .facts dl {
+    margin: 0;
+    padding: 18px 20px;
+    border-left: 1px solid var(--hairline-soft);
+  }
+  .facts dl:first-child { border-left: none; }
+  .facts dt {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+  .facts dd.mono { font-size: 0.92rem; word-break: break-word; }
+
+  /* ---------- Section headers ---------- */
+  section { margin-bottom: 56px; }
+  .section-head { margin-bottom: 22px; }
+  .section-head .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--accent-deep);
+    letter-spacing: 0.07em;
+  }
+  .section-head h2 {
+    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    margin: 4px 0 8px;
+  }
+  .section-head p { color: var(--ink-2); max-width: 62ch; margin: 0; }
+
+  /* ---------- Steps ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; position: relative; }
+  .steps li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 18px;
+    padding-bottom: 22px;
+    position: relative;
+  }
+  .steps li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--hairline);
+  }
+  .step-num {
+    font-family: "Newsreader", serif;
+    font-variant-numeric: tabular-nums;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    color: var(--accent-deep);
+    flex-shrink: 0;
+  }
+  .step-body p { margin: 6px 0 0; color: var(--ink-2); }
+  .step-body strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Content-type cards ---------- */
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 22px 22px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card .kicker {
+    display: inline-flex;
+    align-self: flex-start;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    background: var(--accent-wash);
+    padding: 4px 9px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+  }
+  .card h3 { font-size: 1.28rem; margin: 0 0 6px; }
+  .card .menu-path {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    margin: 0 0 12px;
+  }
+  .card .desc { color: var(--ink-2); font-size: 0.94rem; margin: 0 0 16px; }
+  .card .fields { list-style: none; margin: 0; padding-top: 14px; border-top: 1px solid var(--hairline-soft); }
+  .card .fields li {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    align-items: baseline;
+  }
+  .card .fields .dot { color: var(--accent); font-size: 1.1rem; line-height: 1; }
+  .card .fields .dot.optional { color: var(--hairline); }
+  .card .fields .field-name { font-weight: 600; }
+  .card .fields .field-hint { color: var(--ink-2); font-weight: 400; }
+
+  /* ---------- Two-column: practices / avoid ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .panel {
+    background: var(--surface-2);
+    border-radius: 3px;
+    padding: 22px 24px;
+  }
+  .panel.warn {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-left: 3px solid var(--accent-deep);
+  }
+  .panel h3 {
+    font-size: 1.05rem;
+    font-family: "Instrument Sans", sans-serif;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+  .panel ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 0.94rem; }
+  .panel li { margin-bottom: 8px; }
+  .panel li:last-child { margin-bottom: 0; }
+  .panel li strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Status pills ---------- */
+  .statuses { display: flex; flex-wrap: wrap; gap: 12px; }
+  .status {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 12px 16px;
+    flex: 1 1 220px;
+  }
+  .status .pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .status.draft .pill { background: var(--surface-2); color: var(--ink-2); }
+  .status.scheduled .pill { background: var(--accent-wash); color: var(--accent-deep); }
+  .status.live .pill { background: var(--accent); color: var(--surface); }
+  .status p { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
+
+  footer {
+    border-top: 1px solid var(--hairline);
+    padding-top: 24px;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .facts dl { border-left: none; border-top: 1px solid var(--hairline-soft); }
+    .facts dl:first-child { border-top: none; }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<div class="sheet">
+
+  <div class="masthead">
+    <div class="eyebrow">luisdiegoguillen.com · guía interna</div>
+    <h1>Bitácora <em>editorial</em></h1>
+    <p class="lead">Todo lo necesario para publicar contenido en el sitio: qué tipos existen, qué campos pide cada uno y qué conviene evitar. Pensada para quien va a cargar artículos, libros, podcasts o reseñas sin tocar código.</p>
+  </div>
+
+  <div class="facts">
+    <dl>
+      <dt>Panel de administración</dt>
+      <dd class="mono">cms.luisdiegoguillen.com/wp-admin</dd>
+    </dl>
+    <dl>
+      <dt>Rol recomendado</dt>
+      <dd>Editor <span style="color:var(--ink-2); font-weight:400;">— Administrator es solo para mantenimiento técnico</span></dd>
+    </dl>
+    <dl>
+      <dt>Tiempo hasta verse en público</dt>
+      <dd>Hasta 5 minutos <span style="color:var(--ink-2); font-weight:400;">(caché de borde)</span></dd>
+    </dl>
+  </div>
+
+  <section>
+    <div class="section-head">
+      <div class="num">01</div>
+      <h2>Cómo publicar, paso a paso</h2>
+      <p>El mismo recorrido sirve para los cinco tipos de contenido — solo cambia la ficha de campos del paso 5.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-num">1</span>
+        <div class="step-body"><strong>Entrá al panel</strong> con tu usuario y contraseña.<p>Es la misma dirección de arriba: <span class="mono">cms.luisdiegoguillen.com/wp-admin</span>.</p></div>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <div class="step-body"><strong>Elegí el tipo de contenido</strong> en el menú lateral.<p>Artículos, Publicaciones, Podcast, Multimedia o Reseñas.</p></div>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <div class="step-body"><strong>Hacé clic en "Añadir nuevo"</strong>.<p>Se abre un borrador en blanco, todavía no es visible para nadie.</p></div>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <div class="step-body"><strong>Escribí el título y el cuerpo</strong> del contenido.<p>El cuerpo se arma por bloques: párrafos, imágenes, citas.</p></div>
+      </li>
+      <li>
+        <span class="step-num">5</span>
+        <div class="step-body"><strong>Completá la ficha de campos</strong> específica de ese tipo.<p>Bajá hasta "Campos de&nbsp;…" — ver el detalle de cada tipo más abajo.</p></div>
+      </li>
+      <li>
+        <span class="step-num">6</span>
+        <div class="step-body"><strong>Subí una imagen destacada</strong>, horizontal y de buena resolución.<p>Es la que aparece en los listados y al compartir el enlace.</p></div>
+      </li>
+      <li>
+        <span class="step-num">7</span>
+        <div class="step-body"><strong>Guardá como borrador y revisá</strong> cómo se ve antes de publicar.</div>
+      </li>
+      <li>
+        <span class="step-num">8</span>
+        <div class="step-body"><strong>Publicá</strong> — o programá una fecha si preferís que salga más adelante.</div>
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="num">02</div>
+      <h2>Qué podés publicar</h2>
+      <p>Cinco tipos de contenido, cada uno con su propio menú y su propia ficha de campos.</p>
+    </div>
+    <div class="grid-cards">
+
+      <div class="card">
+        <span class="kicker">Editorial</span>
+        <h3>Artículos</h3>
+        <p class="menu-path">Menú lateral → Artículos → Añadir nuevo</p>
+        <p class="desc">Piezas de pensamiento propio — la sección de mayor movimiento del sitio.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— etiqueta visible en el listado</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Tiempo de lectura</span> <span class="field-hint">— ej. "8 minutos"</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Lecturas</span> <span class="field-hint">— contador, opcional</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Etiquetas</span> <span class="field-hint">— separadas por coma</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Catálogo</span>
+        <h3>Publicaciones</h3>
+        <p class="menu-path">Menú lateral → Publicaciones → Añadir nuevo</p>
+        <p class="desc">Libros, ensayos y colaboraciones — la ficha completa de cada obra.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría del catálogo</span> <span class="field-hint">— Novelas / Divulgación / Relatos / Ensayos / Colaboraciones</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Género</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Año</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Páginas</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Editorial</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Premios</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Contraportada</span> <span class="field-hint">— el texto principal de la ficha</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Reseña breve</span> <span class="field-hint">— una cita o comentario corto</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Audio</span>
+        <h3>Podcast</h3>
+        <p class="menu-path">Menú lateral → Podcast → Añadir nuevo</p>
+        <p class="desc">Episodios del proyecto — conversación y divulgación en formato oral.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Duración</span> <span class="field-hint">— ej. "42 min"</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Reproducciones</span> <span class="field-hint">— contador, opcional</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Resumen</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Video</span>
+        <h3>Multimedia</h3>
+        <p class="menu-path">Menú lateral → Multimedia → Añadir nuevo</p>
+        <p class="desc">Videos, entrevistas y otras piezas audiovisuales.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Duración</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Reproducciones</span> <span class="field-hint">— contador, opcional</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Resumen</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Prensa externa</span>
+        <h3>Reseñas</h3>
+        <p class="menu-path">Menú lateral → Reseñas → Añadir nuevo</p>
+        <p class="desc">Menciones de terceros sobre la obra — se registran, no se escriben acá.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Medio</span> <span class="field-hint">— la revista o medio que la publicó</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Fecha</span> <span class="field-hint">— en texto, como se va a mostrar</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Obra reseñada</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Enlace</span> <span class="field-hint">— link a la reseña original</span></span></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div class="num">03</div>
+      <h2>Estados de una entrada</h2>
+    </div>
+    <div class="statuses">
+      <div class="status draft"><span class="pill">Borrador</span><p>No aparece en el sitio público.</p></div>
+      <div class="status scheduled"><span class="pill">Programado</span><p>Aparece automáticamente en la fecha elegida.</p></div>
+      <div class="status live"><span class="pill">Publicado</span><p>Ya es visible para cualquier visitante.</p></div>
+    </div>
+  </section>
+
+  <section style="margin-bottom: 40px;">
+    <div class="split">
+      <div class="panel">
+        <h3>Buenas prácticas</h3>
+        <ul>
+          <li>No cambies el <strong>slug</strong> (la URL) de algo ya publicado — rompe los enlaces que ya circulan.</li>
+          <li>Resúmenes cortos y directos, sin repetir el título.</li>
+          <li>Optimizá las imágenes antes de subirlas: pesan menos y cargan más rápido.</li>
+          <li>Después de publicar, esperá los 5 minutos de caché antes de revisar la página pública.</li>
+        </ul>
+      </div>
+      <div class="panel warn">
+        <h3>Qué no tocar</h3>
+        <ul>
+          <li>Variables de entorno o configuración del <strong>frontend</strong>.</li>
+          <li>Slugs técnicos de la integración con el sitio.</li>
+          <li>Los archivos de código del repositorio.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Bitácora editorial · luisdiegoguillen.com</span>
+    <span>¿Algo no coincide con lo que ves en pantalla? Escribile a quien te entregó este sitio.</span>
+  </footer>
+
+</div>
