@@ -249,7 +249,7 @@ Basado en la verificación del 2026-09-04 (informe completo en
   correctamente** todos los caminos de abuso probados (captcha ausente,
   captcha inválido, CSRF, método incorrecto).
 
-**Corregido en código a raíz de la verificación (pendiente de desplegar):**
+**Corregido en código y desplegado (verificado en vivo, 2026-09-05):**
 
 - `© 1970` en el pie de todas las páginas (el reloj de Workers está congelado
   durante la carga del módulo; ahora se calcula por petición).
@@ -259,12 +259,21 @@ Basado en la verificación del 2026-09-04 (informe completo en
   contenido destacado no existe.
 - `/podcasts`, `/multimedia` y `/resenas` aparecían **en blanco**: ahora
   muestran un estado vacío honesto.
+- Cabeceras de endurecimiento (`X-Content-Type-Options`, `X-Frame-Options`,
+  `Referrer-Policy`, `Permissions-Policy`) en todas las respuestas HTML.
 
-**Resuelto (verificado en vivo, 2026-09-04):**
+**Resuelto (verificado en vivo, 2026-09-04/05):**
 
 - **GoDaddy es del cliente**, no del desarrollador — titular Luis Diego
   Guillén. Renovación automática activada, tarjeta vigente hasta después del
   próximo vencimiento (§4.4). No requiere ninguna acción.
+- **"Always Use HTTPS" activado en Cloudflare (2026-09-05).** Además de
+  cifrar todo el tráfico, corrigió un bug real encontrado en el repaso final:
+  `http://luisdiegoguillen.com` (apex sin `www`, sin cifrar) devolvía **403**
+  en vez de redirigir, porque el Worker solo tiene ruta para `www` y la
+  Redirect Rule del apex solo dispara con esquema `https`. Verificado con
+  `curl -L`: la cadena completa (`http` apex → `https` apex → `https www`)
+  ahora resuelve en 200.
 
 **Bloquea la entrega — requiere una persona:**
 
@@ -274,8 +283,6 @@ Basado en la verificación del 2026-09-04 (informe completo en
   llega al buzón. Es la única prueba que descarta un `TURNSTILE_SECRET` mal
   configurado: ese fallo daría el mismo error que un token inválido y sería
   invisible desde fuera, afectando a todos los usuarios.
-- Activar **"Always Use HTTPS"** en Cloudflare: hoy el sitio también responde
-  por HTTP sin cifrar, incluido `/contacto`, que recoge datos personales.
 - Cerrar en el CMS la **enumeración de usuarios** (`/wp-json/wp/v2/users`) y
   **XML-RPC**, que juntos abren una vía de fuerza bruta contra el login.
 - Completar los campos `(confirmar)` del inventario (§2) y los contactos de
@@ -286,7 +293,6 @@ Basado en la verificación del 2026-09-04 (informe completo en
   cliente publique solo (§3).
 - Acordar la cadencia de mantenimiento (§4.5) y hacer la publicación
   supervisada (§3).
-- Desplegar el fix de SEO de `BKL-08` y los arreglos de arriba.
 
 **Responsabilidad del cliente, después de la entrega:**
 
