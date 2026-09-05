@@ -222,6 +222,12 @@
     color: var(--ink-2);
     margin: 0 0 12px;
   }
+  .card .menu-path a, .facts a {
+    color: var(--accent-deep);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--accent-soft);
+  }
+  .card .menu-path a:hover, .facts a:hover { border-bottom-style: solid; }
   .card .desc { color: var(--ink-2); font-size: 0.94rem; margin: 0 0 16px; }
   .card .fields { list-style: none; margin: 0; padding-top: 14px; border-top: 1px solid var(--hairline-soft); }
   .card .fields li {
@@ -331,7 +337,11 @@
   <div class="facts">
     <dl>
       <dt>Panel de administración</dt>
-      <dd class="mono">cms.luisdiegoguillen.com/wp-admin</dd>
+      <dd class="mono"><a href="https://cms.luisdiegoguillen.com/wp-admin">cms.luisdiegoguillen.com/wp-admin</a></dd>
+    </dl>
+    <dl>
+      <dt>Sitio público</dt>
+      <dd class="mono"><a href="https://www.luisdiegoguillen.com/">luisdiegoguillen.com</a></dd>
     </dl>
     <dl>
       <dt>Rol recomendado</dt>
@@ -396,7 +406,7 @@
       <div class="card">
         <span class="kicker">Editorial</span>
         <h3>Artículos</h3>
-        <p class="menu-path">Menú lateral → Artículos → Añadir nuevo</p>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=articulo">Menú lateral → Artículos → Añadir nuevo</a></p>
         <p class="desc">Piezas de pensamiento propio — la sección de mayor movimiento del sitio.</p>
         <ul class="fields">
           <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— etiqueta visible en el listado</span></span></li>
@@ -409,7 +419,7 @@
       <div class="card">
         <span class="kicker">Catálogo</span>
         <h3>Publicaciones</h3>
-        <p class="menu-path">Menú lateral → Publicaciones → Añadir nuevo</p>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=publicacion">Menú lateral → Publicaciones → Añadir nuevo</a></p>
         <p class="desc">Libros, ensayos y colaboraciones — la ficha completa de cada obra.</p>
         <ul class="fields">
           <li><span class="dot">●</span><span><span class="field-name">Categoría del catálogo</span> <span class="field-hint">— Novelas / Divulgación / Relatos / Ensayos / Colaboraciones</span></span></li>
@@ -426,7 +436,7 @@
       <div class="card">
         <span class="kicker">Audio</span>
         <h3>Podcast</h3>
-        <p class="menu-path">Menú lateral → Podcast → Añadir nuevo</p>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=podcast">Menú lateral → Podcast → Añadir nuevo</a></p>
         <p class="desc">Episodios del proyecto — conversación y divulgación en formato oral.</p>
         <ul class="fields">
           <li><span class="dot">●</span><span><span class="field-name">Categoría</span></span></li>
@@ -439,7 +449,7 @@
       <div class="card">
         <span class="kicker">Video</span>
         <h3>Multimedia</h3>
-        <p class="menu-path">Menú lateral → Multimedia → Añadir nuevo</p>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=multimedia">Menú lateral → Multimedia → Añadir nuevo</a></p>
         <p class="desc">Videos, entrevistas y otras piezas audiovisuales.</p>
         <ul class="fields">
           <li><span class="dot">●</span><span><span class="field-name">Categoría</span></span></li>
@@ -452,7 +462,7 @@
       <div class="card">
         <span class="kicker">Prensa externa</span>
         <h3>Reseñas</h3>
-        <p class="menu-path">Menú lateral → Reseñas → Añadir nuevo</p>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=resena">Menú lateral → Reseñas → Añadir nuevo</a></p>
         <p class="desc">Menciones de terceros sobre la obra — se registran, no se escriben acá.</p>
         <ul class="fields">
           <li><span class="dot">●</span><span><span class="field-name">Medio</span> <span class="field-hint">— la revista o medio que la publicó</span></span></li>
