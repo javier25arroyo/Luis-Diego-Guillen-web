@@ -274,6 +274,16 @@ Basado en la verificación del 2026-09-04 (informe completo en
   Redirect Rule del apex solo dispara con esquema `https`. Verificado con
   `curl -L`: la cadena completa (`http` apex → `https` apex → `https www`)
   ahora resuelve en 200.
+- **Enumeración de usuarios y XML-RPC cerrados en el CMS (2026-09-05).**
+  Plugin propio `LDG CMS Hardening` (un solo archivo, sin dependencias
+  externas) instalado y activado en `wp-admin`: oculta el endpoint REST
+  `/wp/v2/users` (ahora 404) y desactiva XML-RPC (`wp.getUsersBlogs` y
+  similares devuelven "XML-RPC services are disabled on this site.", cierra
+  la vía de fuerza bruta). `system.listMethods` sigue respondiendo por
+  diseño de WordPress — es solo introspección, no autentica. Verificado que
+  el resto de la REST API (`/wp-json/`, CPTs) y el frontend siguen en 200;
+  el sitio headless nunca dependió de `wp/v2/users` ni de
+  `_embedded.author`.
 
 **Bloquea la entrega — requiere una persona:**
 
@@ -283,8 +293,6 @@ Basado en la verificación del 2026-09-04 (informe completo en
   llega al buzón. Es la única prueba que descarta un `TURNSTILE_SECRET` mal
   configurado: ese fallo daría el mismo error que un token inválido y sería
   invisible desde fuera, afectando a todos los usuarios.
-- Cerrar en el CMS la **enumeración de usuarios** (`/wp-json/wp/v2/users`) y
-  **XML-RPC**, que juntos abren una vía de fuerza bruta contra el login.
 - Completar los campos `(confirmar)` del inventario (§2) y los contactos de
   soporte (§7.2).
 - Decidir cómo se entrega al cliente el contenido de
