@@ -11,6 +11,10 @@ interface Props {
 
 const { pub, href, transitionName } = Astro.props
 const cover = pub.cover
+// Las portadas permanentes (ver PERMANENT_COVERS) tienen una variante -380
+// generada por scripts/optimizar-imagenes.mjs para esta grilla pequeña;
+// las de WordPress no, así que el srcset solo aplica a las locales.
+const coverThumb = cover?.startsWith('/images/') ? cover.replace(/\.webp$/, '-380.webp') : null
 ---
 
 <a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>
@@ -22,6 +26,8 @@ const cover = pub.cover
     {cover ? (
       <img
         src={withBase(cover)}
+        srcset={coverThumb ? `${withBase(coverThumb)} 380w, ${withBase(cover)} 800w` : undefined}
+        sizes={coverThumb ? '(min-width: 768px) 280px, 45vw' : undefined}
         alt={`Portada de «${pub.title}»`}
         loading="lazy"
         decoding="async"

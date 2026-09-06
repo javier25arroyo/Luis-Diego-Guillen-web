@@ -258,6 +258,8 @@ const heroFeaturedHref = heroFeatured
 </Layout>
 
 <script>
-  import { initSubscribeForms } from '../lib/contact-form.client'
-  document.addEventListener('astro:page-load', initSubscribeForms)
+  document.addEventListener('astro:page-load', async () => {
+    const { initSubscribeForms } = await import('../lib/contact-form.client')
+    initSubscribeForms()
+  })
 </script>
