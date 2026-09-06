@@ -2,12 +2,23 @@ export interface SchemaContext {
   origin: string
 }
 
+// `@id` estables: sin ellos cada bloque JSON-LD es un nodo suelto y Google no
+// puede fusionar las menciones del sitio en una sola entidad — que es justo lo
+// que hace falta para distinguir al autor de sus homónimos (hay al menos un
+// Luis Diego Guillén Jiménez, académico del mismo TEC, con ORCID y Wikidata
+// propios). Con `@id` + `publisher`, WebSite y Person quedan enlazados.
+export const personId = (origin: string) => `${origin}/#person`
+export const websiteId = (origin: string) => `${origin}/#website`
+
 export function websiteSchema(ctx: SchemaContext, name: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': websiteId(ctx.origin),
     name,
     url: ctx.origin,
+    publisher: { '@id': personId(ctx.origin) },
+    inLanguage: 'es',
   }
 }
 
@@ -17,20 +28,36 @@ export function personSchema(
     name: string;
     description: string;
     alternateName?: string;
-    jobTitle?: string;
+    jobTitle?: string | string[];
     sameAs?: string[];
     award?: string[];
     knowsAbout?: string[];
+    image?: string;
+    worksFor?: { name: string; url: string };
   },
 ) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
+    '@id': personId(ctx.origin),
     name: opts.name,
     ...(opts.alternateName ? { alternateName: opts.alternateName } : {}),
     description: opts.description,
     url: ctx.origin,
+    mainEntityOfPage: `${ctx.origin}/autor`,
+    ...(opts.image ? { image: `${ctx.origin}${opts.image}` } : {}),
     ...(opts.jobTitle ? { jobTitle: opts.jobTitle } : {}),
+    // El empleador va en `worksFor`, no en `sameAs`: `sameAs` es para páginas
+    // que hablan de ESTA persona, no para la portada de la institución.
+    ...(opts.worksFor
+      ? {
+          worksFor: {
+            '@type': 'CollegeOrUniversity',
+            name: opts.worksFor.name,
+            url: opts.worksFor.url,
+          },
+        }
+      : {}),
     ...(opts.sameAs ? { sameAs: opts.sameAs } : {}),
     ...(opts.award ? { award: opts.award } : {}),
     ...(opts.knowsAbout ? { knowsAbout: opts.knowsAbout } : {}),
