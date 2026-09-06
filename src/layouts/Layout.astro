@@ -38,7 +38,19 @@ const homeSchema = [
   websiteSchema({ origin }, site.siteName),
   personSchema(
     { origin },
-    { name: site.siteName, alternateName: SITE.legalName, description: site.roles },
+    {
+      name: site.siteName,
+      alternateName: SITE.legalName,
+      description: site.roles,
+      // `jobTitle` como lista de oficios reales, no la cadena decorativa con
+      // separadores que se usa para mostrar en pantalla.
+      jobTitle: SITE.roles.split(' · '),
+      image: SITE.image,
+      worksFor: SITE.worksFor,
+      sameAs: SITE.sameAs,
+      award: SITE.award,
+      knowsAbout: SITE.knowsAbout,
+    },
   ),
 ]
 

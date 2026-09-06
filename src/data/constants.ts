@@ -12,6 +12,33 @@ export const SITE = {
   tagline: 'Pensar la ciencia para comprender el mundo',
   email: 'info@luisdiegoguillen.com',
   license: 'Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International',
+  // Perfiles externos que hablan de ESTA persona, para que Google corrobore la
+  // entidad y la separe de sus homónimos (hay un Luis Diego Guillén Jiménez,
+  // académico del mismo TEC, con ORCID, Google Scholar y Wikidata propios).
+  //
+  // Cada URL de aquí se verificó a mano el 2026-09-05: debe resolver 200 y ser
+  // sobre él. Una URL rota o de otra persona es peor que no poner ninguna,
+  // porque ata la entidad a algo equivocado. Se retiraron dos que fallaban:
+  // un perfil de LinkedIn que devuelve 404 y la portada https://www.tec.ac.cr,
+  // que no es un perfil suyo sino la institución (ahora va en `worksFor`).
+  sameAs: [
+    'https://www.facebook.com/luisdiego.guillen',
+    'https://urukeditores.com/autores/luis-diego-guillen/',
+    'https://www.tec.ac.cr/luis-diego-guillen-martinez',
+  ],
+  // Empleador declarado por su perfil institucional del TEC (Departamento de
+  // Orientación y Psicología, Centro Académico de Alajuela).
+  worksFor: {
+    name: 'Instituto Tecnológico de Costa Rica',
+    url: 'https://www.tec.ac.cr',
+  },
+  // Retrato del autor ya presente en el repo; da a la entidad una imagen propia.
+  image: '/images/autor.webp',
+  award: [
+    'Premio Nacional de Literatura Aquileo J. Echeverría (2016)',
+    'Premio Bienal de la Academia Costarricense de la Lengua (2017)'
+  ],
+  knowsAbout: ['Psicología', 'Ciencia cognitiva', 'Divulgación científica', 'Alfabetización crítica', 'Pensamiento crítico'],
 }
 
 // Portadas de obras reales del autor: activos permanentes del sitio, no
