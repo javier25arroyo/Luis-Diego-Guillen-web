@@ -13,7 +13,15 @@ export function websiteSchema(ctx: SchemaContext, name: string) {
 
 export function personSchema(
   ctx: SchemaContext,
-  opts: { name: string; description: string; alternateName?: string },
+  opts: {
+    name: string;
+    description: string;
+    alternateName?: string;
+    jobTitle?: string;
+    sameAs?: string[];
+    award?: string[];
+    knowsAbout?: string[];
+  },
 ) {
   return {
     '@context': 'https://schema.org',
@@ -22,6 +30,10 @@ export function personSchema(
     ...(opts.alternateName ? { alternateName: opts.alternateName } : {}),
     description: opts.description,
     url: ctx.origin,
+    ...(opts.jobTitle ? { jobTitle: opts.jobTitle } : {}),
+    ...(opts.sameAs ? { sameAs: opts.sameAs } : {}),
+    ...(opts.award ? { award: opts.award } : {}),
+    ...(opts.knowsAbout ? { knowsAbout: opts.knowsAbout } : {}),
   }
 }
 

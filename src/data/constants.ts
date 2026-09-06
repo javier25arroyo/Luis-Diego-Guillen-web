@@ -12,6 +12,16 @@ export const SITE = {
   tagline: 'Pensar la ciencia para comprender el mundo',
   email: 'info@luisdiegoguillen.com',
   license: 'Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International',
+  // Enlaces a perfiles externos oficiales (Knowledge Graph)
+  sameAs: [
+    'https://cr.linkedin.com/in/luis-diego-guill%C3%A9n-mart%C3%ADnez-b0978923a',
+    'https://www.tec.ac.cr'
+  ],
+  award: [
+    'Premio Nacional de Literatura Aquileo J. Echeverría (2016)',
+    'Premio Bienal de la Academia Costarricense de la Lengua (2017)'
+  ],
+  knowsAbout: ['Psicología', 'Ciencia cognitiva', 'Divulgación científica', 'Alfabetización crítica', 'Pensamiento crítico'],
 }
 
 // Portadas de obras reales del autor: activos permanentes del sitio, no
