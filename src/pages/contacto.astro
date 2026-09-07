@@ -33,7 +33,7 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
       </div>
       <div class="mt-10 p-6 bg-surface-2 rounded-token border border-hair-soft">
         <Eyebrow class="mb-3">Convivencia</Eyebrow>
-        <p class="text-sm text-ink-2 leading-relaxed">{site.contact.policy}</p>
+        <p class="text-sm text-ink-2 leading-relaxed" set:html={emphasize(site.contact.policy)} />
       </div>
     </div>
     <div class="bg-surface border border-hair-soft rounded-token p-8 lg:p-10" data-contact-form>

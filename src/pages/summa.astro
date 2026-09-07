@@ -51,7 +51,7 @@ const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
               <h3 class="display-m mb-3 group-hover:text-accent" style="transition:color 200ms">
                 {s.title}
               </h3>
-              <p class="text-ink-2 leading-relaxed">{s.desc}</p>
+              <p class="text-ink-2 leading-relaxed" set:html={emphasize(s.desc)} />
             </a>
           </Reveal>
         ))
@@ -70,7 +70,7 @@ const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
                 <h4 class="display-s mb-2" style="font-size:1.1rem">
                   {s.title}
                 </h4>
-                <p class="text-ink-2 text-sm leading-relaxed">{s.desc}</p>
+                <p class="text-ink-2 text-sm leading-relaxed" set:html={emphasize(s.desc)} />
               </div>
             </Reveal>
           ))
