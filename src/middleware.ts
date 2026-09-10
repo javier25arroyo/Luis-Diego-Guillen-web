@@ -2,6 +2,15 @@ import type { MiddlewareHandler } from 'astro'
 
 const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
 
+/**
+ * Prefijos de spam inyectado en el WordPress anterior (obituarios, mugshots,
+ * directorios falsos) que Google todavía tiene indexados. La página ya
+ * responde 404 real, pero 410 (Gone) es una señal más fuerte de "no va a
+ * volver" y acelera que Google lo saque del índice — ver estudio de Search
+ * Console de sept. 2026.
+ */
+const DEAD_SPAM_PREFIXES = /^\/(NjjwNR|HjJ|ADWZu|x6646|4w2x7l)(\/|$)/
+
 // Cabeceras de endurecimiento estaticas, sin riesgo de romper nada (no dependen
 // de un inventario de origenes de terceros como si lo necesitaria una CSP,
 // que por eso queda fuera de aqui — ver docs/plan-seo-posicionamiento.md).
@@ -50,6 +59,14 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   const cache = (caches as unknown as { default: Cache }).default
 
   if (request.method !== 'GET') return next()
+
+  if (DEAD_SPAM_PREFIXES.test(new URL(request.url).pathname)) {
+    const response = await next()
+    if (response.status === 404) {
+      return new Response(response.body, { status: 410, statusText: 'Gone', headers: response.headers })
+    }
+    return response
+  }
 
   const cached = await cache.match(request)
   if (cached) return cached
