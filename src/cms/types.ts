@@ -26,6 +26,9 @@ export interface Publication {
   backcover: string
   review?: string
   cover?: string
+  // Dónde conseguir la obra (tienda o editorial). Sin valor, el botón
+  // "Obtener" abre un correo al autor.
+  buyUrl?: string
 }
 
 export interface Podcast {

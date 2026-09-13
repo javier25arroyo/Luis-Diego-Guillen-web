@@ -12,10 +12,15 @@ const { site } = Astro.props
 
 <div class="border-b border-hair-soft" style="background:var(--surface)">
   <div class="mx-auto flex items-center justify-between gap-4 h-10" style="max-width:1200px;padding-left:24px;padding-right:24px">
-    <div class="flex items-center gap-2 text-muted meta">
-      <Icon name="mail" size={13} />
+    <a
+      class="flex items-center gap-2 text-ink-2 transition-colors hover:text-ink"
+      style="font-family:var(--font-mono);font-size:13px"
+      href={`mailto:${site.email}`}
+      aria-label={`Escribir a ${site.email}`}
+    >
+      <Icon name="mail" size={15} />
       <span class="hidden sm:inline">{site.email}</span>
-    </div>
+    </a>
     <div class="flex items-center gap-4">
       <form action={withBase('/articulos')} method="get" class="hidden md:flex items-center gap-2 border border-hair rounded-token px-3 py-1" style="background:var(--page)">
         <button type="submit" aria-label="Buscar">
@@ -33,13 +38,13 @@ const { site } = Astro.props
       <button
         type="button"
         data-theme-toggle
-        aria-label="Cambiar tema"
+        aria-label="Cambiar a tema oscuro"
+        title="Cambiar a tema oscuro"
         class="text-muted transition-colors hover:text-ink"
         style="line-height:1;margin:-10px;padding:10px"
       >
+        <span data-icon="moon"><Icon name="moon" size={15} /></span>
         <span data-icon="sun" hidden><Icon name="sun" size={15} /></span>
-        <span data-icon="moon" hidden><Icon name="moon" size={15} /></span>
-        <span data-icon="spark"><Icon name="spark" size={15} /></span>
       </button>
       <span class="sr-only" role="status" aria-live="polite" data-theme-announce></span>
       <a class="nav-link" style="font-size:12px" href={withBase('/politica')}>Política del sitio</a>
@@ -49,28 +54,26 @@ const { site } = Astro.props
 </div>
 
 <script>
-  const ICON_FOR = { dark: 'moon', light: 'sun', system: 'spark' } as Record<string, string>
-  const SCHEME_LABEL = { dark: 'oscuro', light: 'claro', system: 'automático según el sistema' } as Record<string, string>
-
-  function updateToggles(scheme: string, announce = true) {
-    const icon = ICON_FOR[scheme] || 'spark'
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+  // El botón muestra el tema al que se va a cambiar (luna en claro, sol en
+  // oscuro), leído del data-theme ya resuelto por el script del <head>.
+  function updateToggles(announce = true) {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const label = `Cambiar a tema ${dark ? 'claro' : 'oscuro'}`
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
       btn.querySelectorAll<HTMLElement>('[data-icon]').forEach((span) => {
-        span.hidden = span.getAttribute('data-icon') !== icon
+        span.hidden = span.getAttribute('data-icon') !== (dark ? 'sun' : 'moon')
       })
-      ;(btn as HTMLElement).title = 'Tema: ' + scheme
+      btn.title = label
+      btn.setAttribute('aria-label', label)
     })
     if (announce) {
-      const label = SCHEME_LABEL[scheme] || 'automático según el sistema'
       document.querySelectorAll<HTMLElement>('[data-theme-announce]').forEach((el) => {
-        el.textContent = 'Tema: ' + label
+        el.textContent = `Tema: ${dark ? 'oscuro' : 'claro'}`
       })
     }
   }
 
-  const ldg = (window as any).__ldg
-  const initial = ldg && ldg.get ? ldg.get().colorScheme : 'system'
-  updateToggles(initial, false)
+  updateToggles(false)
 
   document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -78,7 +81,5 @@ const { site } = Astro.props
     })
   })
 
-  document.addEventListener('ldg-theme', (e) => {
-    updateToggles((e as CustomEvent).detail.colorScheme)
-  })
+  document.addEventListener('ldg-theme', () => updateToggles())
 </script>

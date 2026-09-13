@@ -57,6 +57,20 @@ export const PERMANENT_COVERS: Record<string, string> = {
 // activo (WordPress) no tenga esas entradas o esté inalcanzable.
 export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
 
+// Redes del bloque "Síganos" del pie. Misma regla que `sameAs`: solo URLs
+// verificadas a mano, y una red sin URL no se muestra (mejor ausente que un
+// enlace roto o a un homónimo). Pendientes de confirmar con el cliente los
+// perfiles de Instagram, Spotify, YouTube, X y LinkedIn; basta con completar
+// `url` para que aparezcan. `id` es también el nombre del ícono en Icon.astro.
+export const SOCIAL: { id: string; label: string; url: string }[] = [
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/luisdiego.guillen' },
+  { id: 'instagram', label: 'Instagram', url: '' },
+  { id: 'spotify', label: 'Spotify', url: '' },
+  { id: 'youtube', label: 'YouTube', url: '' },
+  { id: 'x', label: 'X', url: '' },
+  { id: 'linkedin', label: 'LinkedIn', url: '' },
+]
+
 export const NAV = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'autor', label: 'El autor' },

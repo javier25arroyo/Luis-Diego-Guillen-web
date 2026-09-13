@@ -10,6 +10,8 @@ export interface NewsItem {
   id: string
   date: string
   text: string
+  // Ruta interna ("/articulos/…") o URL externa; sin valor, la noticia es solo texto.
+  href?: string
 }
 
 export interface StatItem {
@@ -22,6 +24,7 @@ export interface SummaAreaItem {
   kind: 'entrada' | 'recurso'
   title: string
   desc: string
+  image?: string
 }
 
 export interface FooterLink {

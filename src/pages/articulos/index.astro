@@ -19,6 +19,10 @@ const filtered = needle
   : allArticles
 
 const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category)))]
+// `?cat=` preselecciona una categoría (enlaces desde las áreas de Summa); una
+// categoría que no existe se ignora en vez de dejar el listado vacío.
+const requestedCat = Astro.url.searchParams.get('cat') ?? ''
+const activeCat = requestedCat && cats.includes(requestedCat) ? requestedCat : 'Todos'
 ---
 
 <Layout
@@ -46,8 +50,8 @@ const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category))
     }
     <div class="flex flex-wrap gap-2.5">
       {
-        cats.map((c, i) => (
-          <button class:list={['chip', { 'chip-active': i === 0 }]} data-chip data-value={c === 'Todos' ? '__all__' : c}>
+        cats.map((c) => (
+          <button class:list={['chip', { 'chip-active': c === activeCat }]} data-chip data-value={c === 'Todos' ? '__all__' : c}>
             {c}
           </button>
         ))
@@ -55,7 +59,7 @@ const cats = ['Todos', ...Array.from(new Set(allArticles.map((a) => a.category))
     </div>
   </Section>
   <Section class="pb-12">
-    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid data-initial-filter={activeCat === 'Todos' ? undefined : activeCat}>
       {
         filtered.map((a, i) => (
           <Reveal delay={(i % 3) * 70} class="reveal-item" data-cat={a.category}>

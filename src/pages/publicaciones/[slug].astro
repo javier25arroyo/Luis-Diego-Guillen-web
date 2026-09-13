@@ -13,7 +13,7 @@ import { repository } from '../../cms'
 import { bookSchema } from '../../lib/schema'
 
 const { slug } = Astro.params
-const publications = await repository.getPublications()
+const [publications, site] = await Promise.all([repository.getPublications(), repository.getSiteContent()])
 const pub = publications.find((p) => p.slug === slug) ?? null
 const cover = pub?.cover
 
@@ -33,6 +33,12 @@ if (pub) {
   if (pub.pages) meta.push(['Páginas', pub.pages])
   if (pub.awards) meta.push(['Galardones', pub.awards])
 }
+
+// Botón "Obtener" al pie de la portada: enlace de compra si la obra lo tiene;
+// si no, un correo al autor con el título ya en el asunto.
+const buyHref = pub
+  ? pub.buyUrl || `mailto:${site.email}?subject=${encodeURIComponent(`Obtener «${pub.title}»`)}`
+  : undefined
 
 const seoDescription = pub
   ? (pub.backcover || `Obra de Luis Diego Guillén (${pub.genre}) publicada por ${pub.publisher}.`)
@@ -98,6 +104,13 @@ const bookLd = pub
                   />
                 )}
               </div>
+              <a
+                class="btn btn-primary w-full justify-center mt-5"
+                href={buyHref}
+                {...(pub.buyUrl ? { target: '_blank', rel: 'noopener' } : {})}
+              >
+                Obtener <Icon name={pub.buyUrl ? 'external' : 'mail'} size={16} />
+              </a>
             </div>
           </Reveal>
           <Reveal delay={120}>
