@@ -41,6 +41,11 @@ add_action('init', function () {
             'plural' => 'Reseñas',
             'icon' => 'dashicons-star-filled',
         ],
+        'summa' => [
+            'singular' => 'Entrada de Summa',
+            'plural' => 'Summa Scientiae',
+            'icon' => 'dashicons-lightbulb',
+        ],
     ];
 
     foreach ($cpts as $slug => $labels) {
@@ -130,6 +135,19 @@ add_action('acf/init', function () {
             ],
         ]);
     }
+
+    acf_add_local_field_group([
+        'key' => 'group_summa',
+        'title' => 'Campos de Entrada de Summa',
+        'show_in_rest' => 1,
+        'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'summa']]],
+        'fields' => [
+            ['key' => 'field_summa_category', 'name' => 'category', 'label' => 'Categoría', 'type' => 'text', 'required' => 1],
+            ['key' => 'field_summa_read_time', 'name' => 'read_time', 'label' => 'Tiempo de lectura', 'type' => 'text', 'required' => 1],
+            ['key' => 'field_summa_reads', 'name' => 'reads', 'label' => 'Lecturas', 'type' => 'number'],
+            ['key' => 'field_summa_tags', 'name' => 'tags', 'label' => 'Etiquetas (separadas por coma)', 'type' => 'text'],
+        ],
+    ]);
 
     acf_add_local_field_group([
         'key' => 'group_resena',
@@ -227,9 +245,8 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
             ['id' => 'summa_title', 'name' => 'Summa: título', 'type' => 'text'],
             ['id' => 'summa_intro', 'name' => 'Summa: intro', 'type' => 'textarea'],
             [
-                'id' => 'summa_areas', 'name' => 'Summa: áreas de pensamiento', 'type' => 'group', 'clone' => true, 'sort_clone' => true,
+                'id' => 'summa_areas', 'name' => 'Summa: recursos recomendados', 'type' => 'group', 'clone' => true, 'sort_clone' => true,
                 'fields' => [
-                    ['id' => 'kind', 'name' => 'Tipo', 'type' => 'select', 'options' => ['entrada' => 'Entrada', 'recurso' => 'Recurso'], 'std' => 'entrada'],
                     ['id' => 'title', 'name' => 'Título', 'type' => 'text'],
                     ['id' => 'desc', 'name' => 'Descripción', 'type' => 'textarea'],
                     ['id' => 'image', 'name' => 'Imagen (opcional, se muestra a la izquierda)', 'type' => 'single_image'],
