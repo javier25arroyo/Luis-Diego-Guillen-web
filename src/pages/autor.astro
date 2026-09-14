@@ -30,7 +30,7 @@ const site = await repository.getSiteContent()
           {site.author.portrait ? (
             <div class="relative mb-4">
               <div class="rounded-token overflow-hidden" style="aspect-ratio:3/4">
-                <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
+                <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} fetchpriority="high" class="w-full h-full object-cover" style="object-position:center" />
               </div>
               <Signature
                 class="absolute inset-x-0 mx-auto"

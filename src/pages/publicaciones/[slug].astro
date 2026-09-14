@@ -9,6 +9,7 @@ import PH from '../../components/PH.astro'
 import Reveal from '../../components/Reveal.astro'
 import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
+import Related from '../../components/Related.astro'
 import { repository } from '../../cms'
 import { bookSchema } from '../../lib/schema'
 
@@ -24,6 +25,12 @@ if (!pub) {
 const idx = pub ? publications.findIndex((p) => p.slug === pub.slug) : -1
 const prev = pub ? publications[(idx - 1 + publications.length) % publications.length] : null
 const next = pub ? publications[(idx + 1) % publications.length] : null
+const related = pub
+  ? publications
+      .filter((p) => p.id !== pub.id)
+      .slice(0, 3)
+      .map((p) => ({ slug: p.slug, category: p.genre, title: p.title }))
+  : []
 
 const meta: [string, string | number][] = []
 if (pub) {
@@ -54,6 +61,7 @@ const bookLd = pub
         path: `/publicaciones/${pub.slug}`,
         authorName: 'Luis Diego Guillén',
         publisher: pub.publisher,
+        image: cover,
       },
     )
   : null
@@ -66,6 +74,7 @@ const bookLd = pub
       ogTitle={pub.title}
       ogDescription={seoDescription}
       description={seoDescription}
+      {...(cover ? { ogImage: cover } : {})}
     >
       {bookLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
       <Section class="pt-14 pb-6">
@@ -93,6 +102,7 @@ const bookLd = pub
                     decoding="async"
                     width={652}
                     height={1024}
+                    fetchpriority="high"
                     class="w-full h-full object-cover"
                   />
                 ) : (
@@ -158,6 +168,9 @@ const bookLd = pub
           </div>
         </Section>
       )}
+      <Section class="pb-24">
+        <Related items={related} basePath="/publicaciones" />
+      </Section>
     </Layout>
   ) : (
     <Layout title="Publicación no encontrada — Luis Diego Guillén" description="La publicación que busca no existe o fue movida." noindex>
