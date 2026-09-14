@@ -1,4 +1,4 @@
-import type { Article, Multimedia, Podcast, PubCategory, Publication, Review } from '../types'
+import type { Article, Multimedia, Podcast, PubCategory, Publication, Review, SummaEntry } from '../types'
 import type { ContentRepository } from '../repository'
 import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
 import {
@@ -108,6 +108,14 @@ export class WordPressAdapter implements ContentRepository {
 
   async getReviews(): Promise<Review[]> {
     return this.getCollection<WordPressPost<WordPressReviewAcf>, Review>('resena', mapWordPressReview)
+  }
+
+  async getSummaEntries(): Promise<SummaEntry[]> {
+    return this.getCollection<WordPressPost<WordPressArticleAcf>, SummaEntry>('summa', mapWordPressArticle)
+  }
+
+  async getSummaEntry(slug: string): Promise<SummaEntry | null> {
+    return this.getSingle<WordPressPost<WordPressArticleAcf>, SummaEntry>('summa', slug, mapWordPressArticle)
   }
 
   private async getCollection<TPost, TResult>(postType: string, mapper: Mapper<TPost, TResult>): Promise<TResult[]> {
