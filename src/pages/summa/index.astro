@@ -1,18 +1,18 @@
 ---
-import { withBase } from '../lib/base'
-import Layout from '../layouts/Layout.astro'
-import Section from '../components/Section.astro'
-import Breadcrumb from '../components/Breadcrumb.astro'
-import Eyebrow from '../components/Eyebrow.astro'
-import Icon from '../components/Icon.astro'
-import PH from '../components/PH.astro'
-import Reveal from '../components/Reveal.astro'
-import { repository } from '../cms'
-import { emphasize } from '../lib/emphasis'
+import { withBase } from '../../lib/base'
+import Layout from '../../layouts/Layout.astro'
+import Section from '../../components/Section.astro'
+import Breadcrumb from '../../components/Breadcrumb.astro'
+import Eyebrow from '../../components/Eyebrow.astro'
+import Icon from '../../components/Icon.astro'
+import PH from '../../components/PH.astro'
+import Reveal from '../../components/Reveal.astro'
+import { repository } from '../../cms'
+import { emphasize } from '../../lib/emphasis'
 
 const site = await repository.getSiteContent()
-const entradas = site.summa.areas.filter((s) => s.kind === 'entrada')
-const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
+const entradas = await repository.getSummaEntries()
+const recursos = site.summa.areas
 ---
 
 <Layout
@@ -41,29 +41,16 @@ const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
   </div>
   <Section class="py-16">
     <Eyebrow class="mb-8">Áreas de pensamiento</Eyebrow>
-    <div class="grid lg:grid-cols-2 gap-7">
+    {entradas.length === 0 && <p class="text-ink-2">Aún no hay entradas publicadas.</p>}
+    <div class="grid lg:grid-cols-2 gap-7" data-list-grid>
       {
         entradas.map((s, i) => (
-          <Reveal delay={i * 70}>
-            {/* Cada área abre Artículos ya filtrado por su categoría (las
-            categorías de artículo usan los mismos títulos). Imagen a la
-            izquierda, a pedido del cliente; placeholder mientras no se cargue. */}
+          <Reveal delay={i * 70} class="reveal-item">
             <a
               class="card rounded-token p-5 sm:p-6 text-left w-full group grid grid-cols-[88px_1fr] sm:grid-cols-[132px_1fr] gap-5 sm:gap-6 items-start"
-              href={withBase(`/articulos?cat=${encodeURIComponent(s.title)}`)}
+              href={withBase(`/summa/${s.slug}`)}
             >
-              {s.image ? (
-                <img
-                  src={withBase(s.image)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full rounded-token object-cover"
-                  style="aspect-ratio:4/5"
-                />
-              ) : (
-                <PH label="imagen" ratio="4/5" />
-              )}
+              <PH label="imagen" ratio="4/5" />
               <div class="min-w-0">
                 <span class="meta text-accent block mb-4">
                   0{i + 1} · Entrada
@@ -71,13 +58,14 @@ const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
                 <h3 class="display-m mb-3 group-hover:text-accent" style="transition:color 200ms">
                   {s.title}
                 </h3>
-                <p class="text-ink-2 leading-relaxed" set:html={emphasize(s.desc)} />
+                <p class="text-ink-2 leading-relaxed">{s.excerpt}</p>
               </div>
             </a>
           </Reveal>
         ))
       }
     </div>
+    <div data-pager></div>
   </Section>
   <div style="background:var(--surface)" class="border-y border-hair-soft">
     <Section class="py-16">
@@ -100,3 +88,15 @@ const recursos = site.summa.areas.filter((s) => s.kind === 'recurso')
     </Section>
   </div>
 </Layout>
+
+<script>
+  import { setupList } from '../../lib/list-controls'
+  document.addEventListener('astro:page-load', () => {
+    setupList({
+      gridSel: '[data-list-grid]',
+      itemSel: '.reveal-item',
+      pageSize: 6,
+      pagerSel: '[data-pager]',
+    })
+  })
+</script>
