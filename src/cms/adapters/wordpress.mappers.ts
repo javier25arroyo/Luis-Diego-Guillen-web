@@ -106,7 +106,6 @@ function mapStatItem(item: WordPressSiteStatItem, index: number) {
 function mapSummaAreaItem(item: WordPressSiteAreaItem, index: number) {
   return {
     id: item.id?.trim() || `summa-${index}`,
-    kind: item.kind ?? 'entrada',
     title: item.title?.trim() || '',
     desc: item.desc?.trim() || '',
     image: optionalString(item.image),

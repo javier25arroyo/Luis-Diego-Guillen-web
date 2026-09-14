@@ -17,6 +17,7 @@ WordPress funciona como CMS headless. El cliente administra el contenido en Word
 | `podcast` | `podcast` | Episodios de podcast |
 | `multimedia` | `multimedia` | Videos, entrevistas y otros recursos audiovisuales |
 | `resena` | `resena` | Reseñas externas |
+| `summa` | `summa` | Entradas propias de Summa Scientiae |
 
 Cada CPT debe tener `show_in_rest=true`.
 
@@ -90,6 +91,18 @@ Valores válidos de `cat`:
 | `about` | Text | Sí | Obra reseñada |
 | `url` | URL | Sí | Enlace externo |
 
+### `summa`
+
+| Field name | Type | Required | Uso |
+| --- | --- | --- | --- |
+| `category` | Text | Sí | Categoría visible en listado y detalle |
+| `read_time` | Text | Sí | Tiempo de lectura |
+| `reads` | Number | No | Contador de lecturas |
+| `tags` | Text o repeater | No | Etiquetas de la entrada |
+
+Título, slug, extracto y contenido usan los campos nativos de WordPress
+(mismo criterio que `articulo`).
+
 ## Campos ACF de la página de ajustes del sitio
 
 Estos campos alimentan la portada, el autor, Summa, el pie de página y el contacto.
@@ -132,7 +145,7 @@ Estos campos alimentan la portada, el autor, Summa, el pie de página y el conta
 | `summa_eyebrow` | Text | No | Eyebrow de Summa |
 | `summa_title` | Text | No | Título de Summa |
 | `summa_intro` | Textarea | No | Introducción de Summa |
-| `summa_areas` | Repeater | No | Áreas de pensamiento (`kind`, `title`, `desc`, `image` opcional a la izquierda de la tarjeta) |
+| `summa_areas` | Repeater | No | Recursos recomendados (`title`, `desc`, `image` opcional a la izquierda de la tarjeta) |
 | `summa_resources_title` | Text | No | Título de recursos |
 | `footer_eyebrow` | Text | No | Eyebrow del pie |
 | `footer_summary` | Textarea | No | Resumen del sitio en el pie |

@@ -71,7 +71,7 @@ describe('WordPressAdapter', () => {
             summa_eyebrow: 'Summa',
             summa_title: 'Summa editable',
             summa_intro: 'Intro editable',
-            summa_areas: [{ id: 's1', kind: 'entrada', title: 'Area', desc: 'Desc' }],
+            summa_areas: [{ id: 's1', title: 'Area', desc: 'Desc' }],
             summa_resources_title: 'Recursos',
             footer_eyebrow: 'Pie',
             footer_summary: 'Resumen',

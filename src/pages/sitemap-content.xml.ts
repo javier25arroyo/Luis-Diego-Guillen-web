@@ -20,11 +20,12 @@ function urlEntry(origin: string, path: string, lastmod?: string): string {
 export const GET: APIRoute = async ({ site }) => {
   const origin = site?.origin ?? 'https://www.luisdiegoguillen.com'
 
-  const [articles, publications, podcasts, multimedia] = await Promise.all([
+  const [articles, publications, podcasts, multimedia, summaEntries] = await Promise.all([
     repository.getArticles(),
     repository.getPublications(),
     repository.getPodcasts(),
     repository.getMultimedia(),
+    repository.getSummaEntries(),
   ])
 
   const entries = [
@@ -32,6 +33,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...publications.map((p) => urlEntry(origin, `/publicaciones/${p.slug}`)),
     ...podcasts.map((p) => urlEntry(origin, `/podcasts/${p.slug}`, p.date)),
     ...multimedia.map((m) => urlEntry(origin, `/multimedia/${m.slug}`, m.date)),
+    ...summaEntries.map((s) => urlEntry(origin, `/summa/${s.slug}`, s.date)),
   ]
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`

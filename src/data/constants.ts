@@ -94,15 +94,14 @@ export const NEWS: { id: string; date: string; text: string }[] = []
 
 export const STATS: { value: string; label: string }[] = []
 
+// Las 4 "entradas" que vivían aquí (kind: 'entrada') se movieron al CPT
+// `summa` — ver docs/superpowers/specs/2026-09-13-summa-scientiae-cpt-design.md.
+// Este repetidor ahora es solo recursos externos.
 export const SUMMA_AREAS = [
-  { id: 's1', kind: 'entrada', title: 'El espíritu de la ciencia', desc: 'Qué es la ciencia como forma de conocimiento, su método y su actitud ante el mundo.' },
-  { id: 's2', kind: 'entrada', title: 'Comprendiendo la gran familia humana', desc: 'Evolución, antropología y la unidad de nuestra especie en su diversidad.' },
-  { id: 's3', kind: 'entrada', title: 'Ciencia, cultura y sociedad', desc: 'El papel de la ciencia en la vida pública, la democracia y la toma de decisiones.' },
-  { id: 's4', kind: 'entrada', title: 'Psicología y cognición', desc: 'Cómo conocemos, recordamos, decidimos y nos equivocamos.' },
-  { id: 's5', kind: 'recurso', title: 'Biblioteca de la ciencia', desc: 'Lecturas recomendadas y comentadas para profundizar.' },
-  { id: 's6', kind: 'recurso', title: 'Para comprender mejor la ciencia', desc: 'Guías, glosarios y herramientas de pensamiento crítico.' },
-  { id: 's7', kind: 'recurso', title: 'Acceso abierto al conocimiento', desc: 'Recursos de acceso libre y enlaces a fuentes confiables.' },
-  { id: 's8', kind: 'recurso', title: 'La ciencia en imágenes y relatos', desc: 'Divulgación a través de lo visual y lo narrativo.' },
+  { id: 's5', title: 'Biblioteca de la ciencia', desc: 'Lecturas recomendadas y comentadas para profundizar.' },
+  { id: 's6', title: 'Para comprender mejor la ciencia', desc: 'Guías, glosarios y herramientas de pensamiento crítico.' },
+  { id: 's7', title: 'Acceso abierto al conocimiento', desc: 'Recursos de acceso libre y enlaces a fuentes confiables.' },
+  { id: 's8', title: 'La ciencia en imágenes y relatos', desc: 'Divulgación a través de lo visual y lo narrativo.' },
 ]
 
 export const PUB_CATEGORIES = [

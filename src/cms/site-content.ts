@@ -21,7 +21,6 @@ export interface StatItem {
 
 export interface SummaAreaItem {
   id: string
-  kind: 'entrada' | 'recurso'
   title: string
   desc: string
   image?: string
@@ -160,10 +159,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     title: 'Summa _Scientiae_',
     intro:
       'Un proyecto de divulgación y alfabetización científica orientado a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para tomar decisiones informadas.',
-    areas: SUMMA_AREAS.map((area) => ({
-      ...area,
-      kind: area.kind as 'entrada' | 'recurso',
-    })),
+    areas: SUMMA_AREAS,
     resourcesTitle: 'Recursos y bibliotecas',
   },
   footer: {
