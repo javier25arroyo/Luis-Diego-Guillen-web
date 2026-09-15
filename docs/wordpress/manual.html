@@ -1,0 +1,1242 @@
+<!doctype html>
+<!--
+  Fuente de /Manual.pdf (Bitácora editorial, guía del cliente para WordPress).
+  Regenerar el PDF (Windows, necesita conexión para Google Fonts):
+    & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=15000 --print-to-pdf="Manual.pdf" "file:///D:/GitHub/Trabajo.Freelance/WebSite - Diego/docs/wordpress/manual.html"
+  Campos y etiquetas: wordpress-config/mu-plugins/site-content.php.
+  Tamaños de imagen: proporciones de los componentes (ContentCard 16/10, detalle 21/9, BookCard 2/3, Summa 4/5).
+-->
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}img{max-width:100%}</style>
+<title>Bitácora Editorial</title>
+<style>
+  :root {
+    --page: #F8F6F1;
+    --surface: #FFFFFF;
+    --surface-2: #F2EFE8;
+    --ink: #2A241D;
+    --ink-2: #6E6558;
+    --hairline: rgba(28, 26, 23, 0.14);
+    --hairline-soft: rgba(28, 26, 23, 0.08);
+    --accent: #9D5B37;
+    --accent-deep: #834829;
+    --accent-soft: #C0784E;
+    --accent-wash: rgba(157, 91, 55, 0.08);
+    --accent-wash-strong: rgba(157, 91, 55, 0.14);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .sheet {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: clamp(28px, 6vw, 72px) clamp(18px, 5vw, 28px) 64px;
+  }
+
+  h1, h2, h3 {
+    font-family: "Newsreader", ui-serif, Georgia, serif;
+    font-weight: 500;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  a { color: var(--accent-deep); }
+
+  /* ---------- Masthead ---------- */
+  .masthead { margin-bottom: 40px; }
+  .eyebrow {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent-deep);
+  }
+  .masthead h1 {
+    font-size: clamp(2.1rem, 5vw, 2.9rem);
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+  }
+  .masthead h1 em { font-style: italic; color: var(--accent-deep); }
+  .masthead p.lead {
+    max-width: 60ch;
+    color: var(--ink-2);
+    font-size: 1.05rem;
+  }
+
+  /* ---------- Quick facts ---------- */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    margin: 36px 0 48px;
+  }
+  .facts dl {
+    margin: 0;
+    padding: 18px 20px;
+    border-left: 1px solid var(--hairline-soft);
+  }
+  .facts dl:nth-child(3n+1) { border-left: none; }
+  .facts dl:nth-child(n+4) { border-top: 1px solid var(--hairline-soft); }
+  .facts dt {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 6px;
+  }
+  .facts dd {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 500;
+  }
+  .facts dd.mono { font-size: 0.92rem; word-break: break-word; }
+  .facts dd .soft { color: var(--ink-2); font-weight: 400; }
+
+  /* ---------- Section headers ---------- */
+  section { margin-bottom: 56px; }
+  .section-head { margin-bottom: 22px; }
+  .section-head .num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.72rem;
+    color: var(--accent-deep);
+    letter-spacing: 0.07em;
+  }
+  .section-head h2 {
+    font-size: clamp(1.5rem, 3vw, 1.85rem);
+    margin: 4px 0 8px;
+  }
+  .section-head p { color: var(--ink-2); max-width: 62ch; margin: 0; }
+  .section-head p strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Steps ---------- */
+  .steps { list-style: none; margin: 0; padding: 0; position: relative; }
+  .steps li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 18px;
+    padding-bottom: 22px;
+    position: relative;
+  }
+  .steps li:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--hairline);
+  }
+  .step-num {
+    font-family: "Newsreader", serif;
+    font-variant-numeric: tabular-nums;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    color: var(--accent-deep);
+    flex-shrink: 0;
+  }
+  .step-body p { margin: 6px 0 0; color: var(--ink-2); }
+  .step-body strong { color: var(--ink); font-weight: 600; }
+
+  /* Pasos compactos (preparar imágenes, subir) */
+  .mini-steps { margin: 0; padding-left: 22px; color: var(--ink-2); font-size: 0.93rem; }
+  .mini-steps li { margin-bottom: 7px; padding-left: 4px; }
+  .mini-steps li::marker { font-family: "Newsreader", serif; color: var(--accent-deep); }
+  .mini-steps strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Content-type cards ---------- */
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 22px 22px 20px;
+    display: flex;
+    flex-direction: column;
+  }
+  .card .kicker {
+    display: inline-flex;
+    align-self: flex-start;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    background: var(--accent-wash);
+    padding: 4px 9px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+  }
+  .card h3 { font-size: 1.28rem; margin: 0 0 6px; }
+  .card .menu-path {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    margin: 0 0 12px;
+  }
+  .card .menu-path a, .facts a {
+    color: var(--accent-deep);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--accent-soft);
+  }
+  .card .desc { color: var(--ink-2); font-size: 0.94rem; margin: 0 0 16px; }
+  .card .fields { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--hairline-soft); }
+  .card .fields li {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    align-items: baseline;
+  }
+  .card .fields .dot { color: var(--accent); font-size: 1.1rem; line-height: 1; }
+  .card .fields .dot.optional { color: var(--hairline); }
+  .card .fields .field-name { font-weight: 600; }
+  .card .fields .field-hint { color: var(--ink-2); font-weight: 400; }
+  .card .note {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--hairline-soft);
+    font-size: 0.82rem;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Reglas (sección 01) ---------- */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rule {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 18px 20px;
+  }
+  .rule .rule-num {
+    font-family: "Newsreader", serif;
+    font-size: 1.4rem;
+    line-height: 1;
+    color: var(--accent-deep);
+  }
+  .rule h3 {
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin: 8px 0 6px;
+  }
+  .rule p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+
+  /* ---------- Subtítulos y listas simples ---------- */
+  .block { margin-bottom: 26px; }
+  .block:last-child { margin-bottom: 0; }
+  .block > h3, .sub-h {
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .block > p.hint {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    max-width: 64ch;
+  }
+  ul.plain { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 0.93rem; }
+  ul.plain li { margin-bottom: 7px; }
+  ul.plain li:last-child { margin-bottom: 0; }
+  ul.plain strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Tablas ---------- */
+  .tbl {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    font-size: 0.88rem;
+  }
+  .tbl th {
+    text-align: left;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.64rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--surface-2);
+    padding: 9px 12px;
+  }
+  .tbl td {
+    padding: 9px 12px;
+    border-top: 1px solid var(--hairline-soft);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+  .tbl td:first-child, .tbl td strong { color: var(--ink); }
+  .tbl td strong { font-weight: 600; }
+  .tbl code, .panel li code, .rules-list code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.8rem;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    padding: 1px 5px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* ---------- Commands ---------- */
+  .cmd-group { margin-bottom: 30px; }
+  .cmd-group:last-child { margin-bottom: 0; }
+  .cmd-group > h3 {
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .cmd-group > p.hint {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+    max-width: 62ch;
+  }
+  .cmd-list { display: flex; flex-direction: column; gap: 1px; background: var(--hairline-soft); border: 1px solid var(--hairline); border-radius: 3px; overflow: hidden; }
+  .cmd-row {
+    display: grid;
+    grid-template-columns: minmax(140px, 210px) 1fr;
+    gap: 16px;
+    align-items: baseline;
+    padding: 11px 16px;
+    background: var(--surface);
+    font-size: 0.92rem;
+  }
+  .cmd-row .keys { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  kbd {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.78rem;
+    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    padding: 3px 7px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  kbd.lit { background: var(--accent-wash); border-color: var(--accent-soft); color: var(--accent-deep); }
+  .cmd-row .plus { color: var(--ink-2); font-size: 0.78rem; }
+  .cmd-row .what { color: var(--ink-2); }
+  .cmd-row .what strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Support matrix ---------- */
+  .matrix { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+  .matrix-col {
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 20px 22px;
+    background: var(--surface);
+  }
+  .matrix-col.unstyled { background: var(--surface-2); border-style: dashed; }
+  .matrix-col h3 {
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin: 0 0 3px;
+  }
+  .matrix-col > p.sub { margin: 0 0 14px; font-size: 0.86rem; color: var(--ink-2); }
+  .matrix-col ul { list-style: none; margin: 0; padding: 0; }
+  .matrix-col li {
+    display: grid;
+    grid-template-columns: 15px 1fr;
+    gap: 9px;
+    padding: 7px 0;
+    font-size: 0.9rem;
+    border-top: 1px solid var(--hairline-soft);
+    align-items: baseline;
+  }
+  .matrix-col li:first-of-type { border-top: none; }
+  .matrix-col .mark { color: var(--accent); font-size: 1rem; line-height: 1; }
+  .matrix-col.unstyled .mark { color: var(--ink-2); opacity: 0.55; }
+  .matrix-col li b { font-weight: 600; color: var(--ink); }
+  .matrix-col li span.note { color: var(--ink-2); }
+
+  /* ---------- Convention callout ---------- */
+  .convention {
+    border: 1px solid var(--accent-soft);
+    border-radius: 3px;
+    background: var(--accent-wash);
+    padding: 22px 24px;
+    margin-top: 22px;
+  }
+  .convention h3 {
+    font-family: "Instrument Sans", sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .convention h3::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-deep);
+    flex-shrink: 0;
+  }
+  .convention p { margin: 0 0 12px; color: var(--ink-2); font-size: 0.93rem; max-width: 64ch; }
+  .convention p:last-child { margin-bottom: 0; }
+  .convention p strong, .convention li strong { color: var(--ink); font-weight: 600; }
+  .convention code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.85rem;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    padding: 2px 6px;
+    color: var(--ink);
+  }
+  .convention .example {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 12px 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.84rem;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+  .convention .example em { color: var(--accent-deep); font-style: italic; }
+
+  /* ---------- Zona segura ---------- */
+  .zone {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 24px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 18px 20px;
+    margin-top: 12px;
+  }
+  .zone svg { display: block; width: 100%; height: auto; }
+  .legend { list-style: none; margin: 0; padding: 0; font-size: 0.86rem; color: var(--ink-2); }
+  .legend li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 5px 0; align-items: center; }
+  .legend .sw { width: 22px; height: 0; border-top: 2px solid; }
+  .legend .sw.box { height: 12px; border: 1.5px solid var(--accent-deep); background: var(--accent-wash-strong); }
+
+  /* ---------- Two-column: practices / avoid ---------- */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .panel {
+    background: var(--surface-2);
+    border-radius: 3px;
+    padding: 22px 24px;
+  }
+  .panel.warn {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+  }
+  .panel h3 {
+    font-size: 1.05rem;
+    font-family: "Instrument Sans", sans-serif;
+    font-weight: 600;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .panel.warn h3::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-deep);
+    flex-shrink: 0;
+  }
+  .panel ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 0.94rem; }
+  .panel li { margin-bottom: 8px; }
+  .panel li:last-child { margin-bottom: 0; }
+  .panel li strong { color: var(--ink); font-weight: 600; }
+
+  /* ---------- Status pills ---------- */
+  .statuses { display: flex; flex-wrap: wrap; gap: 12px; }
+  .status {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: 3px;
+    padding: 12px 16px;
+    flex: 1 1 240px;
+  }
+  .status .pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .status.draft .pill { background: var(--surface-2); color: var(--ink-2); }
+  .status.scheduled .pill { background: var(--accent-wash); color: var(--accent-deep); }
+  .status.live .pill { background: var(--accent); color: var(--surface); }
+  .status.private .pill { background: var(--surface); color: var(--ink-2); border: 1px dashed var(--hairline); }
+  .status p { margin: 0; font-size: 0.88rem; color: var(--ink-2); }
+
+  /* ---------- Lista de control ---------- */
+  .checklist { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--hairline); border-radius: 3px; }
+  .checklist li {
+    position: relative;
+    padding: 6px 18px 6px 48px;
+    border-top: 1px solid var(--hairline-soft);
+    font-size: 0.9rem;
+  }
+  .checklist li:first-child { border-top: none; }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 11px;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--ink-2);
+    border-radius: 2px;
+  }
+
+  footer {
+    border-top: 1px solid var(--hairline);
+    padding-top: 24px;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* --- Ajustes solo para impresion --- */
+  @page { size: Letter; margin: 14mm 13mm 15mm; }
+  html, body { background: #FFFFFF !important; }
+  .sheet { max-width: none; padding: 0 !important; }
+
+  /* Nada se parte por la mitad */
+  section, .card, .matrix-col, .panel, .convention, .cmd-group, .status, .rule, .zone { break-inside: avoid; }
+  .cmd-list, .cmd-row, .steps li, .facts dl, .tbl tr, .checklist li { break-inside: avoid; }
+  section.long { break-inside: auto; }
+  h1, h2, h3 { break-after: avoid; }
+  .section-head { break-after: avoid; break-inside: avoid; }
+
+  /* Secciones que arrancan en pagina nueva */
+  .new-page { break-before: page; }
+
+  a { text-decoration: none; }
+
+  /* Grillas mas compactas en papel */
+  .grid-cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .matrix { gap: 12px; }
+  .split { gap: 14px; }
+  section { margin-bottom: 34px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="masthead">
+    <div class="eyebrow">luisdiegoguillen.com · guía interna</div>
+    <h1>Bitácora <em>editorial</em></h1>
+    <p class="lead">Todo lo necesario para publicar contenido en el sitio: cómo funciona, qué tipos existen, qué campos pide cada uno, qué comandos tiene el editor, qué tamaño deben tener las imágenes y qué conviene evitar. Pensada para quien carga artículos, libros, podcasts o reseñas desde una computadora con Windows 11, sin tocar código.</p>
+  </div>
+
+  <div class="facts">
+    <dl>
+      <dt>Panel de administración</dt>
+      <dd class="mono"><a href="https://cms.luisdiegoguillen.com/wp-admin">cms.luisdiegoguillen.com/wp-admin</a></dd>
+    </dl>
+    <dl>
+      <dt>Sitio público</dt>
+      <dd class="mono"><a href="https://www.luisdiegoguillen.com/">luisdiegoguillen.com</a></dd>
+    </dl>
+    <dl>
+      <dt>Rol recomendado</dt>
+      <dd>Editor <span class="soft">— Administrator es solo para mantenimiento técnico</span></dd>
+    </dl>
+    <dl>
+      <dt>Tiempo hasta verse en público</dt>
+      <dd>Hasta 5 minutos <span class="soft">(caché de borde)</span></dd>
+    </dl>
+    <dl>
+      <dt>Preparada para</dt>
+      <dd>Windows 11 <span class="soft">— Microsoft Edge o Google Chrome</span></dd>
+    </dl>
+    <dl>
+      <dt>Contacto técnico</dt>
+      <dd>Javier Pérez Arroyo <span class="soft">— quien te entregó el sitio</span></dd>
+    </dl>
+  </div>
+
+  <!-- 01 ------------------------------------------------------------ -->
+  <section>
+    <div class="section-head">
+      <div class="num">01</div>
+      <h2>Cómo funciona el sitio</h2>
+      <p>El sitio tiene dos partes separadas. <strong>WordPress es la bodega</strong>: ahí escribís y guardás el contenido. <strong>El sitio público es la vitrina</strong>: toma ese contenido y lo muestra con su propio diseño. De eso salen cuatro reglas.</p>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <div class="rule-num">1</div>
+        <h3>La vista previa de WordPress no muestra el diseño real</h3>
+        <p>Si tocás «Vista previa» vas a ver una página sencilla, con otro aspecto. Es normal: el diseño final solo se ve en luisdiegoguillen.com, una vez publicado.</p>
+      </div>
+      <div class="rule">
+        <div class="rule-num">2</div>
+        <h3>Los borradores no aparecen en el sitio</h3>
+        <p>Solo se ve lo que está en estado «Publicado». Todo lo demás queda guardado en la bodega.</p>
+      </div>
+      <div class="rule">
+        <div class="rule-num">3</div>
+        <h3>Los cambios tardan hasta 5 minutos</h3>
+        <p>Si publicás y no ves el cambio, esperá y recargá la página con <kbd>Ctrl</kbd> + <kbd>F5</kbd>.</p>
+      </div>
+      <div class="rule">
+        <div class="rule-num">4</div>
+        <h3>El sitio aplica el diseño automáticamente</h3>
+        <p>Colores, tipografías y columnas se aplican solos. Vos aportás texto, imágenes y datos: no hace falta (ni conviene) dar formato a mano.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 ------------------------------------------------------------ -->
+  <section class="long">
+    <div class="section-head">
+      <div class="num">02</div>
+      <h2>Antes de empezar en Windows 11</h2>
+      <p>Tres ajustes de una sola vez y un puñado de teclas que te van a ahorrar tiempo.</p>
+    </div>
+
+    <div class="block">
+      <h3>Navegador</h3>
+      <ul class="plain">
+        <li>Usá <strong>Microsoft Edge</strong> (ya viene con Windows 11) o <strong>Google Chrome</strong>, actualizados.</li>
+        <li>Guardá el panel en favoritos: abrí <span class="mono">cms.luisdiegoguillen.com/wp-admin</span> y presioná <kbd>Ctrl</kbd> + <kbd>D</kbd>.</li>
+        <li>No uses «Traducir esta página» del navegador mientras editás: cambia los textos de los campos.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3>Tus imágenes en el Explorador de archivos</h3>
+      <ul class="plain">
+        <li><strong>Mostrar extensiones:</strong> abrí el Explorador (<kbd>Win</kbd> + <kbd>E</kbd>) → <strong>Ver</strong> → <strong>Mostrar</strong> → marcá <strong>Extensiones de nombre de archivo</strong>. Así sabés si una imagen es .jpg, .png, .webp o .heic.</li>
+        <li><strong>Ver medidas y peso:</strong> clic derecho sobre la imagen → <strong>Propiedades</strong> → pestaña <strong>Detalles</strong>. Buscá <strong>Dimensiones</strong> (por ejemplo 1920 × 1080) y <strong>Tamaño</strong> (en KB).</li>
+        <li><strong>Fotos de iPhone (.heic):</strong> no las subas así. Abrilas en la app Fotos y guardalas como JPG con «Guardar como», o pedí que te las manden en JPG.</li>
+      </ul>
+    </div>
+
+    <div class="cmd-group">
+      <h3>Teclas de Windows que vas a usar</h3>
+      <p class="hint">Las del propio editor de WordPress están en la sección 06.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>V</kbd></span><span class="what"><strong>Pegar sin formato</strong> — imprescindible al copiar desde Word o una web</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>F5</kbd></span><span class="what">Recargar el sitio público sin memoria guardada, para ver lo último</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Win</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>S</kbd></span><span class="what">Captura de una zona de la pantalla, para reportar un problema</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>F2</kbd></span><span class="what">Cambiar el nombre de un archivo en el Explorador</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></span><span class="what">Guardar la página actual en favoritos</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 ------------------------------------------------------------ -->
+  <section class="long">
+    <div class="section-head">
+      <div class="num">03</div>
+      <h2>Cómo publicar, paso a paso</h2>
+      <p>El mismo recorrido sirve para los seis tipos de contenido — solo cambia la ficha de campos del paso 6.</p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="step-num">1</span>
+        <div class="step-body"><strong>Entrá al panel</strong> con tu usuario y contraseña.<p>Es la misma dirección de arriba: <span class="mono">cms.luisdiegoguillen.com/wp-admin</span>.</p></div>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <div class="step-body"><strong>Elegí el tipo de contenido</strong> en el menú lateral.<p>Artículos, Publicaciones, Podcast, Multimedia, Reseñas o Summa Scientiae.</p></div>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <div class="step-body"><strong>Hacé clic en "Añadir nuevo"</strong>.<p>Se abre un borrador en blanco, todavía no es visible para nadie.</p></div>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <div class="step-body"><strong>Escribí el título</strong> en la parte superior.<p>Una sola vez, sin punto final.</p></div>
+      </li>
+      <li>
+        <span class="step-num">5</span>
+        <div class="step-body"><strong>Escribí el cuerpo</strong> del contenido.<p>El cuerpo se arma por bloques: párrafos, imágenes, citas. Los comandos de la sección 06 aceleran esta parte. En Publicaciones y Reseñas el cuerpo no se muestra: todo sale de los campos.</p></div>
+      </li>
+      <li>
+        <span class="step-num">6</span>
+        <div class="step-body"><strong>Completá la ficha de campos</strong> específica de ese tipo.<p>Bajá hasta "Campos de&nbsp;…". Los campos con * son obligatorios: sin ellos WordPress no deja publicar. El detalle de cada tipo está en la sección 04.</p></div>
+      </li>
+      <li>
+        <span class="step-num">7</span>
+        <div class="step-body"><strong>En la barra de la derecha</strong>, escribí el <strong>Extracto</strong> y subí la <strong>Imagen destacada</strong>.<p>El extracto es un resumen de una o dos frases que aparece en los listados. La imagen, con el tamaño de la sección 08.</p></div>
+      </li>
+      <li>
+        <span class="step-num">8</span>
+        <div class="step-body"><strong>Guardá como borrador</strong> (<kbd>Ctrl</kbd> + <kbd>S</kbd>) <strong>y revisá</strong>.<p>Ortografía, campos y enlaces. Recordá que la vista previa de WordPress no muestra el diseño real (sección 01).</p></div>
+      </li>
+      <li>
+        <span class="step-num">9</span>
+        <div class="step-body"><strong>Publicá</strong> — o programá una fecha si preferís que salga más adelante.<p>Cambiá «Publicar: Inmediatamente» por una fecha y tocá «Programar».</p></div>
+      </li>
+      <li>
+        <span class="step-num">10</span>
+        <div class="step-body"><strong>Esperá hasta 5 minutos y revisá</strong> la página en luisdiegoguillen.com.<p>También desde el celular: ahí se nota primero si algo quedó mal.</p></div>
+      </li>
+    </ol>
+    <div class="convention">
+      <h3>La dirección (slug) se fija al publicar</h3>
+      <p>WordPress arma la dirección de la página a partir del título (por ejemplo <code>/articulos/el-cerebro-que-se-cuenta-historias</code>). Revisala <strong>antes</strong> de publicar. Después no la cambies: rompe los enlaces que ya circulan en redes y buscadores. El título sí se puede corregir más tarde; la dirección se queda igual.</p>
+    </div>
+  </section>
+
+  <!-- 04 ------------------------------------------------------------ -->
+  <section class="long">
+    <div class="section-head">
+      <div class="num">04</div>
+      <h2>Qué podés publicar</h2>
+      <p>Seis tipos de contenido, cada uno con su propio menú y su propia ficha de campos. Escribí solo el dato, sin adornos: el sitio agrega íconos, etiquetas y formato. <span style="color:var(--accent)">●</span> completalo siempre · <span style="color:var(--hairline)">○</span> opcional.</p>
+    </div>
+    <div class="grid-cards">
+
+      <div class="card">
+        <span class="kicker">Editorial</span>
+        <h3>Artículos</h3>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=articulo">Menú lateral → Artículos → Añadir nuevo</a></p>
+        <p class="desc">Piezas de pensamiento propio — la sección de mayor movimiento del sitio.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— siempre escrita igual (mismas mayúsculas y tildes), ej. "Psicología y cognición"</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Tiempo de lectura</span> <span class="field-hint">— solo el tiempo, ej. "8 minutos"; el sitio agrega "de lectura"</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Lecturas</span> <span class="field-hint">— solo números, sin puntos ni comas; vacío se muestra 0</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Etiquetas</span> <span class="field-hint">— hasta 5, separadas por coma</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Extracto</span> <span class="field-hint">— barra derecha; 1–2 frases para las tarjetas, sin repetir el título</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Proyecto</span>
+        <h3>Summa Scientiae</h3>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=summa">Menú lateral → Summa Scientiae → Añadir nuevo</a></p>
+        <p class="desc">Entradas propias del proyecto de divulgación. Usan exactamente los mismos campos que los Artículos.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— una de las cuatro de la tabla de abajo, escrita tal cual</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Tiempo de lectura</span> <span class="field-hint">— ej. "10 minutos"</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Lecturas</span> <span class="field-hint">— solo números</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Etiquetas</span> <span class="field-hint">— hasta 5, separadas por coma</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Extracto</span> <span class="field-hint">— barra derecha; 1–2 frases</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Catálogo</span>
+        <h3>Publicaciones</h3>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=publicacion">Menú lateral → Publicaciones → Añadir nuevo</a></p>
+        <p class="desc">Libros, ensayos y colaboraciones — la ficha completa de cada obra.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría del catálogo</span> <span class="field-hint">— Novelas / Divulgación / Relatos / Ensayos / Colaboraciones; define el submenú</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Género</span> <span class="field-hint">— en pocas palabras</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Año</span> <span class="field-hint">— cuatro cifras</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Páginas</span> <span class="field-hint">— solo el número</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Editorial</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Premios</span> <span class="field-hint">— si no hay, vacío: el sitio oculta el espacio</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Contraportada</span> <span class="field-hint">— la sinopsis, en un solo bloque de texto</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Reseña breve</span> <span class="field-hint">— una cita corta, con su autor o medio</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Enlace del botón «Obtener»</span> <span class="field-hint">— dirección completa con https://; vacío, el botón abre un correo al autor</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— la portada, vertical 2:3, 1200 × 1800</span></span></li>
+        </ul>
+        <p class="note">El cuerpo del editor no se muestra en el sitio: todo sale de los campos.</p>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Prensa externa</span>
+        <h3>Reseñas</h3>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=resena">Menú lateral → Reseñas → Añadir nuevo</a></p>
+        <p class="desc">Menciones de terceros sobre la obra — se registran, no se escriben acá.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Medio</span> <span class="field-hint">— la revista o medio que la publicó</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Fecha (texto)</span> <span class="field-hint">— como se va a mostrar, ej. "mayo 2026"</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Obra reseñada</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Enlace</span> <span class="field-hint">— dirección completa de la reseña original, con https://</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— logo del medio, cuadrada 1:1, 800 × 800</span></span></li>
+        </ul>
+        <p class="note">El cuerpo del editor no se usa: podés dejarlo vacío.</p>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Audio</span>
+        <h3>Podcast</h3>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=podcast">Menú lateral → Podcast → Añadir nuevo</a></p>
+        <p class="desc">Episodios del proyecto — conversación y divulgación en formato oral.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— serie o tema, siempre escrito igual</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Duración</span> <span class="field-hint">— ej. "42 min"</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Reproducciones</span> <span class="field-hint">— solo números</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Resumen</span> <span class="field-hint">— 1–2 frases; es lo que se ve en los listados</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
+        </ul>
+        <p class="note">En el cuerpo van las notas del episodio. El enlace al audio ponelo como texto (<kbd>Ctrl</kbd> + <kbd>K</kbd>), no incrustado: ver la sección 07.</p>
+      </div>
+
+      <div class="card">
+        <span class="kicker">Video</span>
+        <h3>Multimedia</h3>
+        <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=multimedia">Menú lateral → Multimedia → Añadir nuevo</a></p>
+        <p class="desc">Videos, entrevistas y otras piezas audiovisuales.</p>
+        <ul class="fields">
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— siempre escrita igual</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Duración</span> <span class="field-hint">— ej. "6 min"</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Reproducciones</span> <span class="field-hint">— solo números</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Resumen</span> <span class="field-hint">— 1–2 frases</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
+        </ul>
+        <p class="note">El enlace al video (YouTube, Vimeo…) ponelo como texto con <kbd>Ctrl</kbd> + <kbd>K</kbd>, no incrustado.</p>
+      </div>
+
+    </div>
+
+    <div class="block" style="margin-top: 22px;">
+      <h3>Las cuatro categorías de Summa Scientiae</h3>
+      <p class="hint">Escribilas exactamente así en el campo Categoría de cada entrada de Summa.</p>
+      <table class="tbl">
+        <tr><th>Categoría</th><th>De qué trata</th></tr>
+        <tr><td>El espíritu de la ciencia</td><td>Principios, ideas y valores que hacen posible el conocimiento científico.</td></tr>
+        <tr><td>Comprendiendo la gran familia humana</td><td>Nuestra historia evolutiva y el lugar que ocupamos en el universo.</td></tr>
+        <tr><td>Ciencia, cultura y sociedad</td><td>Un diálogo permanente entre la ciencia y las sociedades humanas.</td></tr>
+        <tr><td>Psicología y cognición</td><td>Cómo construimos nuestra vivencia del mundo.</td></tr>
+      </table>
+      <p class="hint" style="margin-top: 10px;">Las otras cuatro áreas del proyecto (Biblioteca de la ciencia, Para comprender mejor la ciencia, Acceso abierto al conocimiento y La ciencia en imágenes y relatos) son recursos recomendados, no entradas: se editan en <strong>Ajustes del sitio → «Summa: recursos recomendados»</strong> (sección 09).</p>
+    </div>
+  </section>
+
+  <!-- 05 ------------------------------------------------------------ -->
+  <section>
+    <div class="section-head">
+      <div class="num">05</div>
+      <h2>Estados de una entrada</h2>
+    </div>
+    <div class="statuses">
+      <div class="status draft"><span class="pill">Borrador</span><p>No aparece en el sitio público. Usalo mientras escribís.</p></div>
+      <div class="status draft"><span class="pill">Pendiente</span><p>Igual que un borrador: invisible en el sitio.</p></div>
+      <div class="status scheduled"><span class="pill">Programado</span><p>Aparece automáticamente en la fecha elegida.</p></div>
+      <div class="status live"><span class="pill">Publicado</span><p>Visible para cualquier visitante, en un máximo de 5 minutos.</p></div>
+      <div class="status private"><span class="pill">Privado</span><p>Invisible en el sitio, aunque diga «publicado». No lo uses.</p></div>
+    </div>
+  </section>
+
+  <!-- 06 ------------------------------------------------------------ -->
+  <section class="new-page">
+    <div class="section-head">
+      <div class="num">06</div>
+      <h2>Comandos del editor</h2>
+      <p>El editor de WordPress se maneja casi entero desde el teclado. Estos son los comandos que de verdad se usan al escribir.</p>
+    </div>
+
+    <div class="cmd-group">
+      <h3>La barra <span class="mono">/</span> — insertar un bloque</h3>
+      <p class="hint">Escribí <span class="mono">/</span> al principio de una línea vacía y aparece el buscador de bloques. Seguí escribiendo el nombre y presioná <kbd>Enter</kbd>. Es la forma más rápida de insertar cualquier cosa sin usar el mouse.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><span class="keys"><kbd class="lit">/párrafo</kbd></span><span class="what">Texto normal. Es el bloque por defecto.</span></div>
+        <div class="cmd-row"><span class="keys"><kbd class="lit">/encabezado</kbd></span><span class="what">Un título de sección. Elegí <strong>H2</strong> o <strong>H3</strong> — ver la sección 07.</span></div>
+        <div class="cmd-row"><span class="keys"><kbd class="lit">/lista</kbd></span><span class="what">Lista con viñetas o numerada.</span></div>
+        <div class="cmd-row"><span class="keys"><kbd class="lit">/cita</kbd></span><span class="what">Cita destacada, con barra de acento a la izquierda.</span></div>
+        <div class="cmd-row"><span class="keys"><kbd class="lit">/imagen</kbd></span><span class="what">Imagen dentro del cuerpo. Se ajusta sola al ancho.</span></div>
+      </div>
+    </div>
+
+    <div class="cmd-group">
+      <h3>Atajos de escritura — se convierten solos</h3>
+      <p class="hint">Escribís el símbolo, presionás espacio y el bloque cambia de tipo automáticamente. No hace falta tocar ningún menú.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><span class="keys"><kbd>##</kbd><span class="plus">+</span><kbd>espacio</kbd></span><span class="what">Encabezado 2</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>###</kbd><span class="plus">+</span><kbd>espacio</kbd></span><span class="what">Encabezado 3</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>-</kbd><span class="plus">+</span><kbd>espacio</kbd></span><span class="what">Lista con viñetas</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>1.</kbd><span class="plus">+</span><kbd>espacio</kbd></span><span class="what">Lista numerada</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>&gt;</kbd><span class="plus">+</span><kbd>espacio</kbd></span><span class="what">Cita</span></div>
+      </div>
+    </div>
+
+    <div class="cmd-group">
+      <h3>Teclas</h3>
+      <p class="hint">Las tres primeras son las que más vas a usar. La última abre la lista completa de atajos dentro del propio editor, por si querés explorar el resto.</p>
+      <div class="cmd-list">
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></span><span class="what">Guardar el borrador</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></span><span class="what">Deshacer. Con <kbd>Shift</kbd> rehace.</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>K</kbd></span><span class="what">Convertir el texto seleccionado en <strong>enlace</strong></span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>V</kbd></span><span class="what"><strong>Pegar sin formato</strong> — siempre que copies desde Word o una web</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>B</kbd> <kbd>I</kbd></span><span class="what">Negrita y cursiva sobre el texto seleccionado</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>D</kbd></span><span class="what">Duplicar el bloque actual</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Alt</kbd><span class="plus">+</span><kbd>T</kbd> <kbd>Y</kbd></span><span class="what">Insertar un bloque antes (T) o después (Y) del actual</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Esc</kbd></span><span class="what">Deseleccionar el bloque actual</span></div>
+        <div class="cmd-row"><span class="keys"><kbd>Shift</kbd><span class="plus">+</span><kbd>Alt</kbd><span class="plus">+</span><kbd>H</kbd></span><span class="what"><strong>Ver todos los atajos</strong> — la lista oficial y completa</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 ------------------------------------------------------------ -->
+  <section class="long">
+    <div class="section-head">
+      <div class="num">07</div>
+      <h2>Qué se ve bien y qué no</h2>
+      <p>El sitio público no es WordPress: lee el contenido desde acá y lo dibuja con su propio diseño. Por eso solo algunos bloques tienen un aspecto definido. Los demás igual aparecen, pero sin diseño — se ven como texto suelto y desalineado.</p>
+    </div>
+    <div class="matrix">
+
+      <div class="matrix-col">
+        <h3>Bloques con diseño propio</h3>
+        <p class="sub">Usá estos con confianza.</p>
+        <ul>
+          <li><span class="mark">●</span><span><b>Párrafo</b></span></li>
+          <li><span class="mark">●</span><span><b>Encabezado 2</b> y <b>Encabezado 3</b> <span class="note">— los únicos dos niveles de título; nunca H1, el título ya lo es</span></span></li>
+          <li><span class="mark">●</span><span><b>Lista</b> <span class="note">— con viñetas o numerada</span></span></li>
+          <li><span class="mark">●</span><span><b>Cita</b> <span class="note">— sale en cursiva con barra de acento</span></span></li>
+          <li><span class="mark">●</span><span><b>Enlace</b> <span class="note">— subrayado en color de acento</span></span></li>
+          <li><span class="mark">●</span><span><b>Imagen</b> <span class="note">— se ajusta sola al ancho, no desborda</span></span></li>
+        </ul>
+      </div>
+
+      <div class="matrix-col unstyled">
+        <h3>Bloques sin diseño en el sitio</h3>
+        <p class="sub">Evitalos en el cuerpo: aparecen, pero rompen la lectura.</p>
+        <ul>
+          <li><span class="mark">○</span><span><b>Encabezados 1, 4, 5 y 6</b> <span class="note">— salen del mismo tamaño que un párrafo, sin jerarquía visible</span></span></li>
+          <li><span class="mark">○</span><span><b>Tablas</b> <span class="note">— sin bordes ni separación entre celdas</span></span></li>
+          <li><span class="mark">○</span><span><b>Columnas</b>, <b>Grupos</b> y <b>Portada</b> <span class="note">— se apilan sin el espaciado previsto</span></span></li>
+          <li><span class="mark">○</span><span><b>Botones</b>, <b>Espaciadores</b> y <b>Separadores</b> <span class="note">— pierden forma y color</span></span></li>
+          <li><span class="mark">○</span><span><b>Galería</b> y <b>Presentación</b> <span class="note">— las imágenes quedan sueltas</span></span></li>
+          <li><span class="mark">○</span><span><b>Incrustados</b> (YouTube, Spotify, X) <span class="note">— pueden desbordar el ancho en celular; poné el enlace como texto</span></span></li>
+          <li><span class="mark">○</span><span><b>Colores</b>, <b>tamaños de letra</b>, texto centrado o justificado</span></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="block" style="margin-top: 24px; break-inside: avoid;">
+      <h3>Pegar texto desde Word</h3>
+      <ul class="plain">
+        <li>Pegá con <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> (sin formato). Word arrastra fuentes, colores y espacios ocultos que desordenan la página.</li>
+        <li>Después volvé a marcar a mano los títulos (H2/H3), las negritas, las cursivas y los enlaces.</li>
+        <li>No copies imágenes desde Word: guardalas como archivo, preparalas (sección 08) y subilas con el bloque Imagen.</li>
+        <li>Un <kbd>Enter</kbd> crea un párrafo nuevo. No dejes líneas en blanco para separar: el sitio ya pone el espacio justo.</li>
+      </ul>
+    </div>
+
+    <div class="convention">
+      <h3>La marca de énfasis <code>_texto_</code></h3>
+      <p>En los textos fijos del sitio, envolver una frase entre guiones bajos la convierte en cursiva con el color de acento. Es una convención propia de este sitio, no de WordPress.</p>
+      <span class="example">una idea madre: _comprender la ciencia_  →  una idea madre: <em>comprender la ciencia</em></span>
+      <p><strong>Solo funciona en los textos fijos</strong>, los que se editan en <span class="mono">Páginas → Ajustes del sitio</span> (sección 09): la biografía del autor, los textos de contacto, las descripciones de Summa Scientiae y el pie de página.</p>
+      <p><strong>No funciona dentro del cuerpo</strong> de artículos, publicaciones ni reseñas. Ahí los guiones bajos salen tal cual, a la vista del lector. Para poner algo en cursiva en el cuerpo, seleccioná el texto y usá <kbd>Ctrl</kbd> + <kbd>I</kbd>.</p>
+    </div>
+  </section>
+
+  <!-- 08 ------------------------------------------------------------ -->
+  <section class="long new-page">
+    <div class="section-head">
+      <div class="num">08</div>
+      <h2>Imágenes: tamaños y preparación</h2>
+      <p><strong>Regla de oro:</strong> nunca subas una foto tal como sale del teléfono o la cámara (suelen medir más de 4000 píxeles y pesar de 3 a 8 MB). Una imagen pesada vuelve lento el sitio, sobre todo en celular. Siempre recortá y reducí antes de subir.</p>
+    </div>
+
+    <div class="block">
+      <h3>Tamaños por lugar</h3>
+      <table class="tbl">
+        <tr><th>Dónde se usa</th><th>Forma</th><th>Tamaño (píxeles)</th><th>Peso máx.</th><th>Formato</th></tr>
+        <tr><td>Imagen destacada de Artículos, Summa, Podcast y Multimedia</td><td>Horizontal 16:9</td><td><strong>1920 × 1080</strong></td><td>300 KB</td><td>JPG o WebP</td></tr>
+        <tr><td>Portada de una Publicación (libro)</td><td>Vertical 2:3</td><td><strong>1200 × 1800</strong></td><td>400 KB</td><td>JPG o WebP</td></tr>
+        <tr><td>Imagen destacada de una Reseña</td><td>Cuadrada 1:1</td><td><strong>800 × 800</strong></td><td>150 KB</td><td>JPG o PNG</td></tr>
+        <tr><td>Imagen dentro del cuerpo del texto</td><td>Libre (mejor horizontal)</td><td><strong>1600</strong> de ancho</td><td>300 KB</td><td>JPG o WebP</td></tr>
+        <tr><td>Recurso de Summa (Ajustes del sitio)</td><td>Vertical 2:3</td><td><strong>800 × 1200</strong></td><td>200 KB</td><td>JPG o WebP</td></tr>
+        <tr><td>Foto del autor (portada y «El autor»)</td><td>Vertical 3:4</td><td>mín. 1200 × 1600</td><td>—</td><td>Mandala al contacto técnico</td></tr>
+      </table>
+      <ul class="plain" style="margin-top: 12px;">
+        <li><strong>No uses imágenes más chicas</strong> que la mitad de estos tamaños: se ven borrosas en pantallas grandes.</li>
+        <li><strong>JPG</strong> para fotografías. <strong>PNG</strong> solo para logos o gráficos con fondo transparente. <strong>WebP</strong> sirve para todo y pesa menos.</li>
+        <li>No subas .heic, .gif, .bmp, .tiff ni PDF como imagen.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3>Zona segura: lo importante, al centro</h3>
+      <p class="hint">El sitio recorta la imagen destacada según el lugar donde aparece: una franja ancha en el encabezado, un rectángulo en las tarjetas, casi un cuadrado en el listado de Summa. Dejá rostros y objetos importantes en el centro y <strong>no pongas texto dentro de la imagen</strong>: se cortaría.</p>
+      <div class="zone">
+        <svg viewBox="0 0 322 182" role="img" aria-label="Imagen 16:9 con los recortes que aplica el sitio y la zona segura en el centro">
+          <rect x="1" y="1" width="320" height="180" fill="#F2EFE8" stroke="#6E6558" stroke-width="1.2"/>
+          <rect x="1" y="22.4" width="320" height="137.1" fill="none" stroke="#9D5B37" stroke-width="1.4" stroke-dasharray="6 4"/>
+          <rect x="89" y="1" width="144" height="180" fill="none" stroke="#2A241D" stroke-width="1.2" stroke-dasharray="2 3"/>
+          <rect x="89" y="45.3" width="144" height="91.4" fill="rgba(157,91,55,0.14)" stroke="#834829" stroke-width="1.8"/>
+          <text x="161" y="95" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600" fill="#834829">zona segura</text>
+        </svg>
+        <ul class="legend">
+          <li><span class="sw" style="border-color:#6E6558"></span><span>Borde gris: la imagen completa que subís (16:9).</span></li>
+          <li><span class="sw" style="border-top-style:dashed;border-color:#9D5B37"></span><span>Línea terracota: lo que se ve en el encabezado del detalle.</span></li>
+          <li><span class="sw" style="border-top-style:dotted;border-color:#2A241D"></span><span>Línea oscura punteada: la miniatura del listado de Summa.</span></li>
+          <li><span class="sw box"></span><span>Recuadro relleno: la parte que se ve en todos los lugares.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Preparar la imagen en Windows 11 (sin instalar nada)</h3>
+      <div class="split" style="margin-top: 10px;">
+        <div class="panel">
+          <h3>A. Recortar con la app Fotos</h3>
+          <ol class="mini-steps">
+            <li>Doble clic en la imagen: se abre en <strong>Fotos</strong>.</li>
+            <li><strong>Editar imagen</strong> (ícono de lápiz o <kbd>Ctrl</kbd> + <kbd>E</kbd>) → <strong>Recortar</strong>.</li>
+            <li>En <strong>Relación de aspecto</strong> elegí <strong>16:9</strong> (destacadas) o <strong>Cuadrado</strong> (reseñas). Las portadas de libro ya vienen verticales: recortá solo los bordes con <strong>Libre</strong>.</li>
+            <li>Mové el marco para dejar lo importante al centro y guardá con <strong>Guardar como copia</strong>.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>B. Reducir con la app Fotos</h3>
+          <ol class="mini-steps">
+            <li>Con la imagen abierta: <strong>…</strong> (Ver más) → <strong>Cambiar tamaño de imagen</strong>.</li>
+            <li><strong>Definir dimensiones personalizadas</strong>, con <strong>Mantener relación de aspecto</strong> activado. Ancho: 1920, 1200 u 800.</li>
+            <li>Calidad cerca de <strong>80 %</strong>, tipo <strong>JPG</strong>. Guardá.</li>
+            <li>Revisá el peso (clic derecho → Propiedades). Si pasa del máximo, repetí con 70 %.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>C. Alternativa con Paint</h3>
+          <ol class="mini-steps">
+            <li>Clic derecho → <strong>Abrir con</strong> → <strong>Paint</strong>.</li>
+            <li>Recorte exacto: <strong>Seleccionar</strong>, arrastrá mirando las medidas de la barra inferior y <strong>Recortar</strong> (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>X</kbd>).</li>
+            <li>Reducir: <strong>Cambiar tamaño</strong> (<kbd>Ctrl</kbd> + <kbd>W</kbd>) → <strong>Píxeles</strong> → <strong>Mantener relación de aspecto</strong> → ancho → Aceptar.</li>
+            <li><strong>Archivo</strong> → <strong>Guardar como</strong> → <strong>Imagen JPEG</strong>.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>D. Opcional: bajar aún más el peso</h3>
+          <ol class="mini-steps">
+            <li>Abrí <span class="mono">squoosh.app</span> en Edge (gratis, sin instalar).</li>
+            <li>Arrastrá la imagen a la página.</li>
+            <li>Elegí <strong>WebP</strong>, calidad 75–80.</li>
+            <li>Descargala y subila a WordPress.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Nombre del archivo</h3>
+      <p class="hint">Antes de subirla, renombrá la imagen (<kbd>F2</kbd>): en minúsculas, sin tildes, sin ñ y sin espacios, con guiones entre palabras. El nombre también ayuda a los buscadores.</p>
+      <table class="tbl">
+        <tr><th>Mal</th><th>Bien</th></tr>
+        <tr><td>IMG_20260914_123456.jpg</td><td><strong>portada-el-espiritu-de-la-ciencia.jpg</strong></td></tr>
+        <tr><td>Foto Diego (final) 2.JPG</td><td><strong>luis-diego-guillen-conferencia-2026.jpg</strong></td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <h3>Subir la imagen y escribir el texto alternativo</h3>
+      <ol class="mini-steps">
+        <li><strong>Imagen destacada:</strong> barra derecha → <strong>Imagen destacada</strong> → <strong>Establecer la imagen destacada</strong> → <strong>Subir archivos</strong> → arrastrá la imagen.</li>
+        <li><strong>Imagen en el texto:</strong> bloque <strong>Imagen</strong> (<span class="mono">/imagen</span>) → <strong>Subir</strong>, o <strong>Biblioteca de medios</strong> si ya la subiste.</li>
+        <li>Completá siempre el <strong>Texto alternativo</strong>: una frase que describa la imagen (ej. «Portada del libro El espíritu de la ciencia»). Lo usan las personas ciegas y los buscadores.</li>
+        <li>Confirmá con <strong>Establecer la imagen destacada</strong> y guardá el borrador.</li>
+      </ol>
+    </div>
+
+    <div class="convention">
+      <h3>No borres imágenes de la Biblioteca de medios</h3>
+      <p>Si una imagen ya está en uso en alguna página y la borrás, esa página queda con un hueco. Para reemplazarla, subí la nueva y cambiala en la entrada; dejá la vieja donde está.</p>
+    </div>
+  </section>
+
+  <!-- 09 ------------------------------------------------------------ -->
+  <section class="long">
+    <div class="section-head">
+      <div class="num">09</div>
+      <h2>La página «Ajustes del sitio»</h2>
+      <p>Los textos fijos del sitio (portada, autor, Summa, pie de página, contacto y menú) se editan en una sola página especial: <strong>Páginas → «Ajustes del sitio» → Editar</strong>. Bajá hasta la caja <strong>«Ajustes del sitio (contenido global)»</strong>.</p>
+    </div>
+
+    <div class="block">
+      <table class="tbl">
+        <tr><th>Grupo en la caja</th><th>Qué controla</th></tr>
+        <tr><td>Identidad del sitio</td><td>Nombre, línea del autor, lema, correo de contacto y licencia.</td></tr>
+        <tr><td>Navegación</td><td>El menú principal: cada fila tiene Etiqueta y Ruta.</td></tr>
+        <tr><td>Portada (Hero)</td><td>El texto grande de inicio, el artículo destacado, las noticias del carrusel y las estadísticas.</td></tr>
+        <tr><td>Secciones de listado</td><td>Los rótulos chicos («eyebrows») sobre cada bloque de la portada.</td></tr>
+        <tr><td>Newsletter</td><td>El bloque de suscripción de la portada.</td></tr>
+        <tr><td>Autor</td><td>La página «El autor»: nombre, párrafos de presentación, estadísticas y botones.</td></tr>
+        <tr><td>Summa</td><td>La página Summa Scientiae y sus recursos recomendados (título, descripción e imagen opcional).</td></tr>
+        <tr><td>Pie de página</td><td>El pie de todas las páginas, incluidos los textos legales.</td></tr>
+        <tr><td>Contacto</td><td>La página «Contáctenos».</td></tr>
+      </table>
+    </div>
+
+    <div class="block">
+      <h3>Reglas de esta página</h3>
+      <ul class="plain rules-list">
+        <li><strong>Solo cuenta esta página.</strong> La misma caja aparece al editar cualquier otra página: ahí ignorala.</li>
+        <li><strong>No cambies su dirección</strong> (<code>ajustes-del-sitio</code>), no la pases a borrador y no la mandes a la papelera. Si deja de estar publicada, el sitio vuelve a los textos originales.</li>
+        <li><strong>Campo vacío = texto original.</strong> Si borrás el contenido de un campo, el sitio muestra el texto que venía de fábrica. Sirve para «volver atrás» si algo no te gusta.</li>
+        <li><strong>Excepción:</strong> no dejes vacío «Autor: párrafo de intro», porque la presentación del autor quedaría en blanco.</li>
+        <li><strong>Listas</strong> (Navegación, Noticias, Estadísticas, Pie…): completá cada fila entera y no dejes filas vacías, que se ven como huecos. Usá <strong>+</strong> para agregar y arrastrá para reordenar.</li>
+        <li><strong>Rutas internas</strong> empiezan con / y van en minúsculas: <code>/</code> <code>/autor</code> <code>/articulos</code> <code>/publicaciones</code> <code>/podcasts</code> <code>/multimedia</code> <code>/resenas</code> <code>/summa</code> <code>/contacto</code> <code>/suscribase</code> <code>/mapa</code> <code>/politica</code>. Los enlaces externos van completos, con https://.</li>
+        <li><strong>«Destacado: slug de artículo»:</strong> copiá el slug exacto de un artículo ya publicado (lo ves en la barra derecha de ese artículo). Si no coincide, la portada no muestra el destacado.</li>
+        <li><strong>Noticias (ticker):</strong> Fecha, Texto y, si querés, un Enlace. Si dejás toda la lista vacía, el carrusel se arma solo con lo último publicado.</li>
+        <li><strong>Guiones bajos</strong> para el énfasis (<code>_así_</code>, ver sección 07). En «Hero: título» cada <kbd>Enter</kbd> es un salto de línea.</li>
+        <li><strong>Pie: accesos rápidos → Ícono:</strong> solo book (libro), headphones (audífonos) o play (video).</li>
+      </ul>
+    </div>
+
+    <div class="convention">
+      <h3>Textos legales y menú: consultá antes de cambiarlos</h3>
+      <p>«Licencia», «Pie: texto legal», «Pie: aviso de integridad científica» y «Contacto: política de convivencia» son los textos legales del proyecto y aparecen en todas las páginas. El menú principal tiene un orden aprobado: <strong>Inicio · El autor · Artículos · Publicaciones · Podcasts · Multimedia · Reseñas</strong>. Si necesitás cambiar algo de esto, consultalo antes con el contacto técnico.</p>
+    </div>
+  </section>
+
+  <!-- 10 ------------------------------------------------------------ -->
+  <section>
+    <div class="section-head">
+      <div class="num">10</div>
+      <h2>Buenas prácticas y qué no tocar</h2>
+    </div>
+    <div class="split">
+      <div class="panel">
+        <h3>Buenas prácticas</h3>
+        <ul>
+          <li>No cambies el <strong>slug</strong> (la URL) de algo ya publicado — rompe los enlaces que ya circulan.</li>
+          <li>Escribí cada <strong>categoría</strong> siempre igual, con las mismas mayúsculas y tildes.</li>
+          <li>Resúmenes cortos y directos, sin repetir el título.</li>
+          <li>Prepará las imágenes antes de subirlas (sección 08): pesan menos y cargan más rápido.</li>
+          <li>Después de publicar, esperá los 5 minutos de caché antes de revisar la página pública, y miralá también en el celular.</li>
+          <li>Si algo se ve raro en el sitio, revisá primero si usaste un bloque de la columna derecha de la sección 07.</li>
+        </ul>
+      </div>
+      <div class="panel warn">
+        <h3>Qué no tocar</h3>
+        <ul>
+          <li>La página <code>ajustes-del-sitio</code>: ni su slug, ni su estado, ni mandarla a la papelera — el sitio se queda sin esos textos.</li>
+          <li>Imágenes de la <strong>Biblioteca de medios</strong> que ya están en uso.</li>
+          <li><strong>Vaciar la Papelera</strong>: lo borrado ahí ya no se recupera.</li>
+          <li>Los <strong>textos legales</strong> del pie, sin consultarlo.</li>
+          <li>El <strong>editor de código</strong> del bloque, salvo que sepas HTML: es la vía más rápida a una página rota.</li>
+          <li>Tu usuario y contraseña: no los compartas. Si hace falta otro usuario, pedíselo al contacto técnico.</li>
+          <li>Si alguna vez tenés acceso de Administrador: los plugins <strong>Advanced Custom Fields</strong> y <strong>Meta Box</strong>, el tema y Ajustes → Enlaces permanentes. Sin esos plugins desaparecen todos los campos.</li>
+          <li>Variables de entorno o configuración del <strong>frontend</strong>, slugs técnicos de la integración y archivos de código del repositorio.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 ------------------------------------------------------------ -->
+  <section>
+    <div class="section-head">
+      <div class="num">11</div>
+      <h2>Si algo sale mal</h2>
+    </div>
+    <table class="tbl">
+      <tr><th>Situación</th><th>Qué hacer</th></tr>
+      <tr><td>Me equivoqué mientras editaba</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> las veces que haga falta, o salí sin guardar.</td></tr>
+      <tr><td>Guardé y quiero la versión anterior</td><td>Barra derecha → <strong>Revisiones</strong> → elegí la versión anterior → <strong>Restaurar esta revisión</strong>.</td></tr>
+      <tr><td>Borré una entrada</td><td>Menú del tipo de contenido → <strong>Papelera</strong> → <strong>Restaurar</strong>. Se guarda 30 días.</td></tr>
+      <tr><td>Publiqué y el sitio no muestra el cambio</td><td>Esperá 5 minutos, recargá con <kbd>Ctrl</kbd> + <kbd>F5</kbd> y confirmá que el estado es «Publicado».</td></tr>
+      <tr><td>WordPress no me deja publicar</td><td>Revisá que todos los campos con * estén completos: el aviso rojo indica cuál falta.</td></tr>
+      <tr><td>La página se ve rara en el sitio</td><td>Buscá bloques de la columna derecha de la sección 07 o texto pegado desde Word, y cambialos por párrafos simples.</td></tr>
+      <tr><td>No encuentro un campo o la pantalla es distinta</td><td>No intentes arreglarlo. Hacé una captura (<kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>) y mandala al contacto técnico.</td></tr>
+    </table>
+  </section>
+
+  <!-- 12 ------------------------------------------------------------ -->
+  <section class="new-page">
+    <div class="section-head">
+      <div class="num">12</div>
+      <h2>Lista de control antes de publicar</h2>
+      <p>Imprimí esta página o tenela abierta al lado. Si podés marcar todo, podés publicar.</p>
+    </div>
+    <ul class="checklist">
+      <li>El título está revisado y sin errores.</li>
+      <li>La dirección (slug) es correcta: después de publicar ya no se cambia.</li>
+      <li>Todos los campos con * están completos.</li>
+      <li>La categoría está escrita igual que en entradas anteriores (Summa: una de las cuatro categorías).</li>
+      <li>Hay 5 etiquetas o menos, separadas por coma.</li>
+      <li>El Extracto o Resumen tiene una o dos frases y no repite el título.</li>
+      <li>Los contadores (Lecturas, Reproducciones) tienen solo números.</li>
+      <li>El cuerpo usa solo Párrafo, Encabezado H2/H3, Lista, Cita, Imagen y enlaces.</li>
+      <li>El texto copiado de Word se pegó sin formato (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>).</li>
+      <li>Cada imagen tiene el tamaño de la sección 08, pesa menos del máximo y su nombre va en minúsculas, sin tildes.</li>
+      <li>Cada imagen tiene su Texto alternativo.</li>
+      <li>Los enlaces externos están completos, con https://.</li>
+      <li>El estado es «Publicado» (o «Programado» con la fecha correcta).</li>
+      <li>A los 5 minutos revisé la página en luisdiegoguillen.com, también desde el celular.</li>
+    </ul>
+    <div class="convention">
+      <h3>Si algo falla, escribile al contacto técnico e incluí</h3>
+      <ul class="plain">
+        <li>Qué página o entrada estabas editando (el título alcanza).</li>
+        <li>Qué hiciste justo antes de que fallara.</li>
+        <li>Una captura de pantalla completa del error (<kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>).</li>
+      </ul>
+    </div>
+    <footer style="margin-top: 22px;">
+      <span>Bitácora editorial · luisdiegoguillen.com</span>
+      <span>¿Algo no coincide con lo que ves en pantalla? Escribile a Javier Pérez Arroyo, quien te entregó este sitio.</span>
+    </footer>
+  </section>
+
+</div>
+
+</body>
+</html>
