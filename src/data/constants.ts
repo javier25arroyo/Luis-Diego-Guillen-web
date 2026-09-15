@@ -59,16 +59,16 @@ export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
 
 // Redes del bloque "Síganos" del pie. Misma regla que `sameAs`: solo URLs
 // verificadas a mano, y una red sin URL no se muestra (mejor ausente que un
-// enlace roto o a un homónimo). Pendientes de confirmar con el cliente los
-// perfiles de Instagram, Spotify, YouTube, X y LinkedIn; basta con completar
-// `url` para que aparezcan. `id` es también el nombre del ícono en Icon.astro.
+// enlace roto o a un homónimo). Pendiente de confirmar con el cliente el
+// perfil de Spotify; basta con completar `url` para que aparezca. `id` es
+// también el nombre del ícono en Icon.astro.
 export const SOCIAL: { id: string; label: string; url: string }[] = [
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/luisdiego.guillen' },
-  { id: 'instagram', label: 'Instagram', url: '' },
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/LDiegoGuillen' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/luisdiegoguillen/' },
   { id: 'spotify', label: 'Spotify', url: '' },
   { id: 'youtube', label: 'YouTube', url: '' },
-  { id: 'x', label: 'X', url: '' },
-  { id: 'linkedin', label: 'LinkedIn', url: '' },
+  { id: 'x', label: 'X', url: 'https://x.com/LuisDGuillen' },
+  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/' },
 ]
 
 export const NAV = [
