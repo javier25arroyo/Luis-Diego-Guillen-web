@@ -32,32 +32,41 @@ const reviews = await repository.getReviews()
     {reviews.length === 0 && <p class="text-center py-16 text-ink-2">Aún no hay reseñas publicadas.</p>}
     <div class="grid md:grid-cols-2 gap-7" data-list-grid>
       {
-        reviews.map((r, i) => (
-          <Reveal delay={(i % 2) * 80} class="reveal-item">
-            <a href={r.url} class="card rounded-token overflow-hidden flex group" style="text-decoration:none">
-              <PH label="fuente" ratio="1/1" class="!rounded-none shrink-0" style="width:130px" />
-              <div class="p-6 flex flex-col flex-1">
-                <span class="meta text-accent mb-2">
-                  RESEÑA
-                </span>
-                <h3 class="display-s mb-2 group-hover:text-accent" style="font-size:1.15rem;transition:color 200ms">
-                  {r.title}
-                </h3>
-                <p class="text-ink-2 text-sm mb-1">
-                  sobre <span style="font-style:italic">{r.about}</span>
-                </p>
-                <div class="flex items-center justify-between mt-auto pt-4">
-                  <span class="meta text-muted">
-                    {r.source} · {r.date}
+        reviews.map((r, i) => {
+          // ACF url vacia (o sample local sin url real) no debe emitir un
+          // href invalido (`href=""`/`href="#"`) — se degrada a tarjeta no
+          // interactiva en vez de un link roto.
+          const hasLink = Boolean(r.url) && r.url !== '#'
+          const Tag = hasLink ? 'a' : 'div'
+          return (
+            <Reveal delay={(i % 2) * 80} class="reveal-item">
+              <Tag {...(hasLink ? { href: r.url } : {})} class="card rounded-token overflow-hidden flex group" style="text-decoration:none">
+                <PH label="fuente" ratio="1/1" class="!rounded-none shrink-0" style="width:130px" />
+                <div class="p-6 flex flex-col flex-1">
+                  <span class="meta text-accent mb-2">
+                    RESEÑA
                   </span>
-                  <span class="btn-link flex items-center gap-1.5">
-                    Ver <Icon name="external" size={13} />
-                  </span>
+                  <h3 class="display-s mb-2 group-hover:text-accent" style="font-size:1.15rem;transition:color 200ms">
+                    {r.title}
+                  </h3>
+                  <p class="text-ink-2 text-sm mb-1">
+                    sobre <span style="font-style:italic">{r.about}</span>
+                  </p>
+                  <div class="flex items-center justify-between mt-auto pt-4">
+                    <span class="meta text-muted">
+                      {r.source} · {r.date}
+                    </span>
+                    {hasLink && (
+                      <span class="btn-link flex items-center gap-1.5">
+                        Ver <Icon name="external" size={13} />
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </a>
-          </Reveal>
-        ))
+              </Tag>
+            </Reveal>
+          )
+        })
       }
     </div>
     <div data-pager></div>

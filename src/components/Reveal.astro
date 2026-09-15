@@ -2,12 +2,14 @@
 interface Props {
   delay?: number
   class?: string
-  as?: string
   animate?: boolean
+  [attr: `data-${string}`]: string | undefined
 }
 
-const { delay = 0, class: cls = '', as = 'div', animate = true } = Astro.props as Props
-const Tag = as as keyof HTMLElementTagNameMap
+// El resto de atributos (p. ej. `data-cat`, que usa list-controls para filtrar
+// por categoría) se reenvía al elemento; antes se descartaba y cualquier chip
+// distinto de "Todos" dejaba el listado vacío.
+const { delay = 0, class: cls = '', animate = true, ...rest } = Astro.props as Props
 ---
 
-<Tag class={`reveal ${animate ? 'anim' : ''} ${cls}`.trim()} data-reveal-delay={delay}><slot /></Tag>
+<div class={`reveal ${animate ? 'anim' : ''} ${cls}`.trim()} data-reveal-delay={delay} {...rest}><slot /></div>

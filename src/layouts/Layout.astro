@@ -2,7 +2,6 @@
 import '../styles/main.css'
 import SeoMeta from '../components/SeoMeta.astro'
 import TopBar from '../components/TopBar.astro'
-import NewsCarousel from '../components/NewsCarousel.astro'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import { ClientRouter } from 'astro:transitions'
@@ -27,7 +26,7 @@ const {
   ogTitle = 'Luis Diego Guillén',
   ogDescription = 'Pensar la ciencia para comprender el mundo',
   ogType = 'website',
-  ogImage,
+  ogImage = SITE.image,
   noindex = false,
 } = Astro.props
 
@@ -184,8 +183,11 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
           apply: apply,
           cycle: function () {
             var t = load()
-            var next = { light: 'dark', dark: 'system', system: 'light' }
-            t.colorScheme = next[t.colorScheme] || 'light'
+            // Alterna claro/oscuro a partir del tema que se VE. Antes rotaba
+            // claro → oscuro → sistema, y el primer clic desde "sistema" con el
+            // equipo en modo claro pasaba a "claro": nada cambiaba en pantalla y
+            // parecía que el botón no funcionaba.
+            t.colorScheme = resolve(t.colorScheme) === 'dark' ? 'light' : 'dark'
             try {
               localStorage.setItem('ldg-tweaks', JSON.stringify(t))
             } catch (e) {}
@@ -196,7 +198,10 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
         try {
           matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
             var t = load()
-            if (t.colorScheme === 'system') apply(t)
+            if (t.colorScheme === 'system') {
+              apply(t)
+              document.dispatchEvent(new CustomEvent('ldg-theme', { detail: t }))
+            }
           })
         } catch (e) {}
         // astro:after-swap dispara justo después de que una transición de página
@@ -210,7 +215,6 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
   </head>
   <body>
     <TopBar site={site} transition:persist="topbar" />
-    <NewsCarousel news={site.home.news} transition:persist="news-ticker" />
     <Nav site={site} pathname={Astro.url.pathname} />
     <main>
       <slot />

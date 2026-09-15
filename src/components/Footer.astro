@@ -3,6 +3,7 @@ import Icon from './Icon.astro'
 import Eyebrow from './Eyebrow.astro'
 import { emphasize } from '../lib/emphasis'
 import { withBase } from '../lib/base'
+import { SOCIAL } from '../data/constants'
 import type { SiteContent } from '../cms/site-content'
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { site } = Astro.props
+const social = SOCIAL.filter((s) => s.url)
 ---
 
 <footer class="site-footer">
@@ -53,6 +55,20 @@ const { site } = Astro.props
           <Icon name="mail" size={14} />
           {site.email}
         </a>
+        {social.length > 0 && (
+          <div class="site-footer__social">
+            <Eyebrow class="mb-3 site-footer__eyebrow">Síganos</Eyebrow>
+            <ul class="site-footer__social-list">
+              {social.map((s) => (
+                <li>
+                  <a class="site-footer__social-link" href={s.url} target="_blank" rel="noopener me" aria-label={s.label} title={s.label}>
+                    <Icon name={s.id} size={18} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {
@@ -78,7 +94,10 @@ const { site } = Astro.props
         <p>{site.footer.legal}</p>
         <p>{site.footer.integrity}</p>
       </div>
-      <div class="site-footer__license" aria-label="Licencia del contenido">CC BY-NC-ND 4.0</div>
+      <div class="site-footer__meta">
+        <div class="site-footer__license" aria-label="Licencia del contenido">CC BY-NC-ND 4.0</div>
+        <a class="site-footer__credit" lang="en" href="https://www.taylorstudio.co.uk" target="_blank" rel="noopener">Designed by www.taylorstudio.co.uk</a>
+      </div>
     </div>
   </div>
 </footer>

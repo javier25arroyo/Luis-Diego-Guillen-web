@@ -59,6 +59,7 @@ describe('WordPress mappers', () => {
         awards: '',
         backcover: 'Un recorrido por la ciencia como forma de conocimiento.',
         review: 'Una defensa lucida de la razon.',
+        buy_url: ' https://tienda.example/el-espiritu-de-la-ciencia ',
       },
     }
 
@@ -74,6 +75,7 @@ describe('WordPress mappers', () => {
       awards: undefined,
       backcover: 'Un recorrido por la ciencia como forma de conocimiento.',
       review: 'Una defensa lucida de la razon.',
+      buyUrl: 'https://tienda.example/el-espiritu-de-la-ciencia',
     })
   })
 

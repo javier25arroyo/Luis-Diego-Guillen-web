@@ -43,6 +43,10 @@ export const GET: APIRoute = async ({ params, request }) => {
     // publicaciones nuevas. Requiere la misma Cache Rule (ver DEPLOY_CLOUDFLARE.md
     // §6): el borde de Cloudflare no cachea estas respuestas por defecto.
     headers.set('cache-control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600')
+    // El proxy responde 200 con JSON bajo el dominio de marca y robots.txt
+    // permite todo, así que sin esto Google puede indexar la REST API entera
+    // como contenido del sitio.
+    headers.set('x-robots-tag', 'noindex')
     return new Response(body, { status: upstream.status, headers })
   } catch {
     return new Response(JSON.stringify({ error: 'No se pudo contactar el CMS de WordPress.' }), {

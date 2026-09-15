@@ -28,7 +28,8 @@ export function setupList(opts: ListOptions): ListApi {
   const empty = opts.emptySel ? document.querySelector<HTMLElement>(opts.emptySel) : null
   const matchAttr = opts.matchAttr || 'data-cat'
 
-  let filter = ALL
+  // Filtro inicial opcional renderizado por el servidor (p. ej. desde `?cat=`).
+  let filter = grid.dataset.initialFilter || ALL
   let page = 1
 
   const filtered = () =>

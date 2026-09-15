@@ -64,24 +64,35 @@ export function personSchema(
   }
 }
 
+// `author` lleva `@id` + `name`: el `@id` deja que Google fusione este autor
+// con el nodo Person de `personSchema` (mismo criterio del comentario de
+// arriba); `name` queda igual para que el rich result siga mostrando el
+// nombre sin depender de que el crawler resuelva la referencia.
+function authorRef(ctx: SchemaContext, authorName: string) {
+  return { '@id': personId(ctx.origin), '@type': 'Person', name: authorName }
+}
+
 export function articleSchema(
   ctx: SchemaContext,
   opts: { title: string; description: string; path: string; datePublished: string; authorName: string },
 ) {
+  const url = `${ctx.origin}${opts.path}`
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: opts.title,
     description: opts.description,
-    url: `${ctx.origin}${opts.path}`,
+    url,
+    mainEntityOfPage: url,
     datePublished: opts.datePublished,
-    author: { '@type': 'Person', name: opts.authorName },
+    author: authorRef(ctx, opts.authorName),
+    publisher: { '@id': personId(ctx.origin) },
   }
 }
 
 export function bookSchema(
   ctx: SchemaContext,
-  opts: { title: string; description: string; path: string; authorName: string; publisher: string },
+  opts: { title: string; description: string; path: string; authorName: string; publisher: string; image?: string },
 ) {
   return {
     '@context': 'https://schema.org',
@@ -89,8 +100,9 @@ export function bookSchema(
     name: opts.title,
     description: opts.description,
     url: `${ctx.origin}${opts.path}`,
-    author: { '@type': 'Person', name: opts.authorName },
+    author: authorRef(ctx, opts.authorName),
     publisher: opts.publisher,
+    ...(opts.image ? { image: opts.image.startsWith('http') ? opts.image : `${ctx.origin}${opts.image}` } : {}),
   }
 }
 
@@ -105,7 +117,7 @@ export function creativeWorkSchema(
     description: opts.description,
     url: `${ctx.origin}${opts.path}`,
     datePublished: opts.datePublished,
-    author: { '@type': 'Person', name: opts.authorName },
+    author: authorRef(ctx, opts.authorName),
   }
 }
 

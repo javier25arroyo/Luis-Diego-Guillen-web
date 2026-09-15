@@ -3,6 +3,7 @@ import Eyebrow from './Eyebrow.astro'
 import PH from './PH.astro'
 import { repository } from '../cms'
 import { withBase } from '../lib/base'
+import { emphasize } from '../lib/emphasis'
 
 const site = await repository.getSiteContent()
 ---
@@ -18,7 +19,7 @@ const site = await repository.getSiteContent()
   <div>
     <Eyebrow class="mb-2">Acerca del autor</Eyebrow>
     <h4 class="display-s mb-2">{site.author.name}</h4>
-    <p class="text-ink-2 text-sm leading-relaxed mb-3">{site.author.intro[0]}</p>
+    <p class="text-ink-2 text-sm leading-relaxed mb-3" set:html={emphasize(site.author.intro[0])} />
     <a class="btn-link link-draw" href={withBase('/autor')}>Conocer al autor →</a>
   </div>
 </div>

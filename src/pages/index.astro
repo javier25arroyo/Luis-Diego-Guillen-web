@@ -12,6 +12,7 @@ import ContentCard from '../components/ContentCard.astro'
 import BookCard from '../components/BookCard.astro'
 import { repository } from '../cms'
 import { emphasize } from '../lib/emphasis'
+import { latestNews } from '../lib/news'
 
 const site = await repository.getSiteContent()
 const [articles, publications, podcasts, multimedia] = await Promise.all([
@@ -32,14 +33,23 @@ const heroFeatured = articles.find((article) => article.slug === site.home.heroF
 const heroFeaturedHref = heroFeatured
   ? withBase(`/articulos/${site.home.heroFeaturedSlug}`)
   : undefined
+
+// Carrusel "Últimas noticias": las del CMS o, si no hay, lo último del sitio.
+const news = site.home.news.length > 0 ? site.home.news : latestNews({ articles, publications, podcasts, multimedia })
+// Cada pista del carrusel se desplaza su propio ancho; con pocas noticias se
+// repite en pistas clonadas (ocultas a lectores de pantalla) para que nunca
+// quede un hueco a la derecha. La velocidad se mantiene constante por ítem.
+const marqueeClones = Math.max(1, Math.ceil(8 / Math.max(news.length, 1)))
+const marqueeDuration = `${Math.max(14, news.length * 7)}s`
+const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href)
 ---
 
-<Layout>
+<Layout title="Luis Diego Guillén – Sitio web oficial">
   {/* Hero */}
   <Section class="pt-20 pb-16 lg:pt-28 lg:pb-24">
     <div class="grid lg:grid-cols-[1.25fr_0.75fr] gap-12 items-center">
       <div>
-        <Reveal><Eyebrow class="mb-6">{site.home.heroEyebrow}</Eyebrow></Reveal>
+        <Reveal><Eyebrow class="mb-6" style="font-size:13px">{site.home.heroEyebrow}</Eyebrow></Reveal>
         <Reveal delay={80}>
           <h1 class="display-xl mb-4">{site.siteName}</h1>
         </Reveal>
@@ -85,22 +95,46 @@ const heroFeaturedHref = heroFeatured
     </div>
   </Section>
 
-  {/* Ticker — se omite entero si no hay novedades, para no dejar una franja vacia */}
+  {/* Carrusel de últimas noticias — se omite entero si no hay nada que mostrar */}
   {
-    site.home.news.length > 0 && (
+    news.length > 0 && (
       <div class="border-y border-hair-soft" style="background:var(--surface)">
-        <Section class="py-4 flex items-center gap-6 overflow-hidden">
+        <Section class="py-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
           <span class="eyebrow shrink-0">Últimas noticias</span>
-          <div class="flex gap-10 overflow-hidden flex-1">
-            {site.home.news.map((n) => (
-              <div class="flex items-center gap-3 shrink-0">
-                <span class="meta text-muted">
-                  {n.date}
-                </span>
-                <span class="text-sm text-ink-2">{n.text}</span>
-                <span class="text-muted">·</span>
-              </div>
-            ))}
+          <div class="news-marquee flex-1 min-w-0" data-marquee style={`--marquee-dur:${marqueeDuration}`}>
+            <div class="news-marquee__viewport">
+              {[false, ...Array(marqueeClones).fill(true)].map((clone) => (
+                <ul class="news-marquee__track" aria-hidden={clone ? 'true' : undefined} inert={clone}>
+                  {news.map((n) => (
+                    <li class="flex items-center gap-3 shrink-0">
+                      {n.date && <span class="meta text-muted">{n.date}</span>}
+                      {n.href ? (
+                        <a
+                          class="text-sm text-ink-2 transition-colors hover:text-accent"
+                          href={newsHref(n.href)}
+                          {...(n.href.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })}
+                        >
+                          {n.text}
+                        </a>
+                      ) : (
+                        <span class="text-sm text-ink-2">{n.text}</span>
+                      )}
+                      <span class="text-muted" aria-hidden="true">·</span>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+            <button
+              type="button"
+              class="news-marquee__toggle text-muted transition-colors hover:text-ink"
+              data-marquee-toggle
+              aria-pressed="false"
+              aria-label="Pausar noticias"
+            >
+              <span data-when="playing"><Icon name="pause" size={14} /></span>
+              <span data-when="paused"><Icon name="play" size={14} /></span>
+            </button>
           </div>
         </Section>
       </div>
@@ -259,6 +293,31 @@ const heroFeaturedHref = heroFeatured
 
 <script>
   document.addEventListener('astro:page-load', async () => {
+    // Pausa manual del carrusel (hover y foco ya lo pausan por CSS; este botón
+    // cubre teclado y pantallas táctiles, WCAG 2.2.2).
+    document.querySelectorAll<HTMLElement>('[data-marquee]').forEach((root) => {
+      const btn = root.querySelector<HTMLButtonElement>('[data-marquee-toggle]')
+      btn?.addEventListener('click', () => {
+        const paused = root.classList.toggle('is-paused')
+        // Etiqueta fija; el estado lo comunica solo aria-pressed (patrón APG).
+        btn.setAttribute('aria-pressed', String(paused))
+      })
+
+      // Con el foco dentro, el CSS devuelve la pista al inicio (animation: none),
+      // pero el navegador ya desplazó la vista con la pista aún trasladada y el
+      // enlace enfocado quedaba fuera. Se recalcula en el cuadro siguiente.
+      const viewport = root.querySelector<HTMLElement>('.news-marquee__viewport')
+      viewport?.addEventListener('focusin', (e) => {
+        requestAnimationFrame(() => {
+          viewport.scrollLeft = 0
+          ;(e.target as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        })
+      })
+      viewport?.addEventListener('focusout', (e) => {
+        if (!viewport.contains(e.relatedTarget as Node | null)) viewport.scrollLeft = 0
+      })
+    })
+
     const { initSubscribeForms } = await import('../lib/contact-form.client')
     initSubscribeForms()
   })

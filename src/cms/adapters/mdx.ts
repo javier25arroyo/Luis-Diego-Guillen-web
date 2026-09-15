@@ -1,4 +1,4 @@
-import type { Article, Publication, Podcast, Multimedia, PubCategory } from '../types'
+import type { Article, Publication, Podcast, Multimedia, PubCategory, SummaEntry } from '../types'
 import type { ContentRepository } from '../repository'
 import { REVIEWS } from '../../data/constants'
 import type { Review } from '../types'
@@ -8,6 +8,7 @@ const articleModules = import.meta.glob('../../data/articles/*.mdx', { eager: tr
 const publicationModules = import.meta.glob('../../data/publications/*.mdx', { eager: true })
 const podcastModules = import.meta.glob('../../data/podcasts/*.mdx', { eager: true })
 const multimediaModules = import.meta.glob('../../data/multimedia/*.mdx', { eager: true })
+const summaModules = import.meta.glob('../../data/summa-entradas/*.mdx', { eager: true })
 
 function fromModules<T>(modules: Record<string, unknown>): T[] {
   return Object.values(modules).map((m) => (m as { frontmatter: T }).frontmatter)
@@ -61,5 +62,14 @@ export class MdxAdapter implements ContentRepository {
 
   async getReviews(): Promise<Review[]> {
     return REVIEWS
+  }
+
+  async getSummaEntries(): Promise<SummaEntry[]> {
+    return fromModules<SummaEntry>(summaModules)
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  }
+
+  async getSummaEntry(slug: string): Promise<SummaEntry | null> {
+    return fromModules<SummaEntry>(summaModules).find((s) => s.slug === slug) ?? null
   }
 }

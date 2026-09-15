@@ -57,6 +57,20 @@ export const PERMANENT_COVERS: Record<string, string> = {
 // activo (WordPress) no tenga esas entradas o esté inalcanzable.
 export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
 
+// Redes del bloque "Síganos" del pie. Misma regla que `sameAs`: solo URLs
+// verificadas a mano, y una red sin URL no se muestra (mejor ausente que un
+// enlace roto o a un homónimo). Pendiente de confirmar con el cliente el
+// perfil de Spotify; basta con completar `url` para que aparezca. `id` es
+// también el nombre del ícono en Icon.astro.
+export const SOCIAL: { id: string; label: string; url: string }[] = [
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/LDiegoGuillen' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/luisdiegoguillen/' },
+  { id: 'spotify', label: 'Spotify', url: '' },
+  { id: 'youtube', label: 'YouTube', url: '' },
+  { id: 'x', label: 'X', url: 'https://x.com/LuisDGuillen' },
+  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/' },
+]
+
 export const NAV = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'autor', label: 'El autor' },
@@ -80,15 +94,14 @@ export const NEWS: { id: string; date: string; text: string }[] = []
 
 export const STATS: { value: string; label: string }[] = []
 
+// Las 4 "entradas" que vivían aquí (kind: 'entrada') se movieron al CPT
+// `summa` — ver docs/superpowers/specs/2026-09-13-summa-scientiae-cpt-design.md.
+// Este repetidor ahora es solo recursos externos.
 export const SUMMA_AREAS = [
-  { id: 's1', kind: 'entrada', title: 'El espíritu de la ciencia', desc: 'Qué es la ciencia como forma de conocimiento, su método y su actitud ante el mundo.' },
-  { id: 's2', kind: 'entrada', title: 'Comprendiendo la gran familia humana', desc: 'Evolución, antropología y la unidad de nuestra especie en su diversidad.' },
-  { id: 's3', kind: 'entrada', title: 'Ciencia, cultura y sociedad', desc: 'El papel de la ciencia en la vida pública, la democracia y la toma de decisiones.' },
-  { id: 's4', kind: 'entrada', title: 'Psicología y cognición', desc: 'Cómo conocemos, recordamos, decidimos y nos equivocamos.' },
-  { id: 's5', kind: 'recurso', title: 'Biblioteca de la ciencia', desc: 'Lecturas recomendadas y comentadas para profundizar.' },
-  { id: 's6', kind: 'recurso', title: 'Para comprender mejor la ciencia', desc: 'Guías, glosarios y herramientas de pensamiento crítico.' },
-  { id: 's7', kind: 'recurso', title: 'Acceso abierto al conocimiento', desc: 'Recursos de acceso libre y enlaces a fuentes confiables.' },
-  { id: 's8', kind: 'recurso', title: 'La ciencia en imágenes y relatos', desc: 'Divulgación a través de lo visual y lo narrativo.' },
+  { id: 's5', title: 'Biblioteca de la ciencia', desc: 'Lecturas recomendadas y comentadas para profundizar.' },
+  { id: 's6', title: 'Para comprender mejor la ciencia', desc: 'Guías, glosarios y herramientas de pensamiento crítico.' },
+  { id: 's7', title: 'Acceso abierto al conocimiento', desc: 'Recursos de acceso libre y enlaces a fuentes confiables.' },
+  { id: 's8', title: 'La ciencia en imágenes y relatos', desc: 'Divulgación a través de lo visual y lo narrativo.' },
 ]
 
 export const PUB_CATEGORIES = [

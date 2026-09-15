@@ -92,6 +92,7 @@ function mapNewsItem(item: WordPressSiteNewsItem, index: number) {
     id: item.id?.trim() || `news-${index}`,
     date: item.date?.trim() || '',
     text: item.text?.trim() || '',
+    href: optionalString(item.url),
   }
 }
 
@@ -105,9 +106,9 @@ function mapStatItem(item: WordPressSiteStatItem, index: number) {
 function mapSummaAreaItem(item: WordPressSiteAreaItem, index: number) {
   return {
     id: item.id?.trim() || `summa-${index}`,
-    kind: item.kind ?? 'entrada',
     title: item.title?.trim() || '',
     desc: item.desc?.trim() || '',
+    image: optionalString(item.image),
   }
 }
 
@@ -228,6 +229,7 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     awards: optionalString(post.acf?.awards),
     backcover: post.acf?.backcover ?? '',
     review: optionalString(post.acf?.review),
+    buyUrl: optionalString(post.acf?.buy_url),
   }
 }
 
