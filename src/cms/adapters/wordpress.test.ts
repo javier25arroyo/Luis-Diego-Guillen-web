@@ -71,7 +71,7 @@ describe('WordPressAdapter', () => {
             summa_eyebrow: 'Summa',
             summa_title: 'Summa editable',
             summa_intro: 'Intro editable',
-            summa_areas: [{ id: 's1', kind: 'entrada', title: 'Area', desc: 'Desc' }],
+            summa_areas: [{ id: 's1', title: 'Area', desc: 'Desc' }],
             summa_resources_title: 'Recursos',
             footer_eyebrow: 'Pie',
             footer_summary: 'Resumen',
@@ -121,5 +121,47 @@ describe('WordPressAdapter', () => {
 
     await expect(adapter.getArticles()).resolves.toEqual([])
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('articulo'), expect.any(Error))
+  })
+
+  it('fetches Summa entries from the configured WordPress REST endpoint', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: 201,
+          slug: 'el-espiritu-de-la-ciencia',
+          date: '2026-05-01T10:00:00',
+          title: { rendered: 'El espíritu de la ciencia' },
+          excerpt: { rendered: '<p>Resumen</p>' },
+          acf: {
+            category: 'Filosofía de la ciencia',
+            read_time: '6 min',
+            reads: 420,
+            tags: ['epistemologia'],
+          },
+        },
+      ],
+    } as Response)
+
+    const adapter = new WordPressAdapter('https://cms.example.com/wp-json/wp/v2')
+    const entries = await adapter.getSummaEntries()
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://cms.example.com/wp-json/wp/v2/summa?_embed=1&per_page=100',
+      { headers: { Accept: 'application/json' }, signal: expect.any(AbortSignal) },
+    )
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.slug).toBe('el-espiritu-de-la-ciencia')
+  })
+
+  it('returns null when a Summa entry slug does not exist', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    } as Response)
+
+    const adapter = new WordPressAdapter('https://cms.example.com/wp-json/wp/v2')
+
+    await expect(adapter.getSummaEntry('missing')).resolves.toBeNull()
   })
 })

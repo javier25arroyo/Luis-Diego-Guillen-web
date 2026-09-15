@@ -26,6 +26,9 @@ export interface Publication {
   backcover: string
   review?: string
   cover?: string
+  // Dónde conseguir la obra (tienda o editorial). Sin valor, el botón
+  // "Obtener" abre un correo al autor.
+  buyUrl?: string
 }
 
 export interface Podcast {
@@ -50,3 +53,7 @@ export interface Review {
   about: string
   url: string
 }
+
+// Mismo shape que Article: las entradas de Summa Scientiae son piezas
+// editoriales igual que un artículo, solo que viven en su propio CPT/ruta.
+export type SummaEntry = Article

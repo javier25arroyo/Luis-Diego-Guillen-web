@@ -9,13 +9,14 @@ import Reveal from '../components/Reveal.astro'
 import Signature from '../components/Signature.astro'
 import { repository } from '../cms'
 import { withBase } from '../lib/base'
+import { emphasize, plain } from '../lib/emphasis'
 
 const site = await repository.getSiteContent()
 ---
 
 <Layout
   title={`${site.author.name} — El autor`}
-  description={site.author.intro[0]}
+  description={plain(site.author.intro[0])}
   ogTitle={site.author.name}
   ogDescription={site.roles}
 >
@@ -29,7 +30,7 @@ const site = await repository.getSiteContent()
           {site.author.portrait ? (
             <div class="relative mb-4">
               <div class="rounded-token overflow-hidden" style="aspect-ratio:3/4">
-                <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} class="w-full h-full object-cover" style="object-position:center" />
+                <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} decoding="async" width={400} height={400} fetchpriority="high" class="w-full h-full object-cover" style="object-position:center" />
               </div>
               <Signature
                 class="absolute inset-x-0 mx-auto"
@@ -48,7 +49,7 @@ const site = await repository.getSiteContent()
         <Eyebrow class="mb-5">{site.author.eyebrow}</Eyebrow>
         <h1 class="display-l mb-6">{site.author.name}</h1>
         <div class="prose">
-          {site.author.intro.map((paragraph) => <p>{paragraph}</p>)}
+          {site.author.intro.map((paragraph) => <p set:html={emphasize(paragraph)} />)}
         </div>
         {/* Cifras de trayectoria — se omiten si no hay datos reales que mostrar */}
         {

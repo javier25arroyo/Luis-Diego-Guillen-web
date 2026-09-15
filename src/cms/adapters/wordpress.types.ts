@@ -40,6 +40,7 @@ export interface WordPressPublicationAcf {
   awards?: string
   backcover?: string
   review?: string
+  buy_url?: string
 }
 
 export interface WordPressMediaAcf {
@@ -66,6 +67,7 @@ export interface WordPressSiteNewsItem {
   id?: string
   date?: string
   text?: string
+  url?: string
 }
 
 export interface WordPressSiteStatItem {
@@ -75,9 +77,10 @@ export interface WordPressSiteStatItem {
 
 export interface WordPressSiteAreaItem {
   id?: string
-  kind?: 'entrada' | 'recurso'
   title?: string
   desc?: string
+  // URL de la imagen; el mu-plugin convierte el ID de adjunto a URL.
+  image?: string
 }
 
 export interface WordPressSiteFooterLink {

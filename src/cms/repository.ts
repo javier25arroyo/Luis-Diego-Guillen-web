@@ -1,4 +1,4 @@
-import type { Article, Publication, Podcast, Multimedia, Review, PubCategory } from './types'
+import type { Article, Publication, Podcast, Multimedia, Review, PubCategory, SummaEntry } from './types'
 import type { SiteContent } from './site-content'
 
 export interface ContentRepository {
@@ -12,4 +12,6 @@ export interface ContentRepository {
   getMultimedia(): Promise<Multimedia[]>
   getMultimediaItem(slug: string): Promise<Multimedia | null>
   getReviews(): Promise<Review[]>
+  getSummaEntries(): Promise<SummaEntry[]>
+  getSummaEntry(slug: string): Promise<SummaEntry | null>
 }
