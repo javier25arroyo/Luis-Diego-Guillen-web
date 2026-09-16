@@ -11,7 +11,7 @@ import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
 import Related from '../../components/Related.astro'
 import { repository } from '../../cms'
-import { articleSchema } from '../../lib/schema'
+import { articleSchema, toJsonLd } from '../../lib/schema'
 
 const { slug } = Astro.params
 const articles = await repository.getArticles()
@@ -49,7 +49,7 @@ const articleLd = article
       ogDescription={article.excerpt}
       description={article.excerpt}
     >
-      {articleLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(articleLd)} />}
+      {articleLd && <script is:inline type="application/ld+json" set:html={toJsonLd(articleLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos', to: '/articulos' }, { label: article.title }]}

@@ -2,6 +2,11 @@ export interface SchemaContext {
   origin: string
 }
 
+// `JSON.stringify` no escapa `/`, así que un valor con `</script` literal
+// rompe el elemento `<script>` (set:html) antes de que el navegador lo
+// parsee como JSON. Escapar `<` a `<` lo neutraliza sin alterar el JSON.
+export const toJsonLd = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c')
+
 // `@id` estables: sin ellos cada bloque JSON-LD es un nodo suelto y Google no
 // puede fusionar las menciones del sitio en una sola entidad — que es justo lo
 // que hace falta para distinguir al autor de sus homónimos (hay al menos un
