@@ -45,9 +45,9 @@ function ldg_relay_mail(WP_REST_Request $request)
 {
     $to = trim((string) $request->get_param('to'));
     $from_email = trim((string) $request->get_param('from_email'));
-    $from_name = trim((string) $request->get_param('from_name'));
+    $from_name = preg_replace('/[\r\n]+/', ' ', trim((string) $request->get_param('from_name')));
     $reply_to_email = trim((string) $request->get_param('reply_to_email'));
-    $reply_to_name = trim((string) $request->get_param('reply_to_name'));
+    $reply_to_name = preg_replace('/[\r\n]+/', ' ', trim((string) $request->get_param('reply_to_name')));
     $subject = trim((string) $request->get_param('subject'));
     $html = (string) $request->get_param('html');
 

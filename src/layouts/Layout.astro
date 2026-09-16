@@ -7,7 +7,7 @@ import Footer from '../components/Footer.astro'
 import { ClientRouter } from 'astro:transitions'
 import { withBase } from '../lib/base'
 import { repository } from '../cms'
-import { websiteSchema, personSchema } from '../lib/schema'
+import { websiteSchema, personSchema, toJsonLd } from '../lib/schema'
 import { SITE } from '../data/constants'
 
 interface Props {
@@ -82,7 +82,7 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
     <meta name="theme-color" content="#F8F6F1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1C1A17" media="(prefers-color-scheme: dark)" />
 
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(homeSchema)} />
+    <script is:inline type="application/ld+json" set:html={toJsonLd(homeSchema)} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

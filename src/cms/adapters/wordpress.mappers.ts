@@ -228,13 +228,13 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     slug: post.slug,
     cat: (post.acf?.cat ?? 'divulgacion') as PubCategory,
     title: rendered(post.title),
-    genre: post.acf?.genre ?? '',
+    genre: stripHtml(post.acf?.genre),
     year: stringValue(post.acf?.year),
     pages: numberValue(post.acf?.pages),
-    publisher: post.acf?.publisher ?? '',
-    awards: optionalString(post.acf?.awards),
-    backcover: post.acf?.backcover ?? '',
-    review: optionalString(post.acf?.review),
+    publisher: stripHtml(post.acf?.publisher),
+    awards: optionalString(stripHtml(post.acf?.awards)),
+    backcover: stripHtml(post.acf?.backcover),
+    review: optionalString(stripHtml(post.acf?.review)),
     buyUrl: optionalString(post.acf?.buy_url),
   }
 }
@@ -248,7 +248,7 @@ export function mapWordPressMediaItem(post: WordPressPost<WordPressMediaAcf>): P
     date: dateOnly(post.date),
     duration: post.acf?.duration ?? '',
     plays: numberValue(post.acf?.plays),
-    excerpt: post.acf?.excerpt ?? rendered(post.excerpt),
+    excerpt: post.acf?.excerpt ? stripHtml(post.acf.excerpt) : rendered(post.excerpt),
     body: renderedHtml(post.content),
   }
 }

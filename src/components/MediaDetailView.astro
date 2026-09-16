@@ -11,7 +11,7 @@ import ConversationForm from './ConversationForm.astro'
 import PrevNext from './PrevNext.astro'
 import Related from './Related.astro'
 import { repository } from '../cms'
-import { creativeWorkSchema } from '../lib/schema'
+import { creativeWorkSchema, toJsonLd } from '../lib/schema'
 
 interface Props {
   kind: 'podcast' | 'multimedia'
@@ -56,7 +56,7 @@ const itemLd = item
       ogDescription={item.excerpt}
       description={item.excerpt}
     >
-      {itemLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(itemLd)} />}
+      {itemLd && <script is:inline type="application/ld+json" set:html={toJsonLd(itemLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[{ label: 'Inicio', to: '/' }, { label: listLabel, to: basePath }, { label: item.title }]}

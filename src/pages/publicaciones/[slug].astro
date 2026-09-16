@@ -11,7 +11,7 @@ import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
 import Related from '../../components/Related.astro'
 import { repository } from '../../cms'
-import { bookSchema } from '../../lib/schema'
+import { bookSchema, toJsonLd } from '../../lib/schema'
 
 const { slug } = Astro.params
 const [publications, site] = await Promise.all([repository.getPublications(), repository.getSiteContent()])
@@ -76,7 +76,7 @@ const bookLd = pub
       description={seoDescription}
       {...(cover ? { ogImage: cover } : {})}
     >
-      {bookLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(bookLd)} />}
+      {bookLd && <script is:inline type="application/ld+json" set:html={toJsonLd(bookLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
           items={[
