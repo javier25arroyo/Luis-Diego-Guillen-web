@@ -198,6 +198,12 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
       intro: acf.contact_intro?.trim() || DEFAULT_SITE_CONTENT.contact.intro,
       policy: acf.contact_policy?.trim() || DEFAULT_SITE_CONTENT.contact.policy,
     },
+    legal: {
+      license: acf.policy_license?.trim() || DEFAULT_SITE_CONTENT.legal.license,
+      integrity: acf.policy_integrity?.trim() || DEFAULT_SITE_CONTENT.legal.integrity,
+      participation: acf.policy_participation?.trim() || DEFAULT_SITE_CONTENT.legal.participation,
+      privacy: acf.policy_privacy?.trim() || DEFAULT_SITE_CONTENT.legal.privacy,
+    },
   }
 }
 

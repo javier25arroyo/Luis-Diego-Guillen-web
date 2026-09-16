@@ -149,4 +149,8 @@ export interface WordPressSiteContentAcf {
   contact_title?: string
   contact_intro?: string
   contact_policy?: string
+  policy_license?: string
+  policy_integrity?: string
+  policy_participation?: string
+  policy_privacy?: string
 }
