@@ -85,6 +85,10 @@ describe('WordPressAdapter', () => {
             contact_title: 'Hablemos',
             contact_intro: 'Intro contacto',
             contact_policy: 'Política',
+            policy_license: '<p>Licencia editable</p>',
+            policy_integrity: '<p>Integridad editable</p>',
+            policy_participation: '<h3>Participación editable</h3><p>Texto</p>',
+            policy_privacy: '<h3>Privacidad editable</h3><p>Texto</p>',
           },
         },
       ],
@@ -100,6 +104,10 @@ describe('WordPressAdapter', () => {
     expect(site.siteName).toBe('Sitio administrable')
     expect(site.home.news[0]?.text).toBe('Nueva noticia')
     expect(site.footer.columns[0]?.links[0]?.label).toBe('Articulos')
+    expect(site.legal.license).toBe('<p>Licencia editable</p>')
+    expect(site.legal.integrity).toBe('<p>Integridad editable</p>')
+    expect(site.legal.participation).toBe('<h3>Participación editable</h3><p>Texto</p>')
+    expect(site.legal.privacy).toBe('<h3>Privacidad editable</h3><p>Texto</p>')
   })
 
   it('returns null when a detail endpoint returns an empty collection', async () => {

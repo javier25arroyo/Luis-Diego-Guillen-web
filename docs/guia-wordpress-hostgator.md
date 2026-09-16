@@ -358,6 +358,10 @@ Campos esperados:
 - `acf.contact_title`
 - `acf.contact_intro`
 - `acf.contact_policy`
+- `acf.policy_license` (WYSIWYG — página `/politica`)
+- `acf.policy_integrity` (WYSIWYG — página `/politica`)
+- `acf.policy_participation` (WYSIWYG — página `/politica`)
+- `acf.policy_privacy` (WYSIWYG — página `/politica`)
 
 ### 4.8.1. Checklist mínimo recomendado
 

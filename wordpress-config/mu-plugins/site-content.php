@@ -286,6 +286,11 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
             ['id' => 'contact_title', 'name' => 'Contacto: título', 'type' => 'text'],
             ['id' => 'contact_intro', 'name' => 'Contacto: intro', 'type' => 'textarea'],
             ['id' => 'contact_policy', 'name' => 'Contacto: política de convivencia', 'type' => 'textarea'],
+            ['type' => 'heading', 'name' => 'Políticas legales (página /politica)'],
+            ['id' => 'policy_license', 'name' => 'Licencia de contenido', 'type' => 'wysiwyg'],
+            ['id' => 'policy_integrity', 'name' => 'Integridad científica', 'type' => 'wysiwyg'],
+            ['id' => 'policy_participation', 'name' => 'Participación y convivencia', 'type' => 'wysiwyg'],
+            ['id' => 'policy_privacy', 'name' => 'Privacidad y protección de datos', 'type' => 'wysiwyg'],
         ],
     ];
 
@@ -388,6 +393,10 @@ add_action('rest_api_init', function () {
                 'contact_title' => $simple('contact_title'),
                 'contact_intro' => $simple('contact_intro'),
                 'contact_policy' => $simple('contact_policy'),
+                'policy_license' => $simple('policy_license'),
+                'policy_integrity' => $simple('policy_integrity'),
+                'policy_participation' => $simple('policy_participation'),
+                'policy_privacy' => $simple('policy_privacy'),
             ];
         },
         'schema' => null,
