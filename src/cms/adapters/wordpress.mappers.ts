@@ -261,5 +261,6 @@ export function mapWordPressReview(post: WordPressPost<WordPressReviewAcf>): Rev
     date: post.acf?.date_label ?? dateOnly(post.date),
     about: post.acf?.about ?? '',
     url: post.acf?.url ?? '#',
+    by: optionalString(stripHtml(post.acf?.by)),
   }
 }

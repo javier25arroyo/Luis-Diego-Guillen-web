@@ -52,6 +52,10 @@ export interface Review {
   date: string
   about: string
   url: string
+  // Nombre de quien escribió la reseña (persona autora/crítica), no el autor
+  // de la obra reseñada. Opcional: las muestras ficticias (ver constants.ts)
+  // no llevan una porque no hay reseña real detrás.
+  by?: string
 }
 
 // Mismo shape que Article: las entradas de Summa Scientiae son piezas

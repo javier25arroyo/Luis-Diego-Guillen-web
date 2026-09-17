@@ -52,12 +52,13 @@ const reviews = await repository.getReviews()
                   <p class="text-ink-2 text-sm mb-1">
                     sobre <span style="font-style:italic">{r.about}</span>
                   </p>
-                  <div class="flex items-center justify-between mt-auto pt-4">
-                    <span class="meta text-muted">
+                  {r.by && <p class="text-ink-2 text-sm mb-1">por {r.by}</p>}
+                  <div class="flex items-center justify-between flex-wrap gap-x-3 gap-y-2 mt-auto pt-4">
+                    <span class="meta text-muted" style="overflow-wrap:anywhere">
                       {r.source} · {r.date}
                     </span>
                     {hasLink && (
-                      <span class="btn-link flex items-center gap-1.5">
+                      <span class="btn-link flex items-center gap-1.5 shrink-0">
                         Ver <Icon name="external" size={13} />
                       </span>
                     )}

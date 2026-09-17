@@ -55,6 +55,7 @@ export interface WordPressReviewAcf {
   date_label?: string
   about?: string
   url?: string
+  by?: string
 }
 
 export interface WordPressSiteNavItem {

@@ -90,6 +90,7 @@ Valores válidos de `cat`:
 | `date_label` | Text | Sí | Fecha legible para audiencia |
 | `about` | Text | Sí | Obra reseñada |
 | `url` | URL | Sí | Enlace externo |
+| `by` | Text | No | Persona autora de la reseña (crítico/a), no la de la obra |
 
 ### `summa`
 

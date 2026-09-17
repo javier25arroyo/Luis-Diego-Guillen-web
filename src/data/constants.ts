@@ -127,6 +127,7 @@ export const REVIEWS: Review[] = [
     date: '31 de julio de 2024',
     about: 'La alquimia de la Bestia',
     url: 'https://www.revistas.una.ac.cr/index.php/istmica/article/view/20077/30902',
+    by: 'Emilio Vargas Mena',
   },
   {
     id: 'r6',
@@ -135,6 +136,7 @@ export const REVIEWS: Review[] = [
     date: '09 de abril de 2017',
     about: 'La alquimia de la Bestia',
     url: 'https://www.nacion.com/viva/cultura/resena-de-la-alquimia-de-la-bestia-un-relato-insolito/ND357BRRKBEXPN7WPO6Q5YHXHY/story/',
+    by: 'Rafael Ángel Herra',
   },
   {
     id: 'r7',
@@ -143,6 +145,7 @@ export const REVIEWS: Review[] = [
     date: '08 de octubre de 2025',
     about: 'El néctar de las tinieblas',
     url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
+    by: 'Bernabé Berrocal',
   },
   // Muestras ficticias (sin reseña real detrás, url:"#" a propósito — no
   // clicables, ver resenas.astro `hasLink`). Van al final para no tapar las
