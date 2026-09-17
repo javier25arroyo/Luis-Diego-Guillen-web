@@ -113,13 +113,13 @@ export const PUB_CATEGORIES = [
 ]
 
 export const REVIEWS: Review[] = [
-  { id: 'r1', title: 'Una defensa lúcida de la razón', source: 'Revista de Cultura Científica', date: 'mayo 2026', about: 'El espíritu de la ciencia', url: '#' },
-  { id: 'r2', title: 'Prosa de hondura serena', source: 'Suplemento Literario Nacional', date: 'marzo 2023', about: 'La memoria del agua dulce', url: '#' },
-  { id: 'r3', title: 'El mejor punto de entrada a la mente', source: 'Ciencia Hoy', date: 'febrero 2020', about: 'Comprender la mente', url: '#' },
-  { id: 'r4', title: 'Riguroso y accesible a la vez', source: 'Cuadernos de Psicología', date: 'noviembre 2021', about: 'Cognición y conocimiento', url: '#' },
   // Reseñas reales aportadas por el cliente (PDF "Texto y enlaces para incorporar
   // en sección publicaciones", 16 sep 2026) — verificadas: la URL de Ístmica
   // resuelve a la reseña real (que confirma edición Uruk 2016, 512 páginas).
+  // Van primero para que no queden en la página 2 del listado (paginado de a 6,
+  // ver list-controls.ts) detrás de las 4 muestras de r1-r4 (esas sí son
+  // ficticias, con url:"#", por eso no llevan a ningún lado — ver
+  // project-content-delivery-scope en memoria: fuera de alcance completarlas).
   {
     id: 'r5',
     title: 'Reseña de La alquimia de la Bestia',
@@ -144,5 +144,12 @@ export const REVIEWS: Review[] = [
     about: 'El néctar de las tinieblas',
     url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
   },
+  // Muestras ficticias (sin reseña real detrás, url:"#" a propósito — no
+  // clicables, ver resenas.astro `hasLink`). Van al final para no tapar las
+  // reseñas reales de arriba en la página 1 del listado.
+  { id: 'r1', title: 'Una defensa lúcida de la razón', source: 'Revista de Cultura Científica', date: 'mayo 2026', about: 'El espíritu de la ciencia', url: '#' },
+  { id: 'r2', title: 'Prosa de hondura serena', source: 'Suplemento Literario Nacional', date: 'marzo 2023', about: 'La memoria del agua dulce', url: '#' },
+  { id: 'r3', title: 'El mejor punto de entrada a la mente', source: 'Ciencia Hoy', date: 'febrero 2020', about: 'Comprender la mente', url: '#' },
+  { id: 'r4', title: 'Riguroso y accesible a la vez', source: 'Cuadernos de Psicología', date: 'noviembre 2021', about: 'Cognición y conocimiento', url: '#' },
 ]
 
