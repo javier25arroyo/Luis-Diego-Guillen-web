@@ -52,6 +52,18 @@ export interface Review {
   date: string
   about: string
   url: string
+  // Nombre de quien escribió la reseña (persona autora/crítica), no el autor
+  // de la obra reseñada. Opcional: las muestras ficticias (ver constants.ts)
+  // no llevan una porque no hay reseña real detrás.
+  by?: string
+  // Texto completo de la reseña (el fragmento que aportó la fuente), para
+  // leerla entera sin salir del sitio. `url` sigue apuntando al artículo
+  // original completo.
+  excerpt?: string
+  // Slug de la Publication reseñada, para mostrar su portada real en vez del
+  // placeholder genérico "fuente". Sin match (o sin `cover` esa obra), se
+  // mantiene el placeholder.
+  pubSlug?: string
 }
 
 // Mismo shape que Article: las entradas de Summa Scientiae son piezas

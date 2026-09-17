@@ -113,6 +113,49 @@ export const PUB_CATEGORIES = [
 ]
 
 export const REVIEWS: Review[] = [
+  // Reseñas reales aportadas por el cliente (PDF "Texto y enlaces para incorporar
+  // en sección publicaciones", 16 sep 2026) — verificadas: la URL de Ístmica
+  // resuelve a la reseña real (que confirma edición Uruk 2016, 512 páginas).
+  // Van primero para que no queden en la página 2 del listado (paginado de a 6,
+  // ver list-controls.ts) detrás de las 4 muestras de r1-r4 (esas sí son
+  // ficticias, con url:"#", por eso no llevan a ningún lado — ver
+  // project-content-delivery-scope en memoria: fuera de alcance completarlas).
+  {
+    id: 'r5',
+    title: 'Reseña de La alquimia de la Bestia',
+    source: 'Revista Ístmica, Universidad Nacional de Costa Rica, número 34',
+    date: '31 de julio de 2024',
+    about: 'La alquimia de la Bestia',
+    url: 'https://www.revistas.una.ac.cr/index.php/istmica/article/view/20077/30902',
+    by: 'Emilio Vargas Mena',
+    pubSlug: 'la-alquimia-de-la-bestia',
+    excerpt: 'La alquimia de la Bestia, desde la actual perspectiva del contrapoder indígena y su saber insurrecto, puede leerse como una crítica al poder disciplinario y su saber dominante, no solo de gran valor literario, sino también histórico, pues pone en evidencia, con profundidad y dramatismo, la violencia y discriminación tanto patriarcal como racista contra los pueblos indígenas en Costa Rica, en un período álgido de su complicada historia política; violencia y discriminación que se siguen proyectando hasta hoy, incluso con asesinatos impunes de líderes indígenas en el estado republicano del siglo XXI.',
+  },
+  {
+    id: 'r6',
+    title: 'La alquimia de la Bestia: un relato insólito',
+    source: 'Periódico La Nación, Costa Rica',
+    date: '09 de abril de 2017',
+    about: 'La alquimia de la Bestia',
+    url: 'https://www.nacion.com/viva/cultura/resena-de-la-alquimia-de-la-bestia-un-relato-insolito/ND357BRRKBEXPN7WPO6Q5YHXHY/story/',
+    by: 'Rafael Ángel Herra',
+    pubSlug: 'la-alquimia-de-la-bestia',
+    excerpt: 'Llegados a este punto podemos inventar una clave: La alquimia de la Bestia es un relato insólito, minuciosamente desarrollado, en el cual convergen recursos de órdenes muy diferentes, desde la novela histórica hasta el realismo, que subvierte la normalidad del comportamiento humano en la figura del protagonista, pasando por esbozos psicológicos y mágicos.',
+  },
+  {
+    id: 'r7',
+    title: 'El néctar de las tinieblas: política gore',
+    source: 'Semanario Universidad, Costa Rica',
+    date: '08 de octubre de 2025',
+    about: 'El néctar de las tinieblas',
+    url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
+    by: 'Bernabé Berrocal',
+    pubSlug: 'el-nectar-de-las-tinieblas',
+    excerpt: '¿Es la violencia fracaso del pensamiento, consecuencia de un salvajismo inherente? El néctar de las tinieblas hurga en lo inhumano (mediante la vejación de la corporeidad de sus personajes, precio por ser o pensar diferente) y reflexiona sobre el asidero metafísico que sustenta los genocidios de nuestros tiempos, confluencia entre fantasía y política o artilugio para la manipulación y desdeñar la existencia del otro, recordatorio de lo que el historiador camerunés Achille Mbembe denominó necropolítica: la marginación étnica y cultural para decidir quiénes deben morir.',
+  },
+  // Muestras ficticias (sin reseña real detrás, url:"#" a propósito — no
+  // clicables, ver resenas.astro `hasLink`). Van al final para no tapar las
+  // reseñas reales de arriba en la página 1 del listado.
   { id: 'r1', title: 'Una defensa lúcida de la razón', source: 'Revista de Cultura Científica', date: 'mayo 2026', about: 'El espíritu de la ciencia', url: '#' },
   { id: 'r2', title: 'Prosa de hondura serena', source: 'Suplemento Literario Nacional', date: 'marzo 2023', about: 'La memoria del agua dulce', url: '#' },
   { id: 'r3', title: 'El mejor punto de entrada a la mente', source: 'Ciencia Hoy', date: 'febrero 2020', about: 'Comprender la mente', url: '#' },

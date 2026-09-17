@@ -159,6 +159,9 @@ add_action('acf/init', function () {
             ['key' => 'field_resena_date_label', 'name' => 'date_label', 'label' => 'Fecha (texto)', 'type' => 'text', 'required' => 1],
             ['key' => 'field_resena_about', 'name' => 'about', 'label' => 'Obra reseñada', 'type' => 'text', 'required' => 1],
             ['key' => 'field_resena_url', 'name' => 'url', 'label' => 'Enlace', 'type' => 'url', 'required' => 1],
+            ['key' => 'field_resena_by', 'name' => 'by', 'label' => 'Persona autora de la reseña', 'type' => 'text'],
+            ['key' => 'field_resena_excerpt', 'name' => 'excerpt', 'label' => 'Texto completo de la reseña', 'type' => 'textarea'],
+            ['key' => 'field_resena_pub_slug', 'name' => 'pub_slug', 'label' => 'Slug de la publicación reseñada (para mostrar su portada)', 'type' => 'text'],
         ],
     ]);
 });
