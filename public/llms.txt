@@ -1,0 +1,27 @@
+# Luis Diego Guillén
+
+> Psicólogo, científico cognitivo y escritor costarricense. Revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático. Autor de «La alquimia de la Bestia» (Premio Nacional de Literatura Aquileo J. Echeverría, 2016) y «El néctar de las tinieblas».
+
+Licencia de todo el contenido de este sitio: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0). Uso permitido solo con fines educativos, académicos y de investigación no comercial, manteniendo el contenido íntegro y citando la fuente original. No se permite modificarlo ni darle uso comercial. Texto completo: /politica
+
+## Secciones
+
+- [El autor](/autor): biografía, trayectoria académica y premios de Luis Diego Guillén.
+- [Artículos](/articulos): ensayos y divulgación científica publicados en el sitio.
+- [Publicaciones](/publicaciones): novelas, divulgación científica, relatos breves, ensayos y colaboraciones del autor.
+- [Podcasts](/podcasts): episodios en audio.
+- [Multimedia](/multimedia): contenido en video y otros formatos.
+- [Summa Scientiae](/summa): proyecto propio de divulgación y alfabetización científica.
+- [Reseñas](/resenas): críticas y menciones externas verificables sobre la obra, publicadas en medios y revistas.
+- [Mapa del sitio](/mapa): índice completo de páginas.
+
+## Rastreo
+
+- Sitemap: /sitemap-index.xml
+- Sitemap de contenido dinámico (artículos, publicaciones, podcasts, multimedia, Summa Scientiae): /sitemap-content.xml
+- robots.txt: /robots.txt
+
+## Contacto
+
+- Formulario: /contacto
+- Correo: info@luisdiegoguillen.com
