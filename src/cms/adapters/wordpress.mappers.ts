@@ -263,5 +263,6 @@ export function mapWordPressReview(post: WordPressPost<WordPressReviewAcf>): Rev
     url: post.acf?.url ?? '#',
     by: optionalString(stripHtml(post.acf?.by)),
     excerpt: optionalString(stripHtml(post.acf?.excerpt)),
+    pubSlug: optionalString(post.acf?.pub_slug),
   }
 }

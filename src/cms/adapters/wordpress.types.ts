@@ -57,6 +57,7 @@ export interface WordPressReviewAcf {
   url?: string
   by?: string
   excerpt?: string
+  pub_slug?: string
 }
 
 export interface WordPressSiteNavItem {

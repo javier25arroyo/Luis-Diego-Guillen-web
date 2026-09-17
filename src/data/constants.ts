@@ -128,6 +128,7 @@ export const REVIEWS: Review[] = [
     about: 'La alquimia de la Bestia',
     url: 'https://www.revistas.una.ac.cr/index.php/istmica/article/view/20077/30902',
     by: 'Emilio Vargas Mena',
+    pubSlug: 'la-alquimia-de-la-bestia',
     excerpt: 'La alquimia de la Bestia, desde la actual perspectiva del contrapoder indígena y su saber insurrecto, puede leerse como una crítica al poder disciplinario y su saber dominante, no solo de gran valor literario, sino también histórico, pues pone en evidencia, con profundidad y dramatismo, la violencia y discriminación tanto patriarcal como racista contra los pueblos indígenas en Costa Rica, en un período álgido de su complicada historia política; violencia y discriminación que se siguen proyectando hasta hoy, incluso con asesinatos impunes de líderes indígenas en el estado republicano del siglo XXI.',
   },
   {
@@ -138,6 +139,7 @@ export const REVIEWS: Review[] = [
     about: 'La alquimia de la Bestia',
     url: 'https://www.nacion.com/viva/cultura/resena-de-la-alquimia-de-la-bestia-un-relato-insolito/ND357BRRKBEXPN7WPO6Q5YHXHY/story/',
     by: 'Rafael Ángel Herra',
+    pubSlug: 'la-alquimia-de-la-bestia',
     excerpt: 'Llegados a este punto podemos inventar una clave: La alquimia de la Bestia es un relato insólito, minuciosamente desarrollado, en el cual convergen recursos de órdenes muy diferentes, desde la novela histórica hasta el realismo, que subvierte la normalidad del comportamiento humano en la figura del protagonista, pasando por esbozos psicológicos y mágicos.',
   },
   {
@@ -148,6 +150,7 @@ export const REVIEWS: Review[] = [
     about: 'El néctar de las tinieblas',
     url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
     by: 'Bernabé Berrocal',
+    pubSlug: 'el-nectar-de-las-tinieblas',
     excerpt: '¿Es la violencia fracaso del pensamiento, consecuencia de un salvajismo inherente? El néctar de las tinieblas hurga en lo inhumano (mediante la vejación de la corporeidad de sus personajes, precio por ser o pensar diferente) y reflexiona sobre el asidero metafísico que sustenta los genocidios de nuestros tiempos, confluencia entre fantasía y política o artilugio para la manipulación y desdeñar la existencia del otro, recordatorio de lo que el historiador camerunés Achille Mbembe denominó necropolítica: la marginación étnica y cultural para decidir quiénes deben morir.',
   },
   // Muestras ficticias (sin reseña real detrás, url:"#" a propósito — no

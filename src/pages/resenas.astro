@@ -7,8 +7,10 @@ import Icon from '../components/Icon.astro'
 import PH from '../components/PH.astro'
 import Reveal from '../components/Reveal.astro'
 import { repository } from '../cms'
+import { withBase } from '../lib/base'
 
-const reviews = await repository.getReviews()
+const [reviews, publications] = await Promise.all([repository.getReviews(), repository.getPublications()])
+const coverBySlug = new Map(publications.filter((p) => p.cover).map((p) => [p.slug, p.cover!]))
 ---
 
 <Layout
@@ -38,10 +40,24 @@ const reviews = await repository.getReviews()
           // interactiva en vez de un link roto.
           const hasLink = Boolean(r.url) && r.url !== '#'
           const Tag = hasLink ? 'a' : 'div'
+          const cover = r.pubSlug ? coverBySlug.get(r.pubSlug) : undefined
           return (
             <Reveal delay={(i % 2) * 80} class="reveal-item">
               <Tag {...(hasLink ? { href: r.url } : {})} class="card rounded-token overflow-hidden flex group" style="text-decoration:none">
-                <PH label="fuente" ratio="1/1" class="!rounded-none shrink-0" style="width:130px" />
+                {cover ? (
+                  <img
+                    src={withBase(cover)}
+                    alt={`Portada de «${r.about}»`}
+                    loading="lazy"
+                    decoding="async"
+                    width={652}
+                    height={1024}
+                    class="shrink-0 object-cover"
+                    style="width:130px;aspect-ratio:2/3"
+                  />
+                ) : (
+                  <PH label="fuente" ratio="2/3" class="!rounded-none shrink-0" style="width:130px" />
+                )}
                 <div class="p-6 flex flex-col flex-1">
                   <span class="meta text-accent mb-2">
                     RESEÑA

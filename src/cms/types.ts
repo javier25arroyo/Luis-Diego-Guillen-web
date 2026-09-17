@@ -60,6 +60,10 @@ export interface Review {
   // leerla entera sin salir del sitio. `url` sigue apuntando al artículo
   // original completo.
   excerpt?: string
+  // Slug de la Publication reseñada, para mostrar su portada real en vez del
+  // placeholder genérico "fuente". Sin match (o sin `cover` esa obra), se
+  // mantiene el placeholder.
+  pubSlug?: string
 }
 
 // Mismo shape que Article: las entradas de Summa Scientiae son piezas
