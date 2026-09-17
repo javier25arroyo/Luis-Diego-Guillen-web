@@ -8,9 +8,41 @@ import PH from '../components/PH.astro'
 import Reveal from '../components/Reveal.astro'
 import { repository } from '../cms'
 import { withBase } from '../lib/base'
+import type { Review } from '../cms/types'
 
 const [reviews, publications] = await Promise.all([repository.getReviews(), repository.getPublications()])
-const coverBySlug = new Map(publications.filter((p) => p.cover).map((p) => [p.slug, p.cover!]))
+const pubBySlug = new Map(publications.map((p) => [p.slug, p]))
+
+// Antes cada reseña era una tarjeta suelta con su propia miniatura: si un
+// mismo libro tenía 2 reseñas (como "La alquimia de la Bestia"), su portada
+// se repetía dos veces lado a lado, y una portada real podía caer junto a un
+// placeholder genérico de otra tarjeta — se veía descuidado en desktop.
+// Agrupar por obra muestra la portada una sola vez y deja las reseñas de ese
+// libro apiladas como citas de contraportada.
+interface PressGroup {
+  slug: string
+  title: string
+  genre: string
+  cover?: string
+  reviews: Review[]
+}
+const groups: PressGroup[] = []
+const groupBySlug = new Map<string, PressGroup>()
+const others: Review[] = []
+for (const r of reviews) {
+  const pub = r.pubSlug ? pubBySlug.get(r.pubSlug) : undefined
+  if (!pub) {
+    others.push(r)
+    continue
+  }
+  let group = groupBySlug.get(pub.slug)
+  if (!group) {
+    group = { slug: pub.slug, title: pub.title, genre: pub.genre, cover: pub.cover, reviews: [] }
+    groupBySlug.set(pub.slug, group)
+    groups.push(group)
+  }
+  group.reviews.push(r)
+}
 ---
 
 <Layout
@@ -32,94 +64,180 @@ const coverBySlug = new Map(publications.filter((p) => p.cover).map((p) => [p.sl
   <Section class="pb-12">
     {/* Estado vacio en el servidor: sin el, la pagina quedaba en blanco bajo el titulo. */}
     {reviews.length === 0 && <p class="text-center py-16 text-ink-2">Aún no hay reseñas publicadas.</p>}
-    <div class="grid md:grid-cols-2 gap-7" data-list-grid>
+
+    <div class="flex flex-col gap-10">
       {
-        reviews.map((r, i) => {
-          // ACF url vacia (o sample local sin url real) no debe emitir un
-          // href invalido (`href=""`/`href="#"`) — se degrada a tarjeta no
-          // interactiva en vez de un link roto.
-          const hasLink = Boolean(r.url) && r.url !== '#'
-          const cover = r.pubSlug ? coverBySlug.get(r.pubSlug) : undefined
-          return (
-            <Reveal delay={(i % 2) * 80} class="reveal-item">
-              {/* Antes toda la tarjeta era un <a> cuando hasLink; un botón
-                  "leer más" anidado dentro de un <a> es HTML inválido. Ahora
-                  la tarjeta es siempre <div> y "Ver" es su propio <a>. */}
-              <div class="card rounded-token overflow-hidden flex group">
-                {cover ? (
+        groups.map((g, gi) => (
+          <Reveal delay={gi * 80}>
+            <article class="press-group">
+              <a href={withBase(`/publicaciones/${g.slug}`)} class="press-group__cover" aria-label={`Ver ficha de ${g.title}`}>
+                {g.cover ? (
                   <img
-                    src={withBase(cover)}
-                    alt={`Portada de «${r.about}»`}
+                    src={withBase(g.cover)}
+                    alt={`Portada de «${g.title}»`}
                     loading="lazy"
                     decoding="async"
                     width={652}
                     height={1024}
-                    class="shrink-0 object-cover"
-                    style="width:130px;aspect-ratio:2/3"
+                    class="w-full h-full object-cover"
                   />
                 ) : (
-                  <PH label="fuente" ratio="2/3" class="!rounded-none shrink-0" style="width:130px" />
+                  <PH label="portada" ratio="2/3" class="!rounded-none w-full h-full" />
                 )}
-                <div class="p-6 flex flex-col flex-1">
-                  <span class="meta text-accent mb-2">
-                    RESEÑA
-                  </span>
-                  <h3 class="display-s mb-2 group-hover:text-accent" style="font-size:1.15rem;transition:color 200ms">
-                    {r.title}
-                  </h3>
-                  <p class="text-ink-2 text-sm mb-1">
-                    sobre <span style="font-style:italic">{r.about}</span>
-                  </p>
-                  {r.by && <p class="text-ink-2 text-sm mb-1">por {r.by}</p>}
-                  {r.excerpt && (
-                    <div class="mt-2 mb-1">
-                      <blockquote
-                        data-excerpt
-                        class="text-ink-2 text-sm"
-                        style="font-style:italic;border-left:2px solid var(--accent);padding-left:0.9em;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"
-                      >
-                        {r.excerpt}
-                      </blockquote>
-                      <button type="button" data-excerpt-toggle class="btn-link mt-1.5" style="font-size:0.8rem" aria-expanded="false">
-                        Leer más
-                      </button>
-                    </div>
-                  )}
-                  <div class="flex items-center justify-between flex-wrap gap-x-3 gap-y-2 mt-auto pt-4">
-                    <span class="meta text-muted" style="overflow-wrap:anywhere">
-                      {r.source} · {r.date}
-                    </span>
-                    {hasLink && (
-                      <a href={r.url} target="_blank" rel="noopener" class="btn-link flex items-center gap-1.5 shrink-0">
-                        Ver <Icon name="external" size={13} />
-                      </a>
-                    )}
-                  </div>
-                </div>
+              </a>
+              <div class="press-group__body">
+                <a href={withBase(`/publicaciones/${g.slug}`)} class="press-group__heading group">
+                  <span class="meta text-muted">{g.genre}</span>
+                  <h2 class="display-m group-hover:text-accent" style="transition:color 200ms">
+                    {g.title}
+                  </h2>
+                </a>
+                <ul class="press-group__quotes">
+                  {g.reviews.map((r) => {
+                    const hasLink = Boolean(r.url) && r.url !== '#'
+                    return (
+                      <li>
+                        {r.excerpt && (
+                          <blockquote
+                            data-excerpt
+                            class="press-quote"
+                          >
+                            {r.excerpt}
+                          </blockquote>
+                        )}
+                        {r.excerpt && (
+                          <button type="button" data-excerpt-toggle class="btn-link" style="font-size:0.8rem" aria-expanded="false">
+                            Leer más
+                          </button>
+                        )}
+                        <p class="text-ink-2 text-sm mt-2" style="overflow-wrap:anywhere">
+                          {r.by && <span>— {r.by}, </span>}
+                          <cite style="font-style:normal">{r.source}</cite> · {r.date}
+                          {hasLink && (
+                            <>
+                              {' · '}
+                              <a href={r.url} target="_blank" rel="noopener" class="btn-link" style="font-size:inherit">
+                                Ver <Icon name="external" size={12} style="display:inline;vertical-align:-1px" />
+                              </a>
+                            </>
+                          )}
+                        </p>
+                      </li>
+                    )
+                  })}
+                </ul>
               </div>
-            </Reveal>
-          )
-        })
+            </article>
+          </Reveal>
+        ))
       }
     </div>
-    <div data-pager></div>
+
+    {others.length > 0 && (
+      <div class="mt-14">
+        <Eyebrow class="mb-5">Otras menciones</Eyebrow>
+        <ul class="press-others">
+          {others.map((r, i) => (
+            <Reveal delay={i * 60}>
+              <li class="press-others__item">
+                <h3 class="display-s" style="font-size:1.05rem">
+                  {r.title}
+                </h3>
+                <p class="text-ink-2 text-sm mt-1">
+                  sobre <span style="font-style:italic">{r.about}</span>
+                </p>
+                <p class="meta text-muted mt-2">
+                  {r.source} · {r.date}
+                </p>
+              </li>
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    )}
   </Section>
 </Layout>
 
-<script>
-  import { setupList } from '../lib/list-controls'
-  document.addEventListener('astro:page-load', () => {
-    setupList({
-      gridSel: '[data-list-grid]',
-      itemSel: '.reveal-item',
-      pageSize: 6,
-      pagerSel: '[data-pager]',
-    })
+<style>
+  .press-group {
+    display: flex;
+    gap: 2rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+  .press-group:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .press-group__cover {
+    flex-shrink: 0;
+    display: block;
+    width: 190px;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 18px 36px -18px var(--hairline);
+    transition: transform 240ms var(--ease);
+  }
+  .press-group__cover:hover {
+    transform: translateY(-3px);
+  }
+  .press-group__body {
+    flex: 1;
+    min-width: 0;
+    max-width: var(--measure);
+  }
+  .press-group__heading {
+    display: block;
+    text-decoration: none;
+    margin-bottom: 1.25rem;
+  }
+  .press-group__quotes {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .press-group__quotes > li + li {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--hairline-soft);
+  }
+  .press-quote {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1rem;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 
-    // "Leer más" de la cita de reseña: recorte de 3 líneas por defecto, este
-    // botón lo quita en el propio bloque (sin salir de la página ni depender
-    // de una tarjeta-enlace completa, que rompería el HTML al anidar un botón
-    // dentro de un <a>).
+  @media (max-width: 640px) {
+    .press-group {
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .press-group__cover {
+      width: 130px;
+    }
+  }
+
+  .press-others {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.75rem 2rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    // "Leer más" de la cita: recorte de 3 líneas por defecto, este botón lo
+    // quita en el propio bloque (sin salir de la página).
     document.querySelectorAll<HTMLButtonElement>('[data-excerpt-toggle]').forEach((btn) => {
       const quote = btn.previousElementSibling as HTMLElement | null
       if (!quote) return
