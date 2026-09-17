@@ -55,32 +55,34 @@ const articleLd = article
           items={[{ label: 'Inicio', to: '/' }, { label: 'Artículos', to: '/articulos' }, { label: article.title }]}
         />
       </Section>
-      <Section class="pb-10 max-w-4xl">
-        <Eyebrow class="mb-5">{article.category}</Eyebrow>
-        <h1 class="display-l mb-6">{article.title}</h1>
-        <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
-          <time datetime={article.date}>{article.date}</time>
-          <span class="flex items-center gap-1.5">
-            <Icon name="clock" size={13} /> {article.readTime} de lectura
-          </span>
-          <span class="flex items-center gap-1.5">
-            <Icon name="eye" size={13} /> {article.reads.toLocaleString('es')} lecturas
-          </span>
-        </div>
-      </Section>
-      <Section class="pb-12 max-w-4xl">
-        <PH label="imagen principal" ratio="21/9" />
-      </Section>
-      <Section class="pb-12">
-        <div class="prose mx-auto">
-          {article.body ? <div set:html={article.body} /> : <p>{article.excerpt}</p>}
-          <div class="flex flex-wrap gap-2 mt-8 not-prose">
-            {article.tags.map((t) => (
-              <span class="chip">#{t}</span>
-            ))}
+      <article>
+        <Section class="pb-10 max-w-4xl">
+          <Eyebrow class="mb-5">{article.category}</Eyebrow>
+          <h1 class="display-l mb-6">{article.title}</h1>
+          <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
+            <time datetime={article.date}>{article.date}</time>
+            <span class="flex items-center gap-1.5">
+              <Icon name="clock" size={13} /> {article.readTime} de lectura
+            </span>
+            <span class="flex items-center gap-1.5">
+              <Icon name="eye" size={13} /> {article.reads.toLocaleString('es')} lecturas
+            </span>
           </div>
-        </div>
-      </Section>
+        </Section>
+        <Section class="pb-12 max-w-4xl">
+          <PH label="imagen principal" ratio="21/9" />
+        </Section>
+        <Section class="pb-12">
+          <div class="prose mx-auto">
+            {article.body ? <div set:html={article.body} /> : <p>{article.excerpt}</p>}
+            <div class="flex flex-wrap gap-2 mt-8 not-prose">
+              {article.tags.map((t) => (
+                <span class="chip">#{t}</span>
+              ))}
+            </div>
+          </div>
+        </Section>
+      </article>
       <Section class="pb-12 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
           <AuthorBox />

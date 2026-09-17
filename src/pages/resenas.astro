@@ -7,6 +7,7 @@ import Icon from '../components/Icon.astro'
 import PH from '../components/PH.astro'
 import Reveal from '../components/Reveal.astro'
 import { repository } from '../cms'
+import { reviewSchema, toJsonLd } from '../lib/schema'
 import { withBase } from '../lib/base'
 import type { Review } from '../cms/types'
 
@@ -43,6 +44,26 @@ for (const r of reviews) {
   }
   group.reviews.push(r)
 }
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}/
+const reviewSchemas = groups.flatMap((g) =>
+  g.reviews
+    .filter((r): r is Review & { excerpt: string } => Boolean(r.excerpt))
+    .map((r) =>
+      reviewSchema(
+        { origin },
+        {
+          bookTitle: g.title,
+          bookPath: `/publicaciones/${g.slug}`,
+          reviewBody: r.excerpt,
+          publication: r.source,
+          reviewerName: r.by,
+          datePublished: ISO_DATE.test(r.date) ? r.date : undefined,
+        },
+      ),
+    ),
+)
 ---
 
 <Layout
@@ -51,6 +72,7 @@ for (const r of reviews) {
   ogTitle="Reseñas"
   ogDescription="Menciones externas"
 >
+  {reviewSchemas.length > 0 && <script is:inline type="application/ld+json" set:html={toJsonLd(reviewSchemas)} />}
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'Reseñas' }]} />
   </Section>

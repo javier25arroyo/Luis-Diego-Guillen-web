@@ -11,14 +11,32 @@ const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3
  */
 const DEAD_SPAM_PREFIXES = /^\/(NjjwNR|HjJ|ADWZu|x6646|4w2x7l)(\/|$)/
 
-// Cabeceras de endurecimiento estaticas, sin riesgo de romper nada (no dependen
-// de un inventario de origenes de terceros como si lo necesitaria una CSP,
-// que por eso queda fuera de aqui — ver docs/plan-seo-posicionamiento.md).
+// CSP con 'unsafe-inline' en script-src: el sitio tiene varios <script is:inline>
+// (tema, stub de Turnstile, Clarity) sin nonce. Sigue bloqueando object-src,
+// base-uri y frame-ancestors, que es donde está la mayoría del valor real de
+// una CSP para este sitio.
+// ponytail: CSP con 'unsafe-inline', subir a nonce por request si hace falta
+// pasar el audit csp-xss de Lighthouse.
+const CSP_DIRECTIVES = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.clarity.ms",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: https:",
+  "connect-src 'self' https://cms.luisdiegoguillen.com https://*.clarity.ms https://c.bing.com",
+  "frame-src https://challenges.cloudflare.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'",
+  "form-action 'self'",
+].join('; ')
+
 const SECURITY_HEADERS: [string, string][] = [
   ['X-Content-Type-Options', 'nosniff'],
   ['X-Frame-Options', 'SAMEORIGIN'],
   ['Referrer-Policy', 'strict-origin-when-cross-origin'],
   ['Permissions-Policy', 'camera=(), microphone=(), geolocation=()'],
+  ['Content-Security-Policy', CSP_DIRECTIVES],
 ]
 
 /**
