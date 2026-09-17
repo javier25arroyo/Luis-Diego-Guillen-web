@@ -41,6 +41,14 @@ if (pub) {
   if (pub.awards) meta.push(['Galardones', pub.awards])
 }
 
+// Galardones bajo el título, en letra menor y color de acento (mismo tono que
+// el Eyebrow con el género) — así lo pidió el cliente para las obras premiadas.
+// `awards` es un campo de texto simple (sin repeater en ACF); varios premios
+// se separan con ";" porque algunos textos de premio ya llevan comas propias.
+const awardsList = pub?.awards
+  ? pub.awards.split(';').map((a) => a.trim()).filter(Boolean)
+  : []
+
 // Botón "Obtener" al pie de la portada: enlace de compra si la obra lo tiene;
 // si no, un correo al autor con el título ya en el asunto.
 const buyHref = pub
@@ -126,6 +134,13 @@ const bookLd = pub
           <Reveal delay={120}>
             <Eyebrow class="mb-5">{pub.genre}</Eyebrow>
             <h1 class="display-l mb-6">{pub.title}</h1>
+            {awardsList.length > 0 && (
+              <ul class="meta text-accent mb-6 space-y-1" style="list-style:disc;padding-left:1.1em">
+                {awardsList.map((award) => (
+                  <li>{award}</li>
+                ))}
+              </ul>
+            )}
             {pub.review && (
               <p class="lede measure mb-8" style="font-style:italic">
                 {pub.review}

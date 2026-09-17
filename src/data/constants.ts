@@ -117,5 +117,32 @@ export const REVIEWS: Review[] = [
   { id: 'r2', title: 'Prosa de hondura serena', source: 'Suplemento Literario Nacional', date: 'marzo 2023', about: 'La memoria del agua dulce', url: '#' },
   { id: 'r3', title: 'El mejor punto de entrada a la mente', source: 'Ciencia Hoy', date: 'febrero 2020', about: 'Comprender la mente', url: '#' },
   { id: 'r4', title: 'Riguroso y accesible a la vez', source: 'Cuadernos de Psicología', date: 'noviembre 2021', about: 'Cognición y conocimiento', url: '#' },
+  // Reseñas reales aportadas por el cliente (PDF "Texto y enlaces para incorporar
+  // en sección publicaciones", 16 sep 2026) — verificadas: la URL de Ístmica
+  // resuelve a la reseña real (que confirma edición Uruk 2016, 512 páginas).
+  {
+    id: 'r5',
+    title: 'Reseña de La alquimia de la Bestia',
+    source: 'Revista Ístmica, Universidad Nacional de Costa Rica, número 34',
+    date: '31 de julio de 2024',
+    about: 'La alquimia de la Bestia',
+    url: 'https://www.revistas.una.ac.cr/index.php/istmica/article/view/20077/30902',
+  },
+  {
+    id: 'r6',
+    title: 'La alquimia de la Bestia: un relato insólito',
+    source: 'Periódico La Nación, Costa Rica',
+    date: '09 de abril de 2017',
+    about: 'La alquimia de la Bestia',
+    url: 'https://www.nacion.com/viva/cultura/resena-de-la-alquimia-de-la-bestia-un-relato-insolito/ND357BRRKBEXPN7WPO6Q5YHXHY/story/',
+  },
+  {
+    id: 'r7',
+    title: 'El néctar de las tinieblas: política gore',
+    source: 'Semanario Universidad, Costa Rica',
+    date: '08 de octubre de 2025',
+    about: 'El néctar de las tinieblas',
+    url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
+  },
 ]
 
