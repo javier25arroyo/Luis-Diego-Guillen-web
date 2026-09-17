@@ -129,7 +129,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       'Una revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático. Comprender la ciencia para comprender el mundo.',
     heroFeaturedTitle: 'El espíritu de la ciencia',
     heroFeaturedSlug: 'el-espiritu-de-la-ciencia',
-    heroImageLabel: 'retrato del autor',
+    // Alt del retrato del hero: identifica a la persona, no solo el tipo de
+    // imagen (WCAG 1.1.1 — "retrato del autor" no dice de quién es).
+    heroImageLabel: `Retrato de ${SITE.name}`,
     news: NEWS,
     stats: STATS,
     articlesEyebrow: 'Lecturas',
@@ -155,7 +157,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     stats: STATS,
     signatureLabel: SITE.name,
-    portraitLabel: 'retrato del autor',
+    // Mismo criterio que heroImageLabel: nombrar a la persona, no solo describir la foto.
+    portraitLabel: `Retrato de ${SITE.name}`,
     portrait: '/images/autor.webp',
     articlesCta: 'Leer sus artículos',
     publicationsCta: 'Ver publicaciones',
