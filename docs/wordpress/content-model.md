@@ -91,6 +91,7 @@ Valores válidos de `cat`:
 | `about` | Text | Sí | Obra reseñada |
 | `url` | URL | Sí | Enlace externo |
 | `by` | Text | No | Persona autora de la reseña (crítico/a), no la de la obra |
+| `excerpt` | Textarea | No | Texto completo de la reseña (fragmento aportado por la fuente) |
 
 ### `summa`
 

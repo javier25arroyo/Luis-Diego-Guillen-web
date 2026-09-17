@@ -53,6 +53,14 @@ const reviews = await repository.getReviews()
                     sobre <span style="font-style:italic">{r.about}</span>
                   </p>
                   {r.by && <p class="text-ink-2 text-sm mb-1">por {r.by}</p>}
+                  {r.excerpt && (
+                    <blockquote
+                      class="text-ink-2 text-sm mt-2 mb-1"
+                      style="font-style:italic;border-left:2px solid var(--accent);padding-left:0.9em;line-height:1.6"
+                    >
+                      {r.excerpt}
+                    </blockquote>
+                  )}
                   <div class="flex items-center justify-between flex-wrap gap-x-3 gap-y-2 mt-auto pt-4">
                     <span class="meta text-muted" style="overflow-wrap:anywhere">
                       {r.source} · {r.date}

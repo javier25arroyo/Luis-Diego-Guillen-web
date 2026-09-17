@@ -56,6 +56,10 @@ export interface Review {
   // de la obra reseñada. Opcional: las muestras ficticias (ver constants.ts)
   // no llevan una porque no hay reseña real detrás.
   by?: string
+  // Texto completo de la reseña (el fragmento que aportó la fuente), para
+  // leerla entera sin salir del sitio. `url` sigue apuntando al artículo
+  // original completo.
+  excerpt?: string
 }
 
 // Mismo shape que Article: las entradas de Summa Scientiae son piezas
