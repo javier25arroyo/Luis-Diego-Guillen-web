@@ -39,11 +39,13 @@ const coverBySlug = new Map(publications.filter((p) => p.cover).map((p) => [p.sl
           // href invalido (`href=""`/`href="#"`) — se degrada a tarjeta no
           // interactiva en vez de un link roto.
           const hasLink = Boolean(r.url) && r.url !== '#'
-          const Tag = hasLink ? 'a' : 'div'
           const cover = r.pubSlug ? coverBySlug.get(r.pubSlug) : undefined
           return (
             <Reveal delay={(i % 2) * 80} class="reveal-item">
-              <Tag {...(hasLink ? { href: r.url } : {})} class="card rounded-token overflow-hidden flex group" style="text-decoration:none">
+              {/* Antes toda la tarjeta era un <a> cuando hasLink; un botón
+                  "leer más" anidado dentro de un <a> es HTML inválido. Ahora
+                  la tarjeta es siempre <div> y "Ver" es su propio <a>. */}
+              <div class="card rounded-token overflow-hidden flex group">
                 {cover ? (
                   <img
                     src={withBase(cover)}
@@ -70,25 +72,31 @@ const coverBySlug = new Map(publications.filter((p) => p.cover).map((p) => [p.sl
                   </p>
                   {r.by && <p class="text-ink-2 text-sm mb-1">por {r.by}</p>}
                   {r.excerpt && (
-                    <blockquote
-                      class="text-ink-2 text-sm mt-2 mb-1"
-                      style="font-style:italic;border-left:2px solid var(--accent);padding-left:0.9em;line-height:1.6"
-                    >
-                      {r.excerpt}
-                    </blockquote>
+                    <div class="mt-2 mb-1">
+                      <blockquote
+                        data-excerpt
+                        class="text-ink-2 text-sm"
+                        style="font-style:italic;border-left:2px solid var(--accent);padding-left:0.9em;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"
+                      >
+                        {r.excerpt}
+                      </blockquote>
+                      <button type="button" data-excerpt-toggle class="btn-link mt-1.5" style="font-size:0.8rem" aria-expanded="false">
+                        Leer más
+                      </button>
+                    </div>
                   )}
                   <div class="flex items-center justify-between flex-wrap gap-x-3 gap-y-2 mt-auto pt-4">
                     <span class="meta text-muted" style="overflow-wrap:anywhere">
                       {r.source} · {r.date}
                     </span>
                     {hasLink && (
-                      <span class="btn-link flex items-center gap-1.5 shrink-0">
+                      <a href={r.url} target="_blank" rel="noopener" class="btn-link flex items-center gap-1.5 shrink-0">
                         Ver <Icon name="external" size={13} />
-                      </span>
+                      </a>
                     )}
                   </div>
                 </div>
-              </Tag>
+              </div>
             </Reveal>
           )
         })
@@ -106,6 +114,22 @@ const coverBySlug = new Map(publications.filter((p) => p.cover).map((p) => [p.sl
       itemSel: '.reveal-item',
       pageSize: 6,
       pagerSel: '[data-pager]',
+    })
+
+    // "Leer más" de la cita de reseña: recorte de 3 líneas por defecto, este
+    // botón lo quita en el propio bloque (sin salir de la página ni depender
+    // de una tarjeta-enlace completa, que rompería el HTML al anidar un botón
+    // dentro de un <a>).
+    document.querySelectorAll<HTMLButtonElement>('[data-excerpt-toggle]').forEach((btn) => {
+      const quote = btn.previousElementSibling as HTMLElement | null
+      if (!quote) return
+      btn.addEventListener('click', () => {
+        const expanded = btn.getAttribute('aria-expanded') === 'true'
+        btn.setAttribute('aria-expanded', String(!expanded))
+        quote.style.setProperty('-webkit-line-clamp', expanded ? '3' : 'unset')
+        quote.style.overflow = expanded ? 'hidden' : 'visible'
+        btn.textContent = expanded ? 'Leer más' : 'Leer menos'
+      })
     })
   })
 </script>
