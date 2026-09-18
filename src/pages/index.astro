@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets'
 import { withBase } from '../lib/base'
+import { localImage } from '../lib/local-images'
 import Layout from '../layouts/Layout.astro'
 import Section from '../components/Section.astro'
 import Reveal from '../components/Reveal.astro'
@@ -33,6 +35,11 @@ const heroFeatured = articles.find((article) => article.slug === site.home.heroF
 const heroFeaturedHref = heroFeatured
   ? withBase(`/articulos/${site.home.heroFeaturedSlug}`)
   : undefined
+// `<a>` sin `href` es un elemento inválido para accesibilidad (no navegable,
+// sin rol de link real); si no hay destino, se renderiza como `<div>` en vez
+// de omitir el atributo — mismo bloque, sin el 404 que evitaba el diseño original.
+const HeroWrap = heroFeaturedHref ? 'a' : 'div'
+const heroPortrait = localImage(site.author.portrait)
 
 // Carrusel "Últimas noticias": las del CMS o, si no hay, lo último del sitio.
 const news = site.home.news.length > 0 ? site.home.news : latestNews({ articles, publications, podcasts, multimedia })
@@ -67,15 +74,14 @@ const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href
         </Reveal>
       </div>
       <Reveal delay={200}>
-        <a class="relative text-left w-full block" href={heroFeaturedHref}>
-          {site.author.portrait ? (
+        <HeroWrap class="relative text-left w-full block" href={heroFeaturedHref}>
+          {heroPortrait ? (
             <div class="relative overflow-hidden rounded-token" style="aspect-ratio:3/4">
-              <img
-                src={withBase(site.author.portrait)}
+              <Image
+                src={heroPortrait}
                 alt={site.home.heroImageLabel}
                 loading="eager"
                 fetchpriority="high"
-                decoding="async"
                 width={900}
                 height={1200}
                 class="absolute inset-0 w-full h-full object-cover"
@@ -90,7 +96,7 @@ const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href
               <div class="display-s" style="font-size:1rem">{site.home.heroFeaturedTitle}</div>
             </div>
           )}
-        </a>
+        </HeroWrap>
       </Reveal>
     </div>
   </Section>
