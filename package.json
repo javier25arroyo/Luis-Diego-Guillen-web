@@ -10,7 +10,7 @@
     "preview:cloudflare": "wrangler dev",
     "deploy:cloudflare": "pnpm run build:cloudflare && wrangler deploy",
     "check": "astro check",
-    "test": "vitest run",
+    "test": "vitest run src",
     "audit:contrast": "node scripts/contrast-audit.mjs",
     "install:superpowers": "pnpm add superpowers@git+https://github.com/obra/superpowers.git",
     "build:superpowers": "cd .opencode/plugins/superpowers && pnpm build",

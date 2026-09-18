@@ -1,17 +1,20 @@
 ---
+import { Image } from 'astro:assets'
 import Eyebrow from './Eyebrow.astro'
 import PH from './PH.astro'
 import { repository } from '../cms'
 import { withBase } from '../lib/base'
 import { emphasize } from '../lib/emphasis'
+import { localImage } from '../lib/local-images'
 
 const site = await repository.getSiteContent()
+const portrait = localImage(site.author.portrait)
 ---
 
 <div class="bg-surface border border-hair-soft rounded-token p-7 flex gap-6 items-start">
-  {site.author.portrait ? (
+  {portrait ? (
     <div class="shrink-0 rounded-token overflow-hidden" style="width:92px;aspect-ratio:1/1">
-      <img src={withBase(site.author.portrait)} alt={site.author.portraitLabel} loading="lazy" decoding="async" width={400} height={400} class="w-full h-full object-cover" />
+      <Image src={portrait} alt={site.author.portraitLabel} loading="lazy" width={400} height={400} class="w-full h-full object-cover" />
     </div>
   ) : (
     <PH label={site.author.portraitLabel} ratio="1/1" class="shrink-0" style="width:92px" />
