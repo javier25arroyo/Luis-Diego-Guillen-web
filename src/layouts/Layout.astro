@@ -222,13 +222,13 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
   <body>
     <a
       href="#main-content"
-      class="btn btn-primary sr-only focus:not-sr-only fixed top-2 left-2 z-50"
+      class="btn btn-primary sr-only focus:not-sr-only fixed! top-2 left-2 z-50"
     >
       Saltar al contenido principal
     </a>
     <TopBar site={site} transition:persist="topbar" />
     <Nav site={site} pathname={Astro.url.pathname} />
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <Footer site={site} />
