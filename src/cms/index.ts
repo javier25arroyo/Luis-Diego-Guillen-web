@@ -11,7 +11,7 @@ import type {
   SummaEntry,
 } from './types'
 import type { SiteContent } from './site-content'
-import { PERMANENT_COVERS, PERMANENT_PUBLICATION_SLUGS } from '../data/constants'
+import { PERMANENT_COVERS, PERMANENT_PUBLICATION_SLUGS, REVIEWS } from '../data/constants'
 
 // Las portadas permanentes tienen prioridad sobre `Publication.cover` sin
 // importar el origen (ver PERMANENT_COVERS): se aplican una sola vez aquí en
@@ -58,8 +58,17 @@ class PermanentPublicationsRepository implements ContentRepository {
     return this.base.getMultimediaItem(slug)
   }
 
-  getReviews(): Promise<Review[]> {
-    return this.base.getReviews()
+  // Mismo criterio que las publicaciones permanentes: las reseñas reales de
+  // esas obras (con `pubSlug`, ver REVIEWS en constants.ts) se muestran aunque
+  // WordPress no tenga el CPT `resena` cargado. Las muestras ficticias (sin
+  // `pubSlug`) NO se añaden: solo salen si el adaptador activo es mdx.
+  async getReviews(): Promise<Review[]> {
+    const remote = await this.base.getReviews()
+    const known = new Set(remote.flatMap((r) => [r.id, r.url]))
+    const missing = REVIEWS.filter(
+      (r) => r.pubSlug && PERMANENT_PUBLICATION_SLUGS.includes(r.pubSlug) && !known.has(r.id) && !known.has(r.url),
+    )
+    return [...missing, ...remote]
   }
 
   getSummaEntries(): Promise<SummaEntry[]> {
