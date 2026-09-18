@@ -18,10 +18,10 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
   <p class="text-ink-2 text-sm mb-6 measure">
     El desacuerdo razonado es bienvenido. Comparta su lectura, su pregunta o su crítica.
   </p>
-  <div class="font-mono text-sm text-accent py-4" data-success hidden>
+  <div class="font-mono text-sm text-accent py-4" data-success hidden role="status" aria-live="polite">
     ✓ Recibido. Gracias por escribir — recibirá una confirmación por correo.
   </div>
-  <div class="font-mono text-sm text-danger py-2" data-error hidden></div>
+  <div class="font-mono text-sm text-danger py-2" data-error hidden role="alert" aria-live="assertive"></div>
   <form class="grid gap-4" data-form>
     <input type="hidden" name="source" value="conversacion" />
     <input type="hidden" name="context" value={context} />

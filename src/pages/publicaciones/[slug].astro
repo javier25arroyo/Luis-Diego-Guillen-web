@@ -94,8 +94,9 @@ const bookLd = pub
           ]}
         />
       </Section>
-      <Section class="pb-16">
-        <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
+      <article>
+        <Section class="pb-16">
+          <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-12 items-start">
           <Reveal animate={false}>
             <div class="lg:sticky" style="top:90px">
               <div
@@ -164,8 +165,9 @@ const bookLd = pub
               ))}
             </dl>
           </Reveal>
-        </div>
-      </Section>
+          </div>
+        </Section>
+      </article>
       <Section class="pb-4 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
           <ConversationForm context={pub.title} />

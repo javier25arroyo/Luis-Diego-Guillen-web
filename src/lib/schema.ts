@@ -126,6 +126,30 @@ export function creativeWorkSchema(
   }
 }
 
+export function reviewSchema(
+  ctx: SchemaContext,
+  opts: {
+    bookTitle: string
+    bookPath: string
+    reviewBody: string
+    publication: string
+    reviewerName?: string
+    datePublished?: string
+  },
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Review',
+    itemReviewed: { '@type': 'Book', name: opts.bookTitle, url: `${ctx.origin}${opts.bookPath}` },
+    reviewBody: opts.reviewBody,
+    author: opts.reviewerName
+      ? { '@type': 'Person', name: opts.reviewerName }
+      : { '@type': 'Organization', name: opts.publication },
+    publisher: { '@type': 'Organization', name: opts.publication },
+    ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
+  }
+}
+
 export function breadcrumbSchema(ctx: SchemaContext, items: { label: string; href?: string }[]) {
   return {
     '@context': 'https://schema.org',
