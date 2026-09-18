@@ -112,6 +112,16 @@
   /* Palabra clave en cursiva + acento (ver src/lib/emphasis.tsx) */
   .accent-em { font-style: italic; color: var(--accent); }
 
+  /* .bg-ink-block invierte su fondo respecto a la página (oscuro en modo
+     claro, claro en modo oscuro) para destacar como tarjeta — así que el
+     tono de acento correcto ahí es el opuesto al que usa el resto de la
+     página: --accent-soft (pensado para fondo oscuro) en modo claro,
+     --accent-deep (pensado para fondo claro) en modo oscuro. Sin esto,
+     --accent normal cae a 3.2:1 sobre el fondo invertido (falla AA 4.5:1);
+     verificado 4.9:1+ en ambos temas con este cambio. */
+  .bg-ink-block .accent-em { color: var(--accent-soft); }
+  [data-theme='dark'] .bg-ink-block .accent-em { color: var(--accent-deep); }
+
   /* Display type roles */
   .eyebrow {
     font-family: var(--font-mono);
@@ -636,7 +646,7 @@
   .news-marquee {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 1.5rem;
   }
   .news-marquee__viewport {
     display: flex;
@@ -668,9 +678,13 @@
     animation: none;
   }
   .news-marquee__toggle {
+    /* Sin margen negativo: el hit-target (padding + icono = 34px) ya supera
+       el mínimo de 24px por sí solo; el margen negativo lo acercaba al
+       carrusel y dejaba menos de 24px de espacio seguro a los enlaces que
+       se desplazan junto a él (WCAG 2.5.8). El gap de 1.5rem del contenedor
+       cubre esa distancia real en su lugar. */
     flex-shrink: 0;
     display: inline-flex;
-    margin: -10px;
     padding: 10px;
   }
   .news-marquee__toggle[aria-pressed="true"] [data-when="playing"],
