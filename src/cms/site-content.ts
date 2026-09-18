@@ -126,7 +126,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     heroEyebrow: SITE.roles,
     heroTitle: 'Pensar la ciencia\npara comprender\n_el mundo_',
     heroLead:
-      'Una revista digital del pensamiento científico: psicología, divulgación, alfabetización cultural y diálogo democrático. Comprender la ciencia para comprender el mundo.',
+      'Página oficial del psicólogo, científico cognitivo y escritor Luis Diego Guillén, dedicada a explorar la ciencia, el pensamiento crítico y la cognición, acercando el conocimiento científico tanto a la vida cotidiana como al debate público. Su propósito es contribuir a una mejor comprensión de cómo construimos conocimiento, evaluamos la evidencia y tomamos decisiones en un mundo complejo, mediante una comunicación rigurosa, clara y abierta al diálogo democrático.',
     heroFeaturedTitle: 'El espíritu de la ciencia',
     heroFeaturedSlug: 'el-espiritu-de-la-ciencia',
     // Alt del retrato del hero: identifica a la persona, no solo el tipo de
@@ -139,7 +139,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     summaEyebrow: 'Proyecto',
     summaTitle: 'Summa _Scientiae_',
     summaLead:
-      'Un proyecto de divulgación y alfabetización científica: fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para decidir mejor.',
+      'Un proyecto de divulgación y alfabetización científica dirigido a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para decidir mejor.',
     podcastsEyebrow: 'Escuchar',
     multimediaEyebrow: 'Ver',
     newsletterEyebrow: 'Manténgase al día',
@@ -167,12 +167,12 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     eyebrow: 'El proyecto',
     title: 'Summa _Scientiae_',
     intro:
-      'Un proyecto de divulgación y alfabetización científica orientado a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para tomar decisiones informadas.',
+      'Un proyecto de divulgación y alfabetización científica dirigido a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para decidir mejor.',
     areas: SUMMA_AREAS,
     resourcesTitle: 'Recursos y bibliotecas',
   },
   footer: {
-    eyebrow: 'Revista digital',
+    eyebrow: 'Página oficial',
     summary:
       `${SITE.tagline}. Psicología, ciencia cognitiva, divulgación y _pensamiento crítico_ para leer el mundo con mayor claridad.`,
     features: [
@@ -212,21 +212,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     subscribeLabel: 'Suscríbase',
     emailLabel: 'Escribir',
-    // Getter, no valor fijo: en Cloudflare Workers el reloj esta congelado en 0
-    // mientras se evalua el modulo, asi que calcular el anio aqui de forma directa
-    // producia "© 1970" en todas las paginas. Con un getter se resuelve al leerlo,
-    // ya en tiempo de peticion, cuando el reloj es real.
-    get legal() {
-      return `© ${new Date().getFullYear()} ${SITE.name}. Contenido bajo licencia ${SITE.license}.`
-    },
+    legal:
+      'Este espacio nace de una convicción simple: comprender la ciencia es también una forma de comprender el mundo. Su propósito es contribuir a una comprensión más rigurosa y accesible del conocimiento científico, con énfasis en el libre examen de las ideas, la claridad conceptual, el pensamiento crítico y el diálogo democrático. Se trata, por tanto, de un proyecto independiente, sin financiamiento externo ni compromisos comerciales. Licencia de contenido: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0). Este material puede ser compartido únicamente con fines educativos, académicos y de investigación no comercial, siempre que se mantenga íntegro y se cite la fuente original. No se permite su modificación ni su uso con fines comerciales.',
     integrity:
-      'Aviso de integridad científica: prohibido el uso comercial, la modificación o la divulgación pseudocientífica o descontextualizada de este contenido.',
+      'Aviso de integridad científica: Este contenido está destinado a la divulgación científica y la alfabetización crítica. No se autoriza su uso para la divulgación de información pseudocientífica o descontextualizada.',
   },
   contact: {
     eyebrow: 'Conversemos',
     title: 'Contáctenos',
     intro:
-      'El _diálogo crítico_ y el desacuerdo razonado son bienvenidos. Escriba para conversar, preguntar o proponer.',
+      '¿Le apasionan la ciencia, el pensamiento crítico y la divulgación del conocimiento tanto como a nosotros?<br /><br />Este espacio ha sido creado para el intercambio respetuoso de las ideas. Le invitamos a formar parte de esta comunidad de aprendizaje y conversación científica con sus preguntas, aportes y sugerencias.',
     policy:
       'No se permiten ataques personales, hostigamiento, lenguaje discriminatorio, desinformación maliciosa ni spam. Cuidamos el intercambio.',
   },
