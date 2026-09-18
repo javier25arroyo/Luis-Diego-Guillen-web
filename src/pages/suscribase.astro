@@ -4,6 +4,7 @@ import Section from '../components/Section.astro'
 import Breadcrumb from '../components/Breadcrumb.astro'
 import Button from '../components/Button.astro'
 import Eyebrow from '../components/Eyebrow.astro'
+import { withBase } from '../lib/base'
 
 const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
 ---
@@ -22,16 +23,25 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
     <h1 class="display-l mb-8">Suscríbase</h1>
     <div class="prose">
       <p>
-        Reciba cada nuevo artículo, episodio y publicación directamente en su correo. Sin ruido y sin uso comercial de
-        sus datos.
+        ¿Le apasionan la ciencia, el pensamiento crítico y la divulgación del conocimiento tanto como a nosotros?
+        Reciba cada nuevo artículo y publicación directamente en su correo.
       </p>
       <div class="not-prose" data-subscribe-form>
         <div class="font-mono text-accent" data-success hidden>✓ Suscripción recibida. Gracias por escribir.</div>
         <div class="font-mono text-sm text-danger py-2" data-error hidden></div>
-        <form class="flex flex-wrap items-start gap-3 mt-6" style="max-width:460px" data-form>
-          <label for="subscribe-email" class="sr-only">Su correo electrónico</label>
-          <input id="subscribe-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" required style="min-width:220px" />
-          <div class="cf-turnstile" data-sitekey={turnstileSitekey}></div>
+        <form class="flex flex-col items-start gap-3 mt-6" style="max-width:460px" data-form>
+          <div class="flex flex-wrap items-start gap-3 w-full">
+            <label for="subscribe-email" class="sr-only">Su correo electrónico</label>
+            <input id="subscribe-email" name="email" class="field flex-1" type="email" placeholder="Su correo electrónico" required style="min-width:220px" />
+            <div class="cf-turnstile" data-sitekey={turnstileSitekey}></div>
+          </div>
+          <p class="text-sm text-ink-2">
+            Antes de enviar este formulario, le recomendamos leer nuestra <a href={withBase('/politica')} class="underline">Política de privacidad y protección de datos</a>.
+          </p>
+          <label class="flex items-start gap-2.5 text-sm text-ink-2">
+            <input type="checkbox" name="consent" required class="mt-1" /> Declaro haber leído y aceptado la Política de privacidad y
+            protección de datos personales de este sitio.
+          </label>
           <Button type="submit">Suscribirme</Button>
         </form>
       </div>

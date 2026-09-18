@@ -5,6 +5,7 @@ import Breadcrumb from '../components/Breadcrumb.astro'
 import Button from '../components/Button.astro'
 import Eyebrow from '../components/Eyebrow.astro'
 import Icon from '../components/Icon.astro'
+import { withBase } from '../lib/base'
 import { repository } from '../cms'
 import { emphasize } from '../lib/emphasis'
 
@@ -68,9 +69,12 @@ const turnstileSitekey = import.meta.env.VITE_TURNSTILE_SITEKEY
           <label for="contact-message" class="meta text-muted block mb-2">MENSAJE</label>
           <textarea id="contact-message" name="message" class="field" rows="5" required></textarea>
         </div>
+        <p class="text-sm text-ink-2">
+          Antes de enviar este formulario, le recomendamos leer nuestra <a href={withBase('/politica')} class="underline">Política de privacidad y protección de datos</a>.
+        </p>
         <label class="flex items-start gap-2.5 text-sm text-ink-2">
-          <input type="checkbox" name="consent" required class="mt-1" /> Acepto la política de privacidad y el tratamiento de mis datos
-          conforme a los principios de minimización y confidencialidad.
+          <input type="checkbox" name="consent" required class="mt-1" /> Declaro haber leído y aceptado la Política de privacidad y
+          protección de datos personales de este sitio.
         </label>
         <label class="flex items-start gap-2.5 text-sm text-ink-2">
           <input type="checkbox" name="marketing_consent" class="mt-1" /> Consiento recibir comunicaciones ocasionales (opcional).
