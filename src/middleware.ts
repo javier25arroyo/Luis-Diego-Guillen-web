@@ -17,13 +17,13 @@ const DEAD_SPAM_PREFIXES = /^\/(NjjwNR|HjJ|ADWZu|x6646|4w2x7l)(\/|$)/
 // una CSP para este sitio.
 // ponytail: CSP con 'unsafe-inline', subir a nonce por request si hace falta
 // pasar el audit csp-xss de Lighthouse.
-const CSP_DIRECTIVES = [
+export const CSP_DIRECTIVES = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.clarity.ms",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
-  "connect-src 'self' https://cms.luisdiegoguillen.com https://*.clarity.ms https://c.bing.com",
+  "connect-src 'self' https://cms.luisdiegoguillen.com https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com",
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -39,6 +39,16 @@ const SECURITY_HEADERS: [string, string][] = [
   ['Permissions-Policy', 'camera=(), microphone=(), geolocation=()'],
   ['Content-Security-Policy', CSP_DIRECTIVES],
 ]
+
+// Aplica los security headers a cualquier respuesta HTML sin importar el
+// status: una 404/410 sin CSP/X-Frame-Options es tan "clickjackeable" como
+// una 200. El cacheo en el borde (Cache API) sigue gateado a 200 aparte de
+// esto — un error no se cachea, solo se le ponen los headers.
+function applySecurityHeaders(headers: Headers): void {
+  for (const [name, value] of SECURITY_HEADERS) {
+    if (!headers.has(name)) headers.set(name, value)
+  }
+}
 
 /**
  * Colapsa renders concurrentes de la misma URL en una sola ejecución de
@@ -81,10 +91,14 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
 
   if (DEAD_SPAM_PREFIXES.test(new URL(request.url).pathname)) {
     const response = await next()
-    if (response.status === 404) {
-      return new Response(response.body, { status: 410, statusText: 'Gone', headers: response.headers })
+    const finalResponse =
+      response.status === 404
+        ? new Response(response.body, { status: 410, statusText: 'Gone', headers: response.headers })
+        : response
+    if ((finalResponse.headers.get('content-type') || '').includes('text/html')) {
+      applySecurityHeaders(finalResponse.headers)
     }
-    return response
+    return finalResponse
   }
 
   const cached = await cache.match(request)
@@ -96,12 +110,13 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
     (async (): Promise<RenderedResponse> => {
       const response = await next()
       const contentType = response.headers.get('content-type') || ''
-      if (response.status === 200 && contentType.includes('text/html')) {
+      const isHtml = contentType.includes('text/html')
+      if (isHtml) {
+        applySecurityHeaders(response.headers)
+      }
+      if (response.status === 200 && isHtml) {
         if (!response.headers.has('cache-control')) {
           response.headers.set('cache-control', CACHE_CONTROL)
-        }
-        for (const [name, value] of SECURITY_HEADERS) {
-          if (!response.headers.has(name)) response.headers.set(name, value)
         }
       }
       // Bufferiza el cuerpo una sola vez: varias peticiones concurrentes van a
@@ -111,7 +126,7 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
       // empezado a transmitirlo cuando otro intenta clonarlo ("body already
       // used"), que es exactamente lo que causaba 500s bajo carga real.
       const body = await response.arrayBuffer()
-      if (response.status === 200 && contentType.includes('text/html')) {
+      if (response.status === 200 && isHtml) {
         locals.cfContext.waitUntil(
           cache.put(request, new Response(body, { status: response.status, headers: response.headers })),
         )
