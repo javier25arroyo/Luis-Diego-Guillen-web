@@ -32,7 +32,7 @@ const related = pub
   ? publications
       .filter((p) => p.id !== pub.id)
       .slice(0, 3)
-      .map((p) => ({ slug: p.slug, category: p.genre, title: p.title }))
+      .map((p) => ({ slug: p.slug, category: p.genre, title: p.title, cover: p.cover }))
   : []
 
 const meta: [string, string | number][] = []
