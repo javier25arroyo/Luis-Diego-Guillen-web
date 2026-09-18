@@ -25,6 +25,7 @@ const CSP_DIRECTIVES = [
   "img-src 'self' data: https:",
   "connect-src 'self' https://cms.luisdiegoguillen.com https://*.clarity.ms https://c.bing.com",
   "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'self'",
