@@ -38,7 +38,7 @@ const related = entry
   ? entries
       .filter((x) => x.id !== entry.id)
       .slice(0, 3)
-      .map((x) => ({ slug: `${x.cat.slug}/${x.slug}`, category: x.cat.name, title: x.title }))
+      .map((x) => ({ slug: `${x.cat.slug}/${x.slug}`, category: x.cat.name, title: x.title, image: x.cat.image }))
   : []
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
