@@ -101,7 +101,10 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
     return finalResponse
   }
 
-  const cached = await cache.match(request)
+  // En `astro dev` no se cachea: miniflare sirve la copia guardada hasta 1 h
+  // (stale-while-revalidate) y una edición no se vería al recargar.
+  const useCache = !import.meta.env.DEV
+  const cached = useCache ? await cache.match(request) : undefined
   if (cached) return cached
 
   const key = request.url
@@ -126,7 +129,7 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
       // empezado a transmitirlo cuando otro intenta clonarlo ("body already
       // used"), que es exactamente lo que causaba 500s bajo carga real.
       const body = await response.arrayBuffer()
-      if (response.status === 200 && isHtml) {
+      if (useCache && response.status === 200 && isHtml) {
         locals.cfContext.waitUntil(
           cache.put(request, new Response(body, { status: response.status, headers: response.headers })),
         )

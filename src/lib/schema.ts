@@ -89,7 +89,8 @@ export function articleSchema(
     description: opts.description,
     url,
     mainEntityOfPage: url,
-    datePublished: opts.datePublished,
+    // Sin fecha real no se declara una vacía.
+    ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
     author: authorRef(ctx, opts.authorName),
     publisher: { '@id': personId(ctx.origin) },
   }

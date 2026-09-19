@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { personSchema, reviewSchema } from './schema'
+import { articleSchema, personSchema, reviewSchema } from './schema'
 
 describe('personSchema', () => {
   it('generates rich Knowledge Graph attributes', () => {
@@ -58,5 +58,13 @@ describe('reviewSchema', () => {
     )
     expect(result.author).toEqual({ '@type': 'Organization', name: 'Áncora' })
     expect(result.datePublished).toBeUndefined()
+  })
+})
+
+describe('articleSchema', () => {
+  it('omite datePublished cuando la fecha está vacía', () => {
+    const opts = { title: 'T', description: 'D', path: '/summa/x/y', authorName: 'Luis Diego Guillén' }
+    expect(articleSchema({ origin: 'https://test.com' }, { ...opts, datePublished: '' }).datePublished).toBeUndefined()
+    expect(articleSchema({ origin: 'https://test.com' }, { ...opts, datePublished: '2026-05-01' }).datePublished).toBe('2026-05-01')
   })
 })

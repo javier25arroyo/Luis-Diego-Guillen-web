@@ -80,15 +80,22 @@ const entryLd = entry
         <Section class="pb-10 max-w-4xl">
           <Eyebrow class="mb-5">{entry.cat.name}</Eyebrow>
           <h1 class="display-l mb-6">{entry.title}</h1>
-          <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
-            <time datetime={entry.date}>{entry.date}</time>
-            <span class="flex items-center gap-1.5">
-              <Icon name="clock" size={13} /> {entry.readTime} de lectura
-            </span>
-            <span class="flex items-center gap-1.5">
-              <Icon name="eye" size={13} /> {entry.reads.toLocaleString('es')} lecturas
-            </span>
-          </div>
+          {/* Solo datos reales: fecha o tiempo vacíos y 0 lecturas no se muestran. */}
+          {(entry.date || entry.readTime || entry.reads > 0) && (
+            <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
+              {entry.date && <time datetime={entry.date}>{entry.date}</time>}
+              {entry.readTime && (
+                <span class="flex items-center gap-1.5">
+                  <Icon name="clock" size={13} /> {entry.readTime} de lectura
+                </span>
+              )}
+              {entry.reads > 0 && (
+                <span class="flex items-center gap-1.5">
+                  <Icon name="eye" size={13} /> {entry.reads.toLocaleString('es')} lecturas
+                </span>
+              )}
+            </div>
+          )}
         </Section>
         <Section class="pb-12 max-w-4xl">
           <ContentImage
