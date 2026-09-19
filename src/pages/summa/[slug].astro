@@ -5,116 +5,83 @@ import Section from '../../components/Section.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import Eyebrow from '../../components/Eyebrow.astro'
 import Icon from '../../components/Icon.astro'
-import PH from '../../components/PH.astro'
-import AuthorBox from '../../components/AuthorBox.astro'
-import ConversationForm from '../../components/ConversationForm.astro'
-import PrevNext from '../../components/PrevNext.astro'
-import Related from '../../components/Related.astro'
+import ContentCard from '../../components/ContentCard.astro'
+import ContentImage from '../../components/ContentImage.astro'
+import Reveal from '../../components/Reveal.astro'
 import { repository } from '../../cms'
-import { articleSchema, toJsonLd } from '../../lib/schema'
+import { summaCategoryBySlug, withSummaCategory } from '../../lib/summa'
 
+// Listado de una categoría editorial de Summa (concepto p. 24-31).
 const { slug } = Astro.params
-const entries = await repository.getSummaEntries()
-const entry = entries.find((e) => e.slug === slug) ?? null
+const category = summaCategoryBySlug(slug)
+const all = withSummaCategory(await repository.getSummaEntries())
 
-if (!entry) {
+if (!category) {
+  // Antes de existir las categorías, las entradas vivían en /summa/<entrada>.
+  const legacy = all.find((e) => e.slug === slug)
+  if (legacy) return Astro.redirect(withBase(`/summa/${legacy.cat.slug}/${legacy.slug}`)!, 301)
   Astro.response.status = 404
 }
 
-const idx = entry ? entries.findIndex((e) => e.slug === entry.slug) : -1
-const prev = entry ? entries[(idx - 1 + entries.length) % entries.length] : null
-const next = entry ? entries[(idx + 1) % entries.length] : null
-const related = entry ? entries.filter((x) => x.id !== entry.id).slice(0, 3) : []
-
-const origin = Astro.site ? Astro.site.origin : Astro.url.origin
-const entryLd = entry
-  ? articleSchema(
-      { origin },
-      {
-        title: entry.title,
-        description: entry.excerpt,
-        path: `/summa/${entry.slug}`,
-        datePublished: entry.date,
-        authorName: 'Luis Diego Guillén',
-      },
-    )
-  : null
+const entries = category ? all.filter((e) => e.cat.slug === category.slug) : []
 ---
 
 {
-  entry ? (
+  category ? (
     <Layout
-      title={`${entry.title} — Luis Diego Guillén`}
-      ogTitle={entry.title}
-      ogDescription={entry.excerpt}
-      description={entry.excerpt}
+      title={`${category.name} — Luis Diego Guillén`}
+      description={`${category.desc}. Entradas del proyecto Summa Scientiae de Luis Diego Guillén.`}
+      ogTitle={category.name}
+      ogDescription={category.desc}
+      ogImage={category.image}
     >
-      {entryLd && <script is:inline type="application/ld+json" set:html={toJsonLd(entryLd)} />}
       <Section class="pt-14 pb-6">
         <Breadcrumb
-          items={[{ label: 'Inicio', to: '/' }, { label: 'Summa Scientiae', to: '/summa' }, { label: entry.title }]}
+          items={[
+            { label: 'Inicio', to: '/' },
+            { label: 'Proyecto Summa Scientiae', to: '/summa' },
+            { label: category.name },
+          ]}
         />
       </Section>
-      <article>
-        <Section class="pb-10 max-w-4xl">
-          <Eyebrow class="mb-5">{entry.category}</Eyebrow>
-          <h1 class="display-l mb-6">{entry.title}</h1>
-          <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
-            <time datetime={entry.date}>{entry.date}</time>
-            <span class="flex items-center gap-1.5">
-              <Icon name="clock" size={13} /> {entry.readTime} de lectura
-            </span>
-            <span class="flex items-center gap-1.5">
-              <Icon name="eye" size={13} /> {entry.reads.toLocaleString('es')} lecturas
-            </span>
+      <Section class="pb-12">
+        <div class="grid lg:grid-cols-[1.1fr_0.9fr] gap-10 items-center">
+          <div>
+            <Eyebrow class="mb-5">Summa Scientiae</Eyebrow>
+            <h1 class="display-l mb-5">{category.name}</h1>
+            <p class="lede measure">{category.desc}</p>
           </div>
-        </Section>
-        <Section class="pb-12 max-w-4xl">
-          <PH label="imagen principal" ratio="21/9" />
-        </Section>
-        <Section class="pb-12">
-          <div class="prose mx-auto">
-            {entry.body ? <div set:html={entry.body} /> : <p>{entry.excerpt}</p>}
-            <div class="flex flex-wrap gap-2 mt-8 not-prose">
-              {entry.tags.map((t) => (
-                <span class="chip">#{t}</span>
-              ))}
-            </div>
-          </div>
-        </Section>
-      </article>
-      <Section class="pb-12 max-w-4xl">
-        <div class="mx-auto" style="max-width:var(--measure)">
-          <AuthorBox />
+          <ContentImage
+            src={category.image}
+            ratio="4/3"
+            sizes="(min-width: 1024px) 520px, 100vw"
+            loading="eager"
+            class="rounded-token"
+          />
         </div>
       </Section>
-      <Section class="pb-12 max-w-4xl">
-        <div class="mx-auto" style="max-width:var(--measure)">
-          <ConversationForm context={entry.title} />
-        </div>
-      </Section>
-      {prev && next && entries.length > 1 && (
-        <Section class="pb-4 max-w-4xl">
-          <div class="mx-auto" style="max-width:var(--measure)">
-            <PrevNext
-              prevLabel={prev.title}
-              nextLabel={next.title}
-              prevHref={`/summa/${prev.slug}`}
-              nextHref={`/summa/${next.slug}`}
-            />
-          </div>
-        </Section>
-      )}
       <Section class="pb-24">
-        <Related items={related} basePath="/summa" />
+        {entries.length === 0 && <p class="text-ink-2">Aún no hay entradas publicadas.</p>}
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-list-grid>
+          {entries.map((e, i) => (
+            <Reveal delay={(i % 3) * 70} class="reveal-item">
+              <ContentCard
+                item={{ ...e, category: category.name }}
+                href={`/summa/${category.slug}/${e.slug}`}
+                image={category.image}
+              />
+            </Reveal>
+          ))}
+        </div>
+        <div data-pager></div>
       </Section>
     </Layout>
   ) : (
-    <Layout title="Entrada no encontrada — Luis Diego Guillén" description="La entrada que busca no existe o fue movida." noindex>
+    <Layout title="Página no encontrada — Luis Diego Guillén" description="La página que busca no existe o fue movida." noindex>
       <Section class="pt-24 pb-24 text-center">
         <Eyebrow class="mb-5">Error 404</Eyebrow>
-        <h1 class="display-l mb-6">Entrada no encontrada</h1>
-        <p class="text-ink-2 mb-8">La entrada que busca no existe o fue movida.</p>
+        <h1 class="display-l mb-6">Página no encontrada</h1>
+        <p class="text-ink-2 mb-8">La página que busca no existe o fue movida.</p>
         <a class="btn btn-primary" href={withBase('/summa')}>
           Volver a Summa Scientiae <Icon name="arrow" size={16} />
         </a>
@@ -122,3 +89,15 @@ const entryLd = entry
     </Layout>
   )
 }
+
+<script>
+  import { setupList } from '../../lib/list-controls'
+  document.addEventListener('astro:page-load', () => {
+    setupList({
+      gridSel: '[data-list-grid]',
+      itemSel: '.reveal-item',
+      pageSize: 9,
+      pagerSel: '[data-pager]',
+    })
+  })
+</script>

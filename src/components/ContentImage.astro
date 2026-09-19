@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets'
+import { withBase } from '../lib/base'
+import { localImage } from '../lib/local-images'
+
+interface Props {
+  src: string
+  ratio: string
+  sizes: string
+  alt?: string
+  loading?: 'lazy' | 'eager'
+  class?: string
+}
+
+// Imagen recortada a una proporción fija. Si existe copia optimizable en
+// src/assets/images se sirve con srcset; si no, cae a <img> normal.
+const { src, ratio, sizes, alt = '', loading = 'lazy', class: cls = '' } = Astro.props
+const local = localImage(src)
+---
+
+<div class={`overflow-hidden ${cls}`} style={`aspect-ratio:${ratio}`}>
+  {
+    local ? (
+      <Image
+        src={local}
+        widths={[480, 800, 1200]}
+        sizes={sizes}
+        alt={alt}
+        loading={loading}
+        class="w-full h-full object-cover"
+      />
+    ) : (
+      <img src={withBase(src)} alt={alt} loading={loading} decoding="async" class="w-full h-full object-cover" />
+    )
+  }
+</div>

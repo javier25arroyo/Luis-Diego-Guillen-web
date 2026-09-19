@@ -1,0 +1,158 @@
+---
+import { withBase } from '../../../lib/base'
+import Layout from '../../../layouts/Layout.astro'
+import Section from '../../../components/Section.astro'
+import Breadcrumb from '../../../components/Breadcrumb.astro'
+import Eyebrow from '../../../components/Eyebrow.astro'
+import Icon from '../../../components/Icon.astro'
+import ContentImage from '../../../components/ContentImage.astro'
+import AuthorBox from '../../../components/AuthorBox.astro'
+import ConversationForm from '../../../components/ConversationForm.astro'
+import PrevNext from '../../../components/PrevNext.astro'
+import Related from '../../../components/Related.astro'
+import { repository } from '../../../cms'
+import { articleSchema, toJsonLd } from '../../../lib/schema'
+import { withSummaCategory } from '../../../lib/summa'
+
+const { categoria, slug } = Astro.params
+const entries = withSummaCategory(await repository.getSummaEntries())
+const entry = entries.find((e) => e.slug === slug) ?? null
+
+// Categoría equivocada en la URL: 301 a la dirección canónica en vez de servir
+// la misma entrada en dos URLs.
+if (entry && entry.cat.slug !== categoria) {
+  return Astro.redirect(withBase(`/summa/${entry.cat.slug}/${entry.slug}`)!, 301)
+}
+
+if (!entry) {
+  Astro.response.status = 404
+}
+
+// Anterior/siguiente recorren solo la categoría de la entrada.
+const siblings = entry ? entries.filter((e) => e.cat.slug === entry.cat.slug) : []
+const idx = entry ? siblings.findIndex((e) => e.slug === entry.slug) : -1
+const prev = siblings.length > 1 ? siblings[(idx - 1 + siblings.length) % siblings.length] : null
+const next = siblings.length > 1 ? siblings[(idx + 1) % siblings.length] : null
+// Related arma `${basePath}/${slug}`: el slug lleva delante su categoría.
+const related = entry
+  ? entries
+      .filter((x) => x.id !== entry.id)
+      .slice(0, 3)
+      .map((x) => ({ slug: `${x.cat.slug}/${x.slug}`, category: x.cat.name, title: x.title, image: x.cat.image }))
+  : []
+
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
+const entryLd = entry
+  ? articleSchema(
+      { origin },
+      {
+        title: entry.title,
+        description: entry.excerpt,
+        path: `/summa/${entry.cat.slug}/${entry.slug}`,
+        datePublished: entry.date,
+        authorName: 'Luis Diego Guillén',
+      },
+    )
+  : null
+---
+
+{
+  entry ? (
+    <Layout
+      title={`${entry.title} — Luis Diego Guillén`}
+      ogTitle={entry.title}
+      ogDescription={entry.excerpt}
+      description={entry.excerpt}
+      ogImage={entry.cat.image}
+    >
+      {entryLd && <script is:inline type="application/ld+json" set:html={toJsonLd(entryLd)} />}
+      <Section class="pt-14 pb-6">
+        <Breadcrumb
+          items={[
+            { label: 'Inicio', to: '/' },
+            { label: 'Proyecto Summa Scientiae', to: '/summa' },
+            { label: entry.cat.name, to: `/summa/${entry.cat.slug}` },
+            { label: entry.title },
+          ]}
+        />
+      </Section>
+      <article>
+        <Section class="pb-10 max-w-4xl">
+          <Eyebrow class="mb-5">{entry.cat.name}</Eyebrow>
+          <h1 class="display-l mb-6">{entry.title}</h1>
+          {/* Solo datos reales: fecha o tiempo vacíos y 0 lecturas no se muestran. */}
+          {(entry.date || entry.readTime || entry.reads > 0) && (
+            <div class="flex items-center gap-5 flex-wrap font-mono text-muted" style="font-size:12px">
+              {entry.date && <time datetime={entry.date}>{entry.date}</time>}
+              {entry.readTime && (
+                <span class="flex items-center gap-1.5">
+                  <Icon name="clock" size={13} /> {entry.readTime} de lectura
+                </span>
+              )}
+              {entry.reads > 0 && (
+                <span class="flex items-center gap-1.5">
+                  <Icon name="eye" size={13} /> {entry.reads.toLocaleString('es')} lecturas
+                </span>
+              )}
+            </div>
+          )}
+        </Section>
+        <Section class="pb-12 max-w-4xl">
+          <ContentImage
+            src={entry.cat.image}
+            ratio="16/9"
+            sizes="(min-width: 1024px) 848px, 100vw"
+            loading="eager"
+            class="rounded-token"
+          />
+        </Section>
+        <Section class="pb-12">
+          <div class="prose mx-auto">
+            {entry.body ? <div set:html={entry.body} /> : <p>{entry.excerpt}</p>}
+            <div class="flex flex-wrap gap-2 mt-8 not-prose">
+              {entry.tags.map((t) => (
+                <span class="chip">#{t}</span>
+              ))}
+            </div>
+          </div>
+        </Section>
+      </article>
+      <Section class="pb-12 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <AuthorBox />
+        </div>
+      </Section>
+      <Section class="pb-12 max-w-4xl">
+        <div class="mx-auto" style="max-width:var(--measure)">
+          <ConversationForm context={entry.title} />
+        </div>
+      </Section>
+      {prev && next && (
+        <Section class="pb-4 max-w-4xl">
+          <div class="mx-auto" style="max-width:var(--measure)">
+            <PrevNext
+              prevLabel={prev.title}
+              nextLabel={next.title}
+              prevHref={`/summa/${prev.cat.slug}/${prev.slug}`}
+              nextHref={`/summa/${next.cat.slug}/${next.slug}`}
+            />
+          </div>
+        </Section>
+      )}
+      <Section class="pb-24">
+        <Related items={related} basePath="/summa" />
+      </Section>
+    </Layout>
+  ) : (
+    <Layout title="Entrada no encontrada — Luis Diego Guillén" description="La entrada que busca no existe o fue movida." noindex>
+      <Section class="pt-24 pb-24 text-center">
+        <Eyebrow class="mb-5">Error 404</Eyebrow>
+        <h1 class="display-l mb-6">Entrada no encontrada</h1>
+        <p class="text-ink-2 mb-8">La entrada que busca no existe o fue movida.</p>
+        <a class="btn btn-primary" href={withBase('/summa')}>
+          Volver a Summa Scientiae <Icon name="arrow" size={16} />
+        </a>
+      </Section>
+    </Layout>
+  )
+}

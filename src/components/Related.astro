@@ -1,6 +1,7 @@
 ---
 import Eyebrow from './Eyebrow.astro'
 import PH from './PH.astro'
+import ContentImage from './ContentImage.astro'
 import { Image } from 'astro:assets'
 import { withBase } from '../lib/base'
 import { localImage } from '../lib/local-images'
@@ -11,6 +12,8 @@ interface RelatedItem {
   title: string
   // Portada (solo publicaciones). Sin ella se mantiene el placeholder.
   cover?: string
+  // Imagen apaisada (p. ej. la de la categoría de Summa).
+  image?: string
 }
 
 interface Props {
@@ -52,6 +55,13 @@ const { items, basePath } = Astro.props
                 />
               )}
             </div>
+          ) : it.image ? (
+            <ContentImage
+              src={it.image}
+              ratio="16/10"
+              sizes="(min-width: 1200px) 368px, (min-width: 640px) 30vw, 100vw"
+              class="rounded-token mb-3"
+            />
           ) : (
             <PH label="imagen" ratio="16/10" class="mb-3" />
           )}

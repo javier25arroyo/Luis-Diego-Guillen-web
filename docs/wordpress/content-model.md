@@ -98,13 +98,19 @@ Valores válidos de `cat`:
 
 | Field name | Type | Required | Uso |
 | --- | --- | --- | --- |
-| `category` | Text | Sí | Categoría visible en listado y detalle |
+| `category` | Select | Sí | Una de las 4 categorías editoriales: El espíritu de la ciencia, Comprendiendo la gran familia humana, Ciencia, cultura y sociedad, Psicología y cognición |
 | `read_time` | Text | Sí | Tiempo de lectura |
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas de la entrada |
 
 Título, slug, extracto y contenido usan los campos nativos de WordPress
 (mismo criterio que `articulo`).
+
+La categoría define la URL: `/summa/<categoría>` lista sus entradas y
+`/summa/<categoría>/<slug>` es el detalle. Nombres, frases e imágenes de las 4
+categorías viven en `SUMMA_CATEGORIES` (`src/data/constants.ts`). Una entrada
+cuya categoría no sea ninguna de las 4 no aparece en el sitio. La URL antigua
+`/summa/<slug>` redirige con 301 a la nueva.
 
 ## Campos ACF de la página de ajustes del sitio
 
