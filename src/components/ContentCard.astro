@@ -3,6 +3,7 @@ import type { Article, Podcast, Multimedia } from '../cms/types'
 import Eyebrow from './Eyebrow.astro'
 import Icon from './Icon.astro'
 import PH from './PH.astro'
+import ContentImage from './ContentImage.astro'
 import { withBase } from '../lib/base'
 
 type CardItem = Article | Podcast | Multimedia
@@ -11,16 +12,24 @@ interface Props {
   item: CardItem
   kind?: 'articulo' | 'podcast' | 'multimedia'
   href: string
+  // Imagen de la tarjeta; sin ella se mantiene el placeholder.
+  image?: string
 }
 
-const { item, kind = 'articulo', href } = Astro.props
+const { item, kind = 'articulo', href, image } = Astro.props
 const verb = kind === 'podcast' ? 'Escuchar' : kind === 'multimedia' ? 'Ver' : 'Leer más'
 const ph = kind === 'podcast' ? 'podcast' : kind === 'multimedia' ? 'video' : 'imagen'
 const meta = 'readTime' in item ? item.readTime : 'duration' in item ? item.duration : ''
 ---
 
 <a href={withBase(href)} class="card rounded-token overflow-hidden flex flex-col cursor-pointer group" style="text-decoration:none">
-  <PH label={ph} ratio="16/10" class="!rounded-none" />
+  {
+    image ? (
+      <ContentImage src={image} ratio="16/10" sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw" />
+    ) : (
+      <PH label={ph} ratio="16/10" class="!rounded-none" />
+    )
+  }
   <div class="p-6 flex flex-col flex-1">
     <Eyebrow class="mb-3" style="font-size:10px">{item.category}</Eyebrow>
     <h3 class="display-s mb-2 group-hover:text-accent transition-colors" style="transition:color 200ms">{item.title}</h3>

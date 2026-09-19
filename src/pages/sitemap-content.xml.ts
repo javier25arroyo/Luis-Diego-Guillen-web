@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro'
 import { repository } from '../cms'
+import { SUMMA_CATEGORIES } from '../data/constants'
+import { withSummaCategory } from '../lib/summa'
 
 // `@astrojs/sitemap` solo enumera rutas que Astro resuelve en build time
 // (`getStaticPaths`/prerender). Articulos, publicaciones, podcasts y
@@ -33,7 +35,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...publications.map((p) => urlEntry(origin, `/publicaciones/${p.slug}`)),
     ...podcasts.map((p) => urlEntry(origin, `/podcasts/${p.slug}`, p.date)),
     ...multimedia.map((m) => urlEntry(origin, `/multimedia/${m.slug}`, m.date)),
-    ...summaEntries.map((s) => urlEntry(origin, `/summa/${s.slug}`, s.date)),
+    ...SUMMA_CATEGORIES.map((c) => urlEntry(origin, `/summa/${c.slug}`)),
+    ...withSummaCategory(summaEntries).map((s) => urlEntry(origin, `/summa/${s.cat.slug}/${s.slug}`, s.date)),
   ]
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`

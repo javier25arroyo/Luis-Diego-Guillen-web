@@ -142,7 +142,18 @@ add_action('acf/init', function () {
         'show_in_rest' => 1,
         'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'summa']]],
         'fields' => [
-            ['key' => 'field_summa_category', 'name' => 'category', 'label' => 'Categoría', 'type' => 'text', 'required' => 1],
+            // Las 4 categorías editoriales fijas (docs/concepto-sitio-web-mandamientos.md §7).
+            // El valor guardado es el nombre visible: el frontend lo compara con
+            // SUMMA_CATEGORIES (src/data/constants.ts) para armar /summa/<categoría>.
+            [
+                'key' => 'field_summa_category', 'name' => 'category', 'label' => 'Categoría', 'type' => 'select', 'required' => 1,
+                'choices' => [
+                    'El espíritu de la ciencia' => 'El espíritu de la ciencia',
+                    'Comprendiendo la gran familia humana' => 'Comprendiendo la gran familia humana',
+                    'Ciencia, cultura y sociedad' => 'Ciencia, cultura y sociedad',
+                    'Psicología y cognición' => 'Psicología y cognición',
+                ],
+            ],
             ['key' => 'field_summa_read_time', 'name' => 'read_time', 'label' => 'Tiempo de lectura', 'type' => 'text', 'required' => 1],
             ['key' => 'field_summa_reads', 'name' => 'reads', 'label' => 'Lecturas', 'type' => 'number'],
             ['key' => 'field_summa_tags', 'name' => 'tags', 'label' => 'Etiquetas (separadas por coma)', 'type' => 'text'],

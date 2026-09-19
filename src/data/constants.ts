@@ -97,12 +97,46 @@ export const STATS: { value: string; label: string }[] = []
 // Las 4 "entradas" que vivían aquí (kind: 'entrada') se movieron al CPT
 // `summa` — ver docs/superpowers/specs/2026-09-13-summa-scientiae-cpt-design.md.
 // Este repetidor ahora es solo recursos externos.
+// Frases verbatim del concepto del cliente (PDF 30-05, p. 22-23; ver
+// docs/concepto-sitio-web-mandamientos.md §7).
 export const SUMMA_AREAS = [
-  { id: 's5', title: 'Biblioteca de la ciencia', desc: 'Lecturas recomendadas y comentadas para profundizar.' },
-  { id: 's6', title: 'Para comprender mejor la ciencia', desc: 'Guías, glosarios y herramientas de pensamiento crítico.' },
-  { id: 's7', title: 'Acceso abierto al conocimiento', desc: 'Recursos de acceso libre y enlaces a fuentes confiables.' },
-  { id: 's8', title: 'La ciencia en imágenes y relatos', desc: 'Divulgación a través de lo visual y lo narrativo.' },
+  { id: 's5', title: 'Biblioteca de la ciencia', desc: 'Libros fundamentales para descubrir, comprender y disfrutar la ciencia' },
+  { id: 's6', title: 'Para comprender mejor la ciencia', desc: 'Herramientas para desarrollar la curiosidad y el espíritu crítico' },
+  { id: 's7', title: 'Acceso abierto al conocimiento', desc: 'Bibliotecas digitales y recursos abiertos para aprender e investigar' },
+  { id: 's8', title: 'La ciencia en imágenes y relatos', desc: 'Documentales, películas y series para explorar la ciencia' },
 ]
+
+// Las 4 categorías editoriales de Summa (fijas, mismo documento §7). Cada una
+// tiene su página de listado en /summa/<slug>; una entrada del CPT `summa`
+// pertenece a la categoría cuyo nombre coincide con su campo `category` (ver
+// src/lib/summa.ts). La imagen ilustra la categoría y sirve de respaldo a las
+// entradas que no traen imagen propia.
+export const SUMMA_CATEGORIES = [
+  {
+    slug: 'el-espiritu-de-la-ciencia',
+    name: 'El espíritu de la ciencia',
+    desc: 'Principios, ideas y valores que hacen posible el conocimiento científico',
+    image: '/images/El-espiritu-de-la-ciencia.webp',
+  },
+  {
+    slug: 'comprendiendo-la-gran-familia-humana',
+    name: 'Comprendiendo la gran familia humana',
+    desc: 'Nuestra historia evolutiva y el lugar que ocupamos en el universo',
+    image: '/images/Comprendiendo-la-gran-familia-humana.webp',
+  },
+  {
+    slug: 'ciencia-cultura-y-sociedad',
+    name: 'Ciencia, cultura y sociedad',
+    desc: 'Un diálogo permanente entre la ciencia y las sociedades humanas',
+    image: '/images/Ciencia-cultura-sociedad.webp',
+  },
+  {
+    slug: 'psicologia-y-cognicion',
+    name: 'Psicología y cognición',
+    desc: 'Cómo construimos nuestra vivencia del mundo',
+    image: '/images/Psicologia-cognicion.webp',
+  },
+] as const
 
 export const PUB_CATEGORIES = [
   { id: 'novelas', label: 'Novelas' },
