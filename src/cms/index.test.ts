@@ -15,7 +15,7 @@ describe('repository con WordPress vacio', () => {
     vi.resetModules()
     const { repository } = await import('./index')
     const reviews = await repository.getReviews()
-    expect(reviews.map((r) => r.id)).toEqual(['r5', 'r6', 'r7'])
+    expect(reviews.map((r) => r.id)).toEqual(['r7', 'r5', 'r6'])
     expect(reviews.every((r) => r.url !== '#')).toBe(true)
   })
 })

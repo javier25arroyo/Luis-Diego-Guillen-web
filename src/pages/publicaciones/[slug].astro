@@ -41,16 +41,26 @@ if (pub) {
   meta.push(['Editorial', pub.publisher])
   if (pub.year) meta.push(['Año', pub.year])
   if (pub.pages) meta.push(['Páginas', pub.pages])
-  if (pub.awards) meta.push(['Galardones', pub.awards])
 }
 
-// Galardones bajo el título, en letra menor y color de acento (mismo tono que
-// el Eyebrow con el género) — así lo pidió el cliente para las obras premiadas.
+// Galardones bajo el título, en color de acento (mismo tono que el Eyebrow con
+// el género) — así lo pidió el cliente para las obras premiadas.
 // `awards` es un campo de texto simple (sin repeater en ACF); varios premios
 // se separan con ";" porque algunos textos de premio ya llevan comas propias.
+// Cada premio puede llevar su enlace tras " | ": "Premio X | https://…".
 const awardsList = pub?.awards
-  ? pub.awards.split(';').map((a) => a.trim()).filter(Boolean)
+  ? pub.awards
+      .split(';')
+      .map((a) => {
+        const [text, url] = a.split('|').map((part) => part.trim())
+        return { text, url }
+      })
+      .filter((a) => a.text)
   : []
+
+// Las comillas curvas “…” de la contraportada van en cursiva (p. ej. una cita
+// dentro de la sinopsis). El split con grupo deja las citas en los índices impares.
+const backcoverParts = pub?.backcover ? pub.backcover.split(/(“[^”]*”)/) : []
 
 // Botón "Obtener" al pie de la portada: enlace de compra si la obra lo tiene;
 // si no, un correo al autor con el título ya en el asunto.
@@ -148,9 +158,17 @@ const bookLd = pub
             <Eyebrow class="mb-5">{pub.genre}</Eyebrow>
             <h1 class="display-l mb-6">{pub.title}</h1>
             {awardsList.length > 0 && (
-              <ul class="meta text-accent mb-6 space-y-1" style="list-style:disc;padding-left:1.1em">
+              <ul class="text-accent mb-6 space-y-1" style="list-style:disc;padding-left:1.1em;font-size:1.125rem;line-height:1.45">
                 {awardsList.map((award) => (
-                  <li>{award}</li>
+                  <li>
+                    {award.url ? (
+                      <a href={award.url} target="_blank" rel="noopener" class="link-draw">
+                        {award.text}
+                      </a>
+                    ) : (
+                      award.text
+                    )}
+                  </li>
                 ))}
               </ul>
             )}
@@ -161,7 +179,7 @@ const bookLd = pub
             )}
             {pub.backcover && (
               <div class="prose">
-                <p>{pub.backcover}</p>
+                <p>{backcoverParts.map((part, i) => (i % 2 ? <em>{part}</em> : part))}</p>
               </div>
             )}
             <dl class="grid sm:grid-cols-2 gap-px mt-10 rounded-token overflow-hidden" style="background:var(--hairline)">

@@ -150,10 +150,23 @@ export const REVIEWS: Review[] = [
   // Reseñas reales aportadas por el cliente (PDF "Texto y enlaces para incorporar
   // en sección publicaciones", 16 sep 2026) — verificadas: la URL de Ístmica
   // resuelve a la reseña real (que confirma edición Uruk 2016, 512 páginas).
+  // Orden pedido por el cliente (rev. 19 sep 2026): libro más reciente primero
+  // (El néctar…, luego La alquimia…) y, dentro de cada libro, la reseña más reciente.
   // Van primero para que no queden en la página 2 del listado (paginado de a 6,
   // ver list-controls.ts) detrás de las 4 muestras de r1-r4 (esas sí son
   // ficticias, con url:"#", por eso no llevan a ningún lado — ver
   // project-content-delivery-scope en memoria: fuera de alcance completarlas).
+  {
+    id: 'r7',
+    title: 'El néctar de las tinieblas: política gore',
+    source: 'Semanario Universidad, Costa Rica',
+    date: '08 de octubre de 2025',
+    about: 'El néctar de las tinieblas',
+    url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
+    by: 'Bernabé Berrocal',
+    pubSlug: 'el-nectar-de-las-tinieblas',
+    excerpt: '¿Es la violencia fracaso del pensamiento, consecuencia de un salvajismo inherente? El néctar de las tinieblas hurga en lo inhumano (mediante la vejación de la corporeidad de sus personajes, precio por ser o pensar diferente) y reflexiona sobre el asidero metafísico que sustenta los genocidios de nuestros tiempos, confluencia entre fantasía y política o artilugio para la manipulación y desdeñar la existencia del otro, recordatorio de lo que el historiador camerunés Achille Mbembe denominó necropolítica: la marginación étnica y cultural para decidir quiénes deben morir.',
+  },
   {
     id: 'r5',
     title: 'Reseña de La alquimia de la Bestia',
@@ -175,17 +188,6 @@ export const REVIEWS: Review[] = [
     by: 'Rafael Ángel Herra',
     pubSlug: 'la-alquimia-de-la-bestia',
     excerpt: 'Llegados a este punto podemos inventar una clave: La alquimia de la Bestia es un relato insólito, minuciosamente desarrollado, en el cual convergen recursos de órdenes muy diferentes, desde la novela histórica hasta el realismo, que subvierte la normalidad del comportamiento humano en la figura del protagonista, pasando por esbozos psicológicos y mágicos.',
-  },
-  {
-    id: 'r7',
-    title: 'El néctar de las tinieblas: política gore',
-    source: 'Semanario Universidad, Costa Rica',
-    date: '08 de octubre de 2025',
-    about: 'El néctar de las tinieblas',
-    url: 'https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/',
-    by: 'Bernabé Berrocal',
-    pubSlug: 'el-nectar-de-las-tinieblas',
-    excerpt: '¿Es la violencia fracaso del pensamiento, consecuencia de un salvajismo inherente? El néctar de las tinieblas hurga en lo inhumano (mediante la vejación de la corporeidad de sus personajes, precio por ser o pensar diferente) y reflexiona sobre el asidero metafísico que sustenta los genocidios de nuestros tiempos, confluencia entre fantasía y política o artilugio para la manipulación y desdeñar la existencia del otro, recordatorio de lo que el historiador camerunés Achille Mbembe denominó necropolítica: la marginación étnica y cultural para decidir quiénes deben morir.',
   },
   // Muestras ficticias (sin reseña real detrás, url:"#" a propósito — no
   // clicables, ver resenas.astro `hasLink`). Van al final para no tapar las

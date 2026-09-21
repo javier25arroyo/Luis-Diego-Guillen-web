@@ -10,7 +10,7 @@ const site = await repository.getSiteContent()
 
 <Layout
   title="Política del sitio — Luis Diego Guillén"
-  description="Licencia de contenido, integridad científica, normas de participación y política de privacidad del sitio de Luis Diego Guillén."
+  description="Licencia de contenido, normas de participación y política de privacidad del sitio de Luis Diego Guillén."
   ogTitle="Política del sitio"
   ogDescription="Marco editorial y legal"
 >
@@ -20,9 +20,8 @@ const site = await repository.getSiteContent()
   <Section class="pb-24 max-w-3xl">
     <Eyebrow class="mb-5">Marco editorial y legal</Eyebrow>
     <h1 class="display-l mb-8">Política del sitio</h1>
-    <div class="prose">
+    <div class="prose prose-lettered">
       <Fragment set:html={site.legal.license} />
-      <Fragment set:html={site.legal.integrity} />
       <Fragment set:html={site.legal.participation} />
       <Fragment set:html={site.legal.privacy} />
     </div>
