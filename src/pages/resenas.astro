@@ -98,10 +98,10 @@ const reviewSchemas = groups.flatMap((g) =>
                     decoding="async"
                     width={652}
                     height={1024}
-                    class="w-full h-full object-cover"
+                    class="block w-full h-auto"
                   />
                 ) : (
-                  <PH label="portada" ratio="2/3" class="!rounded-none w-full h-full" />
+                  <PH label="portada" ratio="2/3" class="!rounded-none w-full" />
                 )}
               </a>
               <div class="press-group__body">
@@ -190,9 +190,9 @@ const reviewSchemas = groups.flatMap((g) =>
   }
   .press-group__cover {
     flex-shrink: 0;
+    align-self: flex-start;
     display: block;
     width: 190px;
-    aspect-ratio: 2 / 3;
     border-radius: var(--radius);
     overflow: hidden;
     box-shadow: 0 18px 36px -18px var(--hairline);

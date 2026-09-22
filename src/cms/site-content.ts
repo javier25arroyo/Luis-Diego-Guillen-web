@@ -95,7 +95,6 @@ export interface SiteContent {
     subscribeLabel: string
     emailLabel: string
     legal: string
-    integrity: string
   }
   contact: {
     eyebrow: string
@@ -105,7 +104,6 @@ export interface SiteContent {
   }
   legal: {
     license: string
-    integrity: string
     participation: string
     privacy: string
   }
@@ -153,7 +151,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     intro: [
       'Psicólogo, científico cognitivo y escritor. Su trabajo se sitúa en el cruce entre la psicología del conocimiento, la divulgación científica y la alfabetización cultural.',
       'A lo largo de su trayectoria ha defendido una idea madre: _comprender la ciencia ayuda a comprender el mundo_. No como una colección de datos, sino como una forma de pensar crítica, rigurosa y abierta al asombro, capaz de distinguir el conocimiento confiable del prejuicio, la desinformación y el pensamiento mágico.',
-      'Es el impulsor del proyecto Summa Scientiae, dedicado a fortalecer la comprensión pública de la ciencia como práctica social y herramienta para tomar decisiones informadas.',
+      'Es el impulsor del proyecto <a href="/summa">_Summa Scientiae_</a>, dedicado a fortalecer la comprensión pública de la ciencia como práctica social y herramienta para tomar decisiones informadas.',
     ],
     stats: STATS,
     signatureLabel: SITE.name,
@@ -212,10 +210,9 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     ],
     subscribeLabel: 'Suscríbase',
     emailLabel: 'Escribir',
+    // HTML (se inserta con set:html): lleva enlace a la licencia y negritas.
     legal:
-      'Este espacio nace de una convicción simple: comprender la ciencia es también una forma de comprender el mundo. Su propósito es contribuir a una comprensión más rigurosa y accesible del conocimiento científico, con énfasis en el libre examen de las ideas, la claridad conceptual, el pensamiento crítico y el diálogo democrático. Se trata, por tanto, de un proyecto independiente, sin financiamiento externo ni compromisos comerciales. Licencia de contenido: Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0). Este material puede ser compartido únicamente con fines educativos, académicos y de investigación no comercial, siempre que se mantenga íntegro y se cite la fuente original. No se permite su modificación ni su uso con fines comerciales.',
-    integrity:
-      'Aviso de integridad científica: Este contenido está destinado a la divulgación científica y la alfabetización crítica. No se autoriza su uso para la divulgación de información pseudocientífica o descontextualizada.',
+      '<strong>Licencia de contenido:</strong> <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es" target="_blank" rel="noopener">Creative Commons Atribución- No comercial- No derivada- 4.0 International</a> (<strong>CC BY-NC-ND 4.0</strong>). Este material puede ser compartido únicamente con fines educativos, académicos y de investigación no comerciales, respetando su integridad y citando al autor. La presente página es un proyecto educativo independiente sin financiamiento externo ni compromisos comerciales. No se autoriza su uso para divulgación pseudocientífica o fuera de contexto.',
   },
   contact: {
     eyebrow: 'Conversemos',
@@ -228,8 +225,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   legal: {
     license: `<h2>Licencia de contenido</h2>
 <p>Todo el contenido se publica bajo licencia <strong>Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)</strong>. Queda prohibido el uso comercial, la modificación y la divulgación pseudocientífica o descontextualizada del material.</p>`,
-    integrity: `<h2>Integridad científica</h2>
-<p>Este sitio se compromete con la veracidad, la trazabilidad de las fuentes y la corrección de errores. La divulgación nunca sustituye a la evidencia: cuando algo es incierto, se dice.</p>`,
     participation: `<h2>Política de participación y convivencia</h2>
 <p><em>Última actualización: 26 de mayo de 2026.</em></p>
 <p>Este sitio constituye un espacio de divulgación científica, reflexión crítica, creación narrativa y alfabetización cultural orientado al intercambio respetuoso de ideas en pro de la ciencia como vehículo para el bienestar de la gran familia humana.</p>

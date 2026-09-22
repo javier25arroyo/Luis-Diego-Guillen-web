@@ -189,7 +189,6 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
       subscribeLabel: acf.footer_subscribe_label?.trim() || DEFAULT_SITE_CONTENT.footer.subscribeLabel,
       emailLabel: acf.footer_email_label?.trim() || DEFAULT_SITE_CONTENT.footer.emailLabel,
       legal: acf.footer_legal?.trim() || DEFAULT_SITE_CONTENT.footer.legal,
-      integrity: acf.footer_integrity?.trim() || DEFAULT_SITE_CONTENT.footer.integrity,
     },
     contact: {
       ...DEFAULT_SITE_CONTENT.contact,
@@ -200,7 +199,6 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
     },
     legal: {
       license: acf.policy_license?.trim() || DEFAULT_SITE_CONTENT.legal.license,
-      integrity: acf.policy_integrity?.trim() || DEFAULT_SITE_CONTENT.legal.integrity,
       participation: acf.policy_participation?.trim() || DEFAULT_SITE_CONTENT.legal.participation,
       privacy: acf.policy_privacy?.trim() || DEFAULT_SITE_CONTENT.legal.privacy,
     },

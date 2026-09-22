@@ -51,7 +51,7 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `year` | Text | Sí | Año de publicación |
 | `pages` | Number | Sí | Número de páginas |
 | `publisher` | Text | Sí | Editorial |
-| `awards` | Text | No | Premios o menciones |
+| `awards` | Text | No | Premios, separados por `;`. Enlace opcional tras ` \| `: `Premio X \| https://…` |
 | `backcover` | Textarea | Sí | Texto principal de la ficha |
 | `review` | Textarea | No | Cita o reseña breve |
 | `buy_url` | URL | No | Destino del botón "Obtener" bajo la portada; sin valor, el botón abre un correo al autor |
@@ -162,18 +162,16 @@ Estos campos alimentan la portada, el autor, Summa, el pie de página y el conta
 | `footer_columns` | Repeater | No | Columnas de enlaces del pie |
 | `footer_subscribe_label` | Text | No | Botón de suscripción |
 | `footer_email_label` | Text | No | Botón de correo |
-| `footer_legal` | Textarea | No | Texto legal |
-| `footer_integrity` | Textarea | No | Aviso de integridad científica |
+| `footer_legal` | Textarea | No | Texto legal del pie (admite HTML: `<a>`, `<strong>`) |
 | `contact_eyebrow` | Text | No | Eyebrow de contacto |
 | `contact_title` | Text | No | Título de contacto |
 | `contact_intro` | Textarea | No | Introducción de contacto |
 | `contact_policy` | Textarea | No | Política de convivencia |
 | `policy_license` | WYSIWYG | No | Licencia de contenido (página `/politica`) |
-| `policy_integrity` | WYSIWYG | No | Integridad científica (página `/politica`) |
 | `policy_participation` | WYSIWYG | No | Participación y convivencia (página `/politica`) |
 | `policy_privacy` | WYSIWYG | No | Privacidad y protección de datos (página `/politica`) |
 
-Los cuatro campos `policy_*` alimentan `src/pages/politica.astro` y se insertan como HTML (`set:html`), no con la convención `_texto_` de énfasis — admiten títulos, listas y negrita desde el editor. Contenido legal aprobado por el cliente: ver [concepto-sitio-web-mandamientos.md](../concepto-sitio-web-mandamientos.md) secciones 3 y 4 para el texto canónico.
+Los tres campos `policy_*` alimentan `src/pages/politica.astro` y se insertan como HTML (`set:html`), no con la convención `_texto_` de énfasis — admiten títulos, listas y negrita desde el editor. Contenido legal aprobado por el cliente: ver [concepto-sitio-web-mandamientos.md](../concepto-sitio-web-mandamientos.md) secciones 3 y 4 para el texto canónico.
 
 ## Reglas de slugs
 

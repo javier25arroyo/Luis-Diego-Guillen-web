@@ -353,13 +353,11 @@ Campos esperados:
 - `acf.footer_subscribe_label`
 - `acf.footer_email_label`
 - `acf.footer_legal`
-- `acf.footer_integrity`
 - `acf.contact_eyebrow`
 - `acf.contact_title`
 - `acf.contact_intro`
 - `acf.contact_policy`
 - `acf.policy_license` (WYSIWYG — página `/politica`)
-- `acf.policy_integrity` (WYSIWYG — página `/politica`)
 - `acf.policy_participation` (WYSIWYG — página `/politica`)
 - `acf.policy_privacy` (WYSIWYG — página `/politica`)
 

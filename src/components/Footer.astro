@@ -91,8 +91,7 @@ const social = SOCIAL.filter((s) => s.url)
 
     <div class="site-footer__bottom">
       <div class="site-footer__legal">
-        <p>{site.footer.legal}</p>
-        <p>{site.footer.integrity}</p>
+        <p set:html={site.footer.legal}></p>
       </div>
       <div class="site-footer__meta">
         <div class="site-footer__license" aria-label="Licencia del contenido">CC BY-NC-ND 4.0</div>

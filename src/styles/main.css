@@ -205,6 +205,8 @@
   }
   .prose ul, .prose ol { color: var(--ink-2); line-height: 1.7; margin: 0 0 1.4em; padding-left: 1.4em; }
   .prose li { margin-bottom: 0.4em; }
+  /* Políticas: cada lista se enumera a., b., c.… (pedido del cliente, rev. 19 sep 2026). */
+  .prose-lettered ul { list-style: lower-alpha; }
 
   /* Link underline draw */
   .link-draw { position: relative; color: var(--accent); text-decoration: none; }
@@ -572,6 +574,14 @@
   }
   .site-footer__legal p {
     margin: 0;
+  }
+  .site-footer__legal a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .site-footer__legal strong {
+    font-weight: 600;
   }
   .site-footer__legal p + p {
     margin-block-start: 0.5rem;

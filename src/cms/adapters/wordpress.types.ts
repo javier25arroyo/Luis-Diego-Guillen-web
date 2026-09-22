@@ -147,13 +147,11 @@ export interface WordPressSiteContentAcf {
   footer_subscribe_label?: string
   footer_email_label?: string
   footer_legal?: string
-  footer_integrity?: string
   contact_eyebrow?: string
   contact_title?: string
   contact_intro?: string
   contact_policy?: string
   policy_license?: string
-  policy_integrity?: string
   policy_participation?: string
   policy_privacy?: string
 }
