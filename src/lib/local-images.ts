@@ -2,7 +2,7 @@
 // locales) a su copia optimizable en src/assets/images/, para poder usar
 // astro:assets <Image> sin cambiar el contrato de datos existente (los
 // campos siguen siendo strings tipo "/images/foo.webp"). Solo cubre las
-// imágenes permanentes duplicadas ahí (ver PERMANENT_COVERS); cualquier otra
+// imágenes locales duplicadas ahí (portadas p7/p8, autor, Summa); cualquier otra
 // ruta devuelve undefined y el caller cae de vuelta a <img> normal.
 const localAssets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/*.webp', {
   eager: true,

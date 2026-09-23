@@ -11,19 +11,15 @@ import type {
   SummaEntry,
 } from './types'
 import type { SiteContent } from './site-content'
-import { PERMANENT_COVERS, PERMANENT_PUBLICATION_SLUGS, REVIEWS } from '../data/constants'
+import { PERMANENT_PUBLICATION_SLUGS, REVIEWS } from '../data/constants'
 
-// Las portadas permanentes tienen prioridad sobre `Publication.cover` sin
-// importar el origen (ver PERMANENT_COVERS): se aplican una sola vez aquí en
-// vez de repetirse en cada componente/página que lee una Publication.
-function withPermanentCover(pub: Publication): Publication {
-  const cover = PERMANENT_COVERS[pub.slug]
-  return cover ? { ...pub, cover } : pub
-}
-
-// Garantiza que las obras permanentes (ver PERMANENT_COVERS) siempre estén
-// presentes, aunque el adaptador activo (WordPress) no tenga esas entradas o
-// esté inalcanzable: se muestran directamente desde los datos locales.
+// WordPress manda. Las obras permanentes (PERMANENT_PUBLICATION_SLUGS) y sus
+// reseñas reales viven además en el código, pero SOLO como respaldo: se usan
+// cuando WordPress no responde (red caída, error HTTP, URL sin configurar).
+// Si WordPress responde sin una entrada (borrador, papelera, aún no cargada),
+// no se resucita: así el cliente puede despublicar o cambiar esas obras.
+// El adaptador WordPress lanza en publicaciones y reseñas para poder distinguir
+// ambos casos (ver `strict` en adapters/wordpress.ts).
 class PermanentPublicationsRepository implements ContentRepository {
   constructor(
     private readonly base: ContentRepository,
@@ -58,17 +54,15 @@ class PermanentPublicationsRepository implements ContentRepository {
     return this.base.getMultimediaItem(slug)
   }
 
-  // Mismo criterio que las publicaciones permanentes: las reseñas reales de
-  // esas obras (con `pubSlug`, ver REVIEWS en constants.ts) se muestran aunque
-  // WordPress no tenga el CPT `resena` cargado. Las muestras ficticias (sin
-  // `pubSlug`) NO se añaden: solo salen si el adaptador activo es mdx.
-  async getReviews(): Promise<Review[]> {
-    const remote = await this.base.getReviews()
-    const known = new Set(remote.flatMap((r) => [r.id, r.url]))
-    const missing = REVIEWS.filter(
-      (r) => r.pubSlug && PERMANENT_PUBLICATION_SLUGS.includes(r.pubSlug) && !known.has(r.id) && !known.has(r.url),
+  // Respaldo: solo las reseñas reales de las obras permanentes (con `pubSlug`,
+  // ver REVIEWS en constants.ts). Las muestras ficticias (sin `pubSlug`) NO
+  // se usan: solo salen si el adaptador activo es mdx.
+  getReviews(): Promise<Review[]> {
+    return this.orFallback(
+      'reseñas',
+      () => this.base.getReviews(),
+      () => REVIEWS.filter((r) => r.pubSlug && PERMANENT_PUBLICATION_SLUGS.includes(r.pubSlug)),
     )
-    return [...missing, ...remote]
   }
 
   getSummaEntries(): Promise<SummaEntry[]> {
@@ -79,24 +73,30 @@ class PermanentPublicationsRepository implements ContentRepository {
     return this.base.getSummaEntry(slug)
   }
 
-  async getPublications(cat?: PubCategory): Promise<Publication[]> {
-    const [remote, permanent] = await Promise.all([
-      this.base.getPublications(cat),
-      this.staticSource.getPublications(cat),
-    ])
-    const remoteSlugs = new Set(remote.map((p) => p.slug))
-    const missing = permanent.filter(
-      (p) => PERMANENT_PUBLICATION_SLUGS.includes(p.slug) && !remoteSlugs.has(p.slug),
+  getPublications(cat?: PubCategory): Promise<Publication[]> {
+    return this.orFallback(
+      'publicaciones',
+      () => this.base.getPublications(cat),
+      async () =>
+        (await this.staticSource.getPublications(cat)).filter((p) => PERMANENT_PUBLICATION_SLUGS.includes(p.slug)),
     )
-    // Las permanentes van primero para que sobrevivan a un slice() del caller
-    // (p. ej. el destacado de la portada), cumpliendo la garantía del comentario de arriba.
-    return [...missing, ...remote].map(withPermanentCover)
   }
 
-  async getPublication(slug: string): Promise<Publication | null> {
-    const remote = await this.base.getPublication(slug)
-    const found = remote ?? (PERMANENT_PUBLICATION_SLUGS.includes(slug) ? await this.staticSource.getPublication(slug) : null)
-    return found ? withPermanentCover(found) : null
+  getPublication(slug: string): Promise<Publication | null> {
+    return this.orFallback(
+      `la publicación "${slug}"`,
+      () => this.base.getPublication(slug),
+      async () => (PERMANENT_PUBLICATION_SLUGS.includes(slug) ? this.staticSource.getPublication(slug) : null),
+    )
+  }
+
+  private async orFallback<T>(what: string, fromBase: () => Promise<T>, fallback: () => Promise<T> | T): Promise<T> {
+    try {
+      return await fromBase()
+    } catch (error) {
+      console.error(`[repository] WordPress no respondió al pedir ${what}; se usa el respaldo del código:`, error)
+      return fallback()
+    }
   }
 }
 

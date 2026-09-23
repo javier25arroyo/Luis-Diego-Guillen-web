@@ -11,7 +11,17 @@ import {
   mapWordPressMediaItem,
   mapWordPressPublication,
   mapWordPressReview,
+  mapWordPressSiteContent,
 } from './wordpress.mappers'
+import { DEFAULT_SITE_CONTENT } from '../site-content'
+import type { WordPressSiteContentAcf } from './wordpress.types'
+
+const settingsPost = (acf: WordPressSiteContentAcf): WordPressPost<WordPressSiteContentAcf> => ({
+  id: 1,
+  slug: 'ajustes-del-sitio',
+  date: '2026-07-01T00:00:00',
+  acf,
+})
 
 describe('WordPress mappers', () => {
   it('maps an article REST response to the local Article model', () => {
@@ -79,6 +89,42 @@ describe('WordPress mappers', () => {
     })
   })
 
+  it('usa la imagen destacada de WordPress como portada de la publicación', () => {
+    const base: WordPressPost<WordPressPublicationAcf> = {
+      id: 202,
+      slug: 'la-alquimia-de-la-bestia',
+      date: '2017-01-01T00:00:00',
+      title: { rendered: 'La alquimia de la Bestia' },
+      acf: { cat: 'novelas' },
+    }
+
+    // Sin imagen destacada: sin portada (el frontend muestra el marcador).
+    expect(mapWordPressPublication(base).cover).toBeUndefined()
+
+    // Con tamaño intermedio: se prefiere medium_large (más liviano que el original).
+    expect(
+      mapWordPressPublication({
+        ...base,
+        _embedded: {
+          'wp:featuredmedia': [
+            {
+              source_url: 'https://cms.example.com/uploads/portada.webp',
+              media_details: { sizes: { medium_large: { source_url: 'https://cms.example.com/uploads/portada-768.webp' } } },
+            },
+          ],
+        },
+      }).cover,
+    ).toBe('https://cms.example.com/uploads/portada-768.webp')
+
+    // Imagen pequeña sin tamaños derivados: se usa el original.
+    expect(
+      mapWordPressPublication({
+        ...base,
+        _embedded: { 'wp:featuredmedia': [{ source_url: 'https://cms.example.com/uploads/portada.webp' }] },
+      }).cover,
+    ).toBe('https://cms.example.com/uploads/portada.webp')
+  })
+
   it('maps podcast and multimedia REST responses to the local media model', () => {
     const post: WordPressPost<WordPressMediaAcf> = {
       id: 301,
@@ -104,6 +150,14 @@ describe('WordPress mappers', () => {
       excerpt: 'Conversacion sobre demarcacion.',
       body: undefined,
     })
+  })
+
+  it('el retrato del autor sale de WordPress y, sin valor, del código', () => {
+    const url = 'https://cms.example.com/uploads/retrato.webp'
+    expect(mapWordPressSiteContent(settingsPost({ author_portrait: ` ${url} ` })).author.portrait).toBe(url)
+    expect(mapWordPressSiteContent(settingsPost({ author_portrait: '' })).author.portrait).toBe(
+      DEFAULT_SITE_CONTENT.author.portrait,
+    )
   })
 
   it('maps a review REST response to the local Review model', () => {

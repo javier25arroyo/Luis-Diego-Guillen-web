@@ -220,6 +220,13 @@ export function mapWordPressArticle(post: WordPressPost<WordPressArticleAcf>): A
   }
 }
 
+// Portada = imagen destacada de la publicación. Se prefiere `medium_large`
+// (768 px) al original: WordPress la genera solo si el original es mayor.
+function featuredImage(post: Pick<WordPressPost, '_embedded'>): string | undefined {
+  const media = post._embedded?.['wp:featuredmedia']?.[0]
+  return optionalString(media?.media_details?.sizes?.medium_large?.source_url ?? media?.source_url)
+}
+
 export function mapWordPressPublication(post: WordPressPost<WordPressPublicationAcf>): Publication {
   return {
     id: String(post.id),
@@ -234,6 +241,7 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     backcover: stripHtml(post.acf?.backcover),
     review: optionalString(stripHtml(post.acf?.review)),
     buyUrl: optionalString(post.acf?.buy_url),
+    cover: featuredImage(post),
   }
 }
 

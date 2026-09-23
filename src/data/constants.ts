@@ -41,21 +41,11 @@ export const SITE = {
   knowsAbout: ['Psicología', 'Ciencia cognitiva', 'Divulgación científica', 'Alfabetización crítica', 'Pensamiento crítico'],
 }
 
-// Portadas de obras reales del autor: activos permanentes del sitio, no
-// contenido gestionado por el CMS (ver docs/superpowers/specs/2026-08-06-
-// imagenes-autor-obras-design.md). Se resuelven por slug, con prioridad sobre
-// `Publication.cover`, para que se vean igual sin importar VITE_CMS
-// (mdx o wordpress) — el adaptador WordPress no tiene campo ACF de imagen
-// para portadas.
-export const PERMANENT_COVERS: Record<string, string> = {
-  'el-nectar-de-las-tinieblas': '/images/el-nectar-de-las-tinieblas.webp',
-  'la-alquimia-de-la-bestia': '/images/la-alquimia-de-la-bestia.webp',
-}
-
-// Slugs de las mismas obras permanentes, para garantizar que la publicación
-// completa (no solo la portada) se muestre desde el código aunque el CMS
-// activo (WordPress) no tenga esas entradas o esté inalcanzable.
-export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
+// Obras reales del autor (p7/p8 en src/data/publications, con su `cover` en el
+// frontmatter) y reseñas reales de `REVIEWS`. WordPress es la fuente: estas
+// copias solo respaldan al sitio cuando la API de WordPress no responde (ver
+// src/cms/index.ts). La portada en WordPress es la imagen destacada.
+export const PERMANENT_PUBLICATION_SLUGS = ['el-nectar-de-las-tinieblas', 'la-alquimia-de-la-bestia']
 
 // Redes del bloque "Síganos" del pie. Misma regla que `sameAs`: solo URLs
 // verificadas a mano, y una red sin URL no se muestra (mejor ausente que un

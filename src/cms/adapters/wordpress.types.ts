@@ -5,6 +5,8 @@ export interface WordPressRenderedField {
 export interface WordPressFeaturedMedia {
   source_url?: string
   alt_text?: string
+  // WordPress genera tamaños derivados solo si el original es mayor que ellos.
+  media_details?: { sizes?: { medium_large?: { source_url?: string } } }
 }
 
 export interface WordPressEmbedded {
