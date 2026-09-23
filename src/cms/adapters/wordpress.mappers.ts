@@ -168,6 +168,7 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
       intro: acf.author_intro?.filter(Boolean) || DEFAULT_SITE_CONTENT.author.intro,
       stats: mapList(acf.author_stats, mapStatItem, DEFAULT_SITE_CONTENT.author.stats),
       signatureLabel: acf.author_signature?.trim() || DEFAULT_SITE_CONTENT.author.signatureLabel,
+      portrait: acf.author_portrait?.trim() || DEFAULT_SITE_CONTENT.author.portrait,
       portraitLabel: acf.author_portrait_label?.trim() || DEFAULT_SITE_CONTENT.author.portraitLabel,
       articlesCta: acf.author_articles_cta?.trim() || DEFAULT_SITE_CONTENT.author.articlesCta,
       publicationsCta: acf.author_publications_cta?.trim() || DEFAULT_SITE_CONTENT.author.publicationsCta,

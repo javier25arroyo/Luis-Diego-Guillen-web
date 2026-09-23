@@ -134,6 +134,8 @@ export interface WordPressSiteContentAcf {
   author_intro?: string[]
   author_stats?: WordPressSiteStatItem[]
   author_signature?: string
+  // URL de la imagen; el mu-plugin convierte el ID de adjunto a URL.
+  author_portrait?: string
   author_portrait_label?: string
   author_articles_cta?: string
   author_publications_cta?: string

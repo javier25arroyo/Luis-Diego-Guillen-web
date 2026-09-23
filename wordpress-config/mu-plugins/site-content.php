@@ -251,6 +251,7 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
                 ],
             ],
             ['id' => 'author_signature', 'name' => 'Autor: firma', 'type' => 'text'],
+            ['id' => 'author_portrait', 'name' => 'Autor: retrato (foto vertical 3:4, p. ej. 900 × 1200; se ve en la portada y en /autor)', 'type' => 'single_image'],
             ['id' => 'author_portrait_label', 'name' => 'Autor: etiqueta de retrato', 'type' => 'text'],
             ['id' => 'author_articles_cta', 'name' => 'Autor: CTA a artículos', 'type' => 'text'],
             ['id' => 'author_publications_cta', 'name' => 'Autor: CTA a publicaciones', 'type' => 'text'],
@@ -355,6 +356,11 @@ add_action('rest_api_init', function () {
                 return $area;
             }, $group_list('summa_areas'));
 
+            // Campo simple `single_image`: Meta Box guarda el ID del adjunto;
+            // el frontend espera una URL (vacío = usa el retrato del código).
+            $portrait_id = (int) get_post_meta($post_id, 'author_portrait', true);
+            $author_portrait = $portrait_id ? (wp_get_attachment_image_url($portrait_id, 'large') ?: '') : '';
+
             return [
                 'site_name' => $simple('site_name'),
                 'roles' => $simple('roles'),
@@ -385,6 +391,7 @@ add_action('rest_api_init', function () {
                 'author_intro' => $text_list('author_intro'),
                 'author_stats' => $group_list('author_stats'),
                 'author_signature' => $simple('author_signature'),
+                'author_portrait' => $author_portrait,
                 'author_portrait_label' => $simple('author_portrait_label'),
                 'author_articles_cta' => $simple('author_articles_cta'),
                 'author_publications_cta' => $simple('author_publications_cta'),

@@ -9,7 +9,9 @@ const localAssets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/im
 })
 
 export function localImage(publicPath: string | undefined): ImageMetadata | undefined {
-  if (!publicPath) return undefined
+  // Una URL absoluta (imagen subida a WordPress) nunca es una copia local,
+  // aunque su nombre de archivo coincida con uno de src/assets/images.
+  if (!publicPath || /^https?:\/\//i.test(publicPath)) return undefined
   const filename = publicPath.split('/').pop()
   return filename ? localAssets[`/src/assets/images/${filename}`]?.default : undefined
 }
