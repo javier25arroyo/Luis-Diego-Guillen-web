@@ -140,6 +140,13 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
     email: acf.email?.trim() || DEFAULT_SITE_CONTENT.email,
     license: acf.license?.trim() || DEFAULT_SITE_CONTENT.license,
     nav: mapList(acf.nav_items, mapNavItem, DEFAULT_SITE_CONTENT.nav),
+    // A diferencia del resto de campos, un valor vacío en WordPress OCULTA la red
+    // (no restaura la del código): es la forma de quitar una red del pie. Solo
+    // una clave ausente (WordPress sin el campo) usa la del código.
+    social: DEFAULT_SITE_CONTENT.social.map((network) => {
+      const value = (acf as Record<string, unknown>)[`social_${network.id}`]
+      return typeof value === 'string' ? { ...network, url: value.trim() } : network
+    }),
     home: {
       ...DEFAULT_SITE_CONTENT.home,
       heroEyebrow: acf.home_hero_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.heroEyebrow,

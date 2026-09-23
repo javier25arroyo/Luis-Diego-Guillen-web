@@ -50,8 +50,9 @@ export const PERMANENT_PUBLICATION_SLUGS = ['el-nectar-de-las-tinieblas', 'la-al
 // Redes del bloque "Síganos" del pie. Misma regla que `sameAs`: solo URLs
 // verificadas a mano, y una red sin URL no se muestra (mejor ausente que un
 // enlace roto o a un homónimo). Pendiente de confirmar con el cliente el
-// perfil de Spotify; basta con completar `url` para que aparezca. `id` es
-// también el nombre del ícono en Icon.astro.
+// perfil de Spotify. Con WordPress, el cliente edita las URL en «Ajustes del
+// sitio → Redes sociales» (campos `social_<id>`); estas son las de origen.
+// `id` es también el nombre del ícono en Icon.astro.
 export const SOCIAL: { id: string; label: string; url: string }[] = [
   { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/LDiegoGuillen' },
   { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/luisdiegoguillen/' },

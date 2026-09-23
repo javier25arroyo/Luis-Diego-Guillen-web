@@ -160,6 +160,21 @@ describe('WordPress mappers', () => {
     )
   })
 
+  it('las redes del pie: WordPress manda, vaciar una la oculta y sin dato usa el código', () => {
+    const url = (site: ReturnType<typeof mapWordPressSiteContent>, id: string) =>
+      site.social.find((s) => s.id === id)?.url
+    const fromCode = (id: string) => DEFAULT_SITE_CONTENT.social.find((s) => s.id === id)?.url
+
+    const site = mapWordPressSiteContent(
+      settingsPost({ social_x: ' https://x.com/otra_cuenta ', social_facebook: '', social_spotify: 'https://open.spotify.com/show/abc' }),
+    )
+    expect(url(site, 'x')).toBe('https://x.com/otra_cuenta') // cambiada en WP
+    expect(url(site, 'facebook')).toBe('') // vaciada: se oculta, no vuelve la del código
+    expect(url(site, 'spotify')).toBe('https://open.spotify.com/show/abc') // antes vacía en el código
+    expect(url(site, 'instagram')).toBe(fromCode('instagram')) // sin dato: la del código
+    expect(site.social.map((s) => s.id)).toEqual(DEFAULT_SITE_CONTENT.social.map((s) => s.id))
+  })
+
   it('maps a review REST response to the local Review model', () => {
     const post: WordPressPost<WordPressReviewAcf> = {
       id: 401,

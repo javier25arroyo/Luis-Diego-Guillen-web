@@ -111,6 +111,13 @@ export interface WordPressSiteContentAcf {
   email?: string
   license?: string
   nav_items?: WordPressSiteNavItem[]
+  // URL completa de cada red; vacío = la red no se muestra en el pie.
+  social_facebook?: string
+  social_instagram?: string
+  social_spotify?: string
+  social_youtube?: string
+  social_x?: string
+  social_linkedin?: string
   home_hero_eyebrow?: string
   home_hero_title?: string
   home_hero_lead?: string

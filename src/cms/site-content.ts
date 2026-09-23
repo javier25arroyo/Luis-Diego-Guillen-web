@@ -1,4 +1,4 @@
-import { NAV, NEWS, SITE, STATS, SUMMA_AREAS } from '../data/constants'
+import { NAV, NEWS, SITE, SOCIAL, STATS, SUMMA_AREAS } from '../data/constants'
 
 export interface NavItem {
   id: string
@@ -42,6 +42,13 @@ export interface FooterFeature {
   icon: 'book' | 'headphones' | 'play'
 }
 
+// `id` es también el nombre del ícono en Icon.astro. Sin `url`, la red no se muestra.
+export interface SocialLink {
+  id: string
+  label: string
+  url: string
+}
+
 export interface SiteContent {
   siteName: string
   roles: string
@@ -49,6 +56,7 @@ export interface SiteContent {
   email: string
   license: string
   nav: NavItem[]
+  social: SocialLink[]
   home: {
     heroEyebrow: string
     heroTitle: string
@@ -120,6 +128,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     label: item.label,
     to: item.id === 'inicio' ? '/' : `/${item.id}`,
   })),
+  social: SOCIAL,
   home: {
     heroEyebrow: SITE.roles,
     heroTitle: 'Pensar la ciencia\npara comprender\n_el mundo_',
