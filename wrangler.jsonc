@@ -30,13 +30,14 @@
 		{ "binding": "SUBSCRIBERS", "id": "866bf1c2438b44d3a898f1e4771e16d8" },
 		{ "binding": "SESSION", "id": "0a0d99f9f2cf4ebc9ced597412a3e1df" }
 	]
-	// TURNSTILE_SITEKEY es pública, pero NO va aquí como "var" de Workers: hay
-	// páginas de artículo/podcast/publicación prerenderizadas en build
-	// (`prerender = true`), sin acceso a bindings en tiempo de ejecución. Por
-	// eso se resuelve como var de build (VITE_TURNSTILE_SITEKEY), igual que
+	// TURNSTILE_SITEKEY es pública y NO va aquí como "var" de Workers: se
+	// resuelve como var de build (VITE_TURNSTILE_SITEKEY, leída con
+	// import.meta.env en las páginas con formulario), igual que
 	// VITE_CMS/VITE_WORDPRESS_API_URL — ver DEPLOY_CLOUDFLARE.md §2 y §8.
-	// TURNSTILE_SECRET sí es un binding de runtime (solo la usa
-	// src/pages/api/contact.ts, que nunca se prerenderiza): se define con
+	// Así la configuran también los workflows de .github/workflows.
+	// TURNSTILE_SECRET sí es un binding de runtime (la usan
+	// src/pages/api/contact.ts y src/pages/api/subscribe.ts, ambas con
+	// `prerender = false`): se define con
 	// `wrangler secret put TURNSTILE_SECRET` en producción y en `.dev.vars`
 	// en local.
 }
