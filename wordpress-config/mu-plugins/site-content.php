@@ -251,7 +251,7 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
                 ],
             ],
             ['id' => 'author_signature', 'name' => 'Autor: firma', 'type' => 'text'],
-            ['id' => 'author_portrait', 'name' => 'Autor: retrato (foto vertical 3:4, p. ej. 900 × 1200; se ve en la portada y en /autor)', 'type' => 'single_image'],
+            ['id' => 'author_portrait', 'name' => 'Autor: retrato (foto vertical 3:4, p. ej. 1200 × 1600; se ve en la portada y en /autor)', 'type' => 'single_image'],
             ['id' => 'author_portrait_label', 'name' => 'Autor: etiqueta de retrato', 'type' => 'text'],
             ['id' => 'author_articles_cta', 'name' => 'Autor: CTA a artículos', 'type' => 'text'],
             ['id' => 'author_publications_cta', 'name' => 'Autor: CTA a publicaciones', 'type' => 'text'],

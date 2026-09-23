@@ -457,6 +457,13 @@ HostGator exige PHP 8.1 o superior. Selecciona PHP 8.1, 8.2 o 8.3, y verifica qu
 2. Instala el plugin **Meta Box** (versión free).
 3. Copia `wordpress-config/mu-plugins/site-content.php` de este repositorio a `wp-content/mu-plugins/site-content.php` en el servidor (File Manager o SFTP). No requiere activación: los mu-plugins se cargan automáticamente.
 4. Verifica en `wp-admin` que los 5 CPT (`articulo`, `publicacion`, `podcast`, `multimedia`, `resena`) aparecen en el menú lateral.
+5. Siembra el contenido inicial **una sola vez** (copia a WordPress lo que hasta ahora vivía en el código: página «Ajustes del sitio», las obras «El néctar de las tinieblas» y «La alquimia de la Bestia» con su portada, sus reseñas y el retrato del autor). Requiere ACF y Meta Box activos:
+   1. En el repo, `node scripts/wordpress/build-seed.mjs` regenera `wordpress-config/mu-plugins/ldg-seed-data.json` desde el código (el archivo ya viene commiteado).
+   2. Sube `ldg-seed.php` y `ldg-seed-data.json` al mismo directorio `wp-content/mu-plugins/`.
+   3. Entra a `wp-admin` como **administrador** → **Herramientas** → **Sembrar contenido inicial** → **Sembrar contenido**. Es idempotente: no pisa campos con valor ni recrea lo que existe; repetirlo es seguro.
+   4. Revisa el resultado en pantalla y **borra `ldg-seed.php` y `ldg-seed-data.json`**.
+   5. Hazlo **antes** de desplegar el frontend que lee `social_*` y `author_portrait`: la siembra rellena las redes del pie; sin ella, una página de ajustes existente pero sin esos campos las ocultaría.
+   6. `year` y `pages` de las obras quedan vacíos a propósito (los completa el cliente). Al editar esas obras, ACF los pedirá porque son campos obligatorios.
 
 ### 6.6. Seguridad
 
@@ -469,6 +476,7 @@ HostGator exige PHP 8.1 o superior. Selecciona PHP 8.1, 8.2 o 8.3, y verifica qu
 
 - `https://cms.luisdiegoguillen.com/wp-admin` permite iniciar sesión por HTTPS.
 - Los 5 CPT responden en `https://cms.luisdiegoguillen.com/wp-json/wp/v2/<cpt>`.
+- Las obras `publicacion` devuelven su imagen destacada en `_embedded["wp:featuredmedia"]`.
 - La página `ajustes-del-sitio` existe y devuelve sus campos `acf.*` (comandos de la sección 5.1 de esta guía, cambiando `localhost:18100` por `cms.luisdiegoguillen.com`).
 - No hay URLs de `localhost` en ninguna respuesta.
 
