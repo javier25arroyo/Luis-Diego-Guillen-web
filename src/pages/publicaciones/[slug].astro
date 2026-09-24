@@ -58,9 +58,9 @@ const awardsList = pub?.awards
       .filter((a) => a.text)
   : []
 
-// Las comillas curvas “…” de la contraportada van en cursiva (p. ej. una cita
+// Las citas entre “…” o «…» de la contraportada van en cursiva (p. ej. una cita
 // dentro de la sinopsis). El split con grupo deja las citas en los índices impares.
-const backcoverParts = pub?.backcover ? pub.backcover.split(/(“[^”]*”)/) : []
+const backcoverParts = pub?.backcover ? pub.backcover.split(/(“[^”]*”|«[^»]*»)/) : []
 
 // Botón "Obtener" al pie de la portada: enlace de compra si la obra lo tiene;
 // si no, un correo al autor con el título ya en el asunto.

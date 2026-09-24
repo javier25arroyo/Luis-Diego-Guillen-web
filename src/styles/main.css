@@ -567,7 +567,7 @@
   }
   .site-footer__legal {
     max-width: 42rem;
-    color: color-mix(in oklab, var(--page) 52%, transparent);
+    color: color-mix(in oklab, var(--page) 85%, transparent);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
     line-height: 1.7;
@@ -576,12 +576,13 @@
     margin: 0;
   }
   .site-footer__legal a {
-    color: inherit;
+    color: var(--footer-fg);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
   .site-footer__legal strong {
     font-weight: 600;
+    color: var(--footer-fg);
   }
   .site-footer__legal p + p {
     margin-block-start: 0.5rem;
