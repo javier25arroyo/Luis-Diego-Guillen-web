@@ -199,6 +199,14 @@ caché.
 > Cloudflare, no un error de configuración. El cron de GitHub Actions es un
 > mecanismo completamente distinto (ya usado en este repo para el deploy) y
 > sí entrega las corridas de forma confiable.
+>
+> El código de `cron-warmup/` se retiró del repo, pero el Worker desplegado
+> (`luis-diego-guillen-warmup`) siguió vivo en la cuenta de Cloudflare y, a
+> partir del 2026-09-03, su Cron Trigger sí empezó a dispararse (~290
+> invocaciones diarias según la analítica de Workers), duplicando el trabajo
+> de este workflow. Se borró con `wrangler delete` el 2026-09-24. No hay
+> otro Worker de pre-calentamiento: si vuelve a aparecer en el dashboard,
+> es un resto y se puede eliminar.
 
 Variable de repositorio `WARMUP_BASE_URL` (Settings → Secrets and variables
 → Actions → Variables) — hoy apunta al preview de `*.workers.dev`. **Cuando
