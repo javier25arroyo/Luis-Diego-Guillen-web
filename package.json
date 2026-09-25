@@ -38,26 +38,26 @@
   "type": "module",
   "//native-binding-fallbacks": "@astrojs/compiler-binding (transitivo de astro vía @astrojs/compiler-rs) y rolldown (transitivo de astro vía vite@^8, que usa rolldown como bundler) son wrappers napi-rs con optionalDependencies por plataforma. pnpm 11 no instala físicamente esas optionalDependencies cuando son transitivas ('Cannot find native binding' para CUALQUIER plataforma, incluida la actual). Declararlas aquí como dependencias directas no-opcionales hace que pnpm sí las instale (los campos os/cpu de cada paquete siguen aplicando: cada SO instala solo el binding que le corresponde y omite el resto sin error). El binding WASM universal de compiler-binding funciona bien como fallback, pero el de rolldown tiene bugs reales de bundling (falla resolviendo entry points) — por eso rolldown usa binarios nativos por plataforma en vez de WASM. Las versiones deben seguir a las de @astrojs/compiler-binding y rolldown en el lockfile.",
   "dependencies": {
-    "@astrojs/compiler-binding-wasm32-wasi": "0.3.2",
-    "@rolldown/binding-darwin-arm64": "1.2.4",
-    "@rolldown/binding-darwin-x64": "1.2.4",
-    "@rolldown/binding-linux-x64-gnu": "1.2.4",
-    "@rolldown/binding-linux-x64-musl": "1.2.4",
-    "@rolldown/binding-win32-x64-msvc": "1.2.4",
-    "astro": "^7.2.3"
+    "@astrojs/compiler-binding-wasm32-wasi": "0.5.0",
+    "@rolldown/binding-darwin-arm64": "1.2.11",
+    "@rolldown/binding-darwin-x64": "1.2.11",
+    "@rolldown/binding-linux-x64-gnu": "1.2.11",
+    "@rolldown/binding-linux-x64-musl": "1.2.11",
+    "@rolldown/binding-win32-x64-msvc": "1.2.11",
+    "astro": "^7.3.5"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/cloudflare": "^14.2.2",
-    "@astrojs/markdown-satteri": "0.3.0",
-    "@astrojs/mdx": "^6.0.3",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/check": "^0.9.10",
+    "@astrojs/cloudflare": "^14.3.3",
+    "@astrojs/markdown-satteri": "0.4.2",
+    "@astrojs/mdx": "^8.0.2",
+    "@astrojs/sitemap": "^3.7.4",
     "@tailwindcss/postcss": "^4.3.3",
     "cross-env": "^10.1.0",
-    "sharp": "^0.35.3",
-    "tailwindcss": "^4.3.1",
+    "sharp": "^0.35.4",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.0",
-    "wrangler": "^4.115.0"
+    "vitest": "^4.1.11",
+    "wrangler": "^4.139.0"
   }
 }
