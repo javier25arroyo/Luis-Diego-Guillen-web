@@ -22,9 +22,13 @@ export const SITE = {
   // un perfil de LinkedIn que devuelve 404 y la portada https://www.tec.ac.cr,
   // que no es un perfil suyo sino la institución (ahora va en `worksFor`).
   // Goodreads se añadió el 2026-09-24: su página de autor lista «La alquimia
-  // de la Bestia».
+  // de la Bestia». X, Instagram y LinkedIn (los mismos de `SOCIAL`) los
+  // confirmó el cliente ese mismo día.
   sameAs: [
     'https://www.facebook.com/luisdiego.guillen',
+    'https://x.com/LuisDGuillen',
+    'https://www.instagram.com/luisdiegoguillen/',
+    'https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/',
     'https://urukeditores.com/autores/luis-diego-guillen/',
     'https://www.tec.ac.cr/luis-diego-guillen-martinez',
     'https://www.goodreads.com/author/show/17162501.Luis_Diego_Guillen',
