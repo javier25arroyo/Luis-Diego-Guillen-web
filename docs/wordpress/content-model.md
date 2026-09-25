@@ -197,6 +197,7 @@ Para que el cliente encuentre en WordPress el contenido que hoy vive en el códi
 
 - No cambiar los slugs ya publicados.
 - Si se cambia un slug, actualizar también los enlaces internos y el contenido relacionado.
+- Al republicar un texto del sitio anterior como `articulo`, usar **el mismo slug que tenía** (p. ej. `la-angustia-de-la-lucidez`): su dirección vieja `/<slug>/`, la que Google tiene indexada, redirige sola con 301 a `/articulos/<slug>` (`legacyArticleRedirect` en `src/middleware.ts`).
 
 ## Relación con el frontend
 
