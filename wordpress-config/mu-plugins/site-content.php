@@ -4,7 +4,7 @@
  *
  * Mirrors docs/wordpress/content-model.md exactly. Field names, CPT rest
  * bases and the settings-page slug must stay in sync with
- * src/content/adapters/wordpress.types.ts and wordpress.mappers.ts.
+ * src/cms/adapters/wordpress.types.ts and wordpress.mappers.ts.
  */
 
 if (!defined('ABSPATH')) {
