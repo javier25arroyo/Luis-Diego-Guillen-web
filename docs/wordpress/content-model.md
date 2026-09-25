@@ -42,6 +42,8 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas del artículo |
 
+La **imagen destacada** (opcional) es la que se ve al compartir el artículo en redes y la que leen los buscadores.
+
 ### `publicacion`
 
 | Field name | Type | Required | Uso |
@@ -50,6 +52,7 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `genre` | Text | Sí | Género o subgénero |
 | `year` | Text | Sí | Año de publicación |
 | `pages` | Number | Sí | Número de páginas |
+| `isbn` | Text | No | ISBN de la edición. No se muestra en la ficha: solo va en los datos estructurados (`Book`) que leen los buscadores |
 | `publisher` | Text | Sí | Editorial |
 | `awards` | Text | No | Premios, separados por `;`. Enlace opcional tras ` \| `: `Premio X \| https://…` |
 | `backcover` | Textarea | Sí | Texto principal de la ficha |
@@ -57,6 +60,8 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `buy_url` | URL | No | Destino del botón "Obtener" bajo la portada; sin valor, el botón abre un correo al autor |
 
 La **portada** no es un campo ACF: es la **imagen destacada** de la publicación (vertical 2:3). El frontend usa el tamaño `medium_large` que genera WordPress, o el original si es más chico. Sin imagen destacada se muestra un marcador con el título.
+
+Año, páginas, ISBN y premios también alimentan los datos estructurados `Book` de la ficha: vacíos, simplemente no se declaran.
 
 Valores válidos de `cat`:
 
@@ -75,6 +80,8 @@ Valores válidos de `cat`:
 | `plays` | Number | No | Reproducciones |
 | `excerpt` | Textarea | Sí | Resumen breve |
 
+Un enlace de Spotify o YouTube pegado solo en un párrafo del contenido se muestra como reproductor.
+
 ### `multimedia`
 
 | Field name | Type | Required | Uso |
@@ -84,7 +91,8 @@ Valores válidos de `cat`:
 | `plays` | Number | No | Reproducciones |
 | `excerpt` | Textarea | Sí | Resumen breve |
 
-### `resena`
+Un enlace de YouTube pegado solo en un párrafo del contenido se muestra como reproductor, y la página se declara como video a los buscadores (con la imagen destacada como miniatura). Un enlace de Facebook queda como enlace: WordPress no lo incrusta.
+
 
 | Field name | Type | Required | Uso |
 | --- | --- | --- | --- |
@@ -105,8 +113,8 @@ Valores válidos de `cat`:
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas de la entrada |
 
-Título, slug, extracto y contenido usan los campos nativos de WordPress
-(mismo criterio que `articulo`).
+Título, slug, extracto, contenido e imagen destacada usan los campos nativos
+de WordPress (mismo criterio que `articulo`).
 
 La categoría define la URL: `/summa/<categoría>` lista sus entradas y
 `/summa/<categoría>/<slug>` es el detalle. Nombres, frases e imágenes de las 4
@@ -189,6 +197,7 @@ Para que el cliente encuentre en WordPress el contenido que hoy vive en el códi
 
 - No cambiar los slugs ya publicados.
 - Si se cambia un slug, actualizar también los enlaces internos y el contenido relacionado.
+- Al republicar un texto del sitio anterior como `articulo`, usar **el mismo slug que tenía** (p. ej. `la-angustia-de-la-lucidez`): su dirección vieja `/<slug>/`, la que Google tiene indexada, redirige sola con 301 a `/articulos/<slug>` (`legacyArticleRedirect` en `src/middleware.ts`).
 
 ## Relación con el frontend
 

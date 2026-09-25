@@ -21,10 +21,17 @@ export const SITE = {
   // porque ata la entidad a algo equivocado. Se retiraron dos que fallaban:
   // un perfil de LinkedIn que devuelve 404 y la portada https://www.tec.ac.cr,
   // que no es un perfil suyo sino la institución (ahora va en `worksFor`).
+  // Goodreads se añadió el 2026-09-24: su página de autor lista «La alquimia
+  // de la Bestia». X, Instagram y LinkedIn (los mismos de `SOCIAL`) los
+  // confirmó el cliente ese mismo día.
   sameAs: [
     'https://www.facebook.com/luisdiego.guillen',
+    'https://x.com/LuisDGuillen',
+    'https://www.instagram.com/luisdiegoguillen/',
+    'https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/',
     'https://urukeditores.com/autores/luis-diego-guillen/',
     'https://www.tec.ac.cr/luis-diego-guillen-martinez',
+    'https://www.goodreads.com/author/show/17162501.Luis_Diego_Guillen',
   ],
   // Empleador declarado por su perfil institucional del TEC (Departamento de
   // Orientación y Psicología, Centro Académico de Alajuela).
@@ -54,7 +61,9 @@ export const PERMANENT_PUBLICATION_SLUGS = ['el-nectar-de-las-tinieblas', 'la-al
 // sitio → Redes sociales» (campos `social_<id>`); estas son las de origen.
 // `id` es también el nombre del ícono en Icon.astro.
 export const SOCIAL: { id: string; label: string; url: string }[] = [
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/LDiegoGuillen' },
+  // Confirmado por el cliente el 2026-09-24 (antes apuntaba a /LDiegoGuillen,
+  // que no es su perfil). Es el mismo de `SITE.sameAs`.
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/luisdiego.guillen' },
   { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/luisdiegoguillen/' },
   { id: 'spotify', label: 'Spotify', url: '' },
   { id: 'youtube', label: 'YouTube', url: '' },

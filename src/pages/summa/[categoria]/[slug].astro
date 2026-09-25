@@ -51,6 +51,8 @@ const entryLd = entry
         path: `/summa/${entry.cat.slug}/${entry.slug}`,
         datePublished: entry.date,
         authorName: 'Luis Diego Guillén',
+        image: entry.image ?? entry.cat.image,
+        dateModified: entry.modified,
       },
     )
   : null
@@ -63,7 +65,8 @@ const entryLd = entry
       ogTitle={entry.title}
       ogDescription={entry.excerpt}
       description={entry.excerpt}
-      ogImage={entry.cat.image}
+      ogType="article"
+      ogImage={entry.image ?? entry.cat.image}
     >
       {entryLd && <script is:inline type="application/ld+json" set:html={toJsonLd(entryLd)} />}
       <Section class="pt-14 pb-6">

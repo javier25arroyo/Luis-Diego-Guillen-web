@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { articleSchema, personSchema, reviewSchema } from './schema'
+import { articleSchema, bookSchema, isoDuration, personSchema, reviewSchema, videoSchema, youtubeId } from './schema'
 
 describe('personSchema', () => {
   it('generates rich Knowledge Graph attributes', () => {
@@ -66,5 +66,69 @@ describe('articleSchema', () => {
     const opts = { title: 'T', description: 'D', path: '/summa/x/y', authorName: 'Luis Diego Guillén' }
     expect(articleSchema({ origin: 'https://test.com' }, { ...opts, datePublished: '' }).datePublished).toBeUndefined()
     expect(articleSchema({ origin: 'https://test.com' }, { ...opts, datePublished: '2026-05-01' }).datePublished).toBe('2026-05-01')
+  })
+})
+
+describe('bookSchema', () => {
+  const base = {
+    title: 'La alquimia de la Bestia',
+    description: 'Novela',
+    path: '/publicaciones/la-alquimia-de-la-bestia',
+    authorName: 'Luis Diego Guillén',
+    publisher: 'Uruk Editores',
+  }
+
+  it('declara año, páginas, ISBN y premios cuando existen', () => {
+    const result = bookSchema(
+      { origin: 'https://test.com' },
+      { ...base, year: '2016', pages: 512, isbn: '978-9930-526-22-4', awards: ['Premio Aquileo J. Echeverría 2016'] },
+    )
+    expect(result.datePublished).toBe('2016')
+    expect(result.numberOfPages).toBe(512)
+    expect(result.isbn).toBe('978-9930-526-22-4')
+    expect(result.award).toEqual(['Premio Aquileo J. Echeverría 2016'])
+    expect(result.publisher).toEqual({ '@type': 'Organization', name: 'Uruk Editores' })
+  })
+
+  it('omite los datos que el cliente aún no aportó', () => {
+    const result = bookSchema({ origin: 'https://test.com' }, { ...base, year: '', pages: 0, awards: [] })
+    expect(result).not.toHaveProperty('datePublished')
+    expect(result).not.toHaveProperty('numberOfPages')
+    expect(result).not.toHaveProperty('isbn')
+    expect(result).not.toHaveProperty('award')
+  })
+})
+
+describe('video', () => {
+  it('convierte la duración visible a ISO 8601', () => {
+    expect(isoDuration('5:16')).toBe('PT5M16S')
+    expect(isoDuration('1:02:03')).toBe('PT1H2M3S')
+    expect(isoDuration('5:00')).toBe('PT5M')
+    expect(isoDuration('5 min')).toBeUndefined()
+  })
+
+  it('encuentra el video de YouTube incrustado por WordPress, no un enlace', () => {
+    const embed = '<figure><iframe title="x" src="https://www.youtube.com/embed/dQw4w9WgXcQ?feature=oembed"></iframe></figure>'
+    expect(youtubeId(embed)).toBe('dQw4w9WgXcQ')
+    expect(youtubeId('<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">video</a>')).toBeUndefined()
+    expect(youtubeId(undefined)).toBeUndefined()
+  })
+
+  it('arma el VideoObject con la miniatura de YouTube si no hay imagen destacada', () => {
+    const result = videoSchema(
+      { origin: 'https://test.com' },
+      {
+        title: 'Charla',
+        description: 'Entrevista',
+        path: '/multimedia/charla',
+        datePublished: '2024-06-23',
+        authorName: 'Luis Diego Guillén',
+        youtubeId: 'dQw4w9WgXcQ',
+        duration: '5:16',
+      },
+    )
+    expect(result.thumbnailUrl).toBe('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg')
+    expect(result.embedUrl).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+    expect(result.duration).toBe('PT5M16S')
   })
 })

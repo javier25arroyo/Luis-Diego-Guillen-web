@@ -19,19 +19,29 @@ const siteUrl = process.env.SITE_URL ?? 'https://www.luisdiegoguillen.com'
 // búsquedas por el nombre del autor.
 //
 // Solo se redirige donde existe un equivalente real. Los ensayos, las reseñas de
-// obras ajenas, las entrevistas y las notas de eventos del sitio viejo NO tienen
-// destino equivalente todavía (ese contenido lo republica el cliente desde
-// WordPress): mandarlos a /articulos o a la home sería un soft 404 que Google
-// descarta igual, y encima oculta que el contenido falta. Se quedan en 404 a
-// propósito hasta que exista la página real a la que apuntar.
+// obras ajenas, las entrevistas y las notas de eventos del sitio viejo NO se
+// listan aquí: mandarlos a /articulos o a la home sería un soft 404 que Google
+// descarta igual. Cuando el cliente republica uno como artículo con el mismo
+// slug, src/middleware.ts lo redirige solo (`legacyArticleRedirect`); mientras
+// tanto, 404.
 const LEGACY_REDIRECTS = {
   // Biografía: son las que responden "quién es Luis Diego Guillén".
   '/acerca-del-autor': '/autor',
   '/luis-diego-guillen': '/autor',
 
+  // Páginas fijas del tema anterior (sitemap de 2023 archivado en Wayback).
+  '/inicio': '/',
+  '/contactenos': '/contacto',
+  '/suscribase-aqui': '/suscribase',
+  '/sitemap.html': '/mapa',
+
   // Índices de obra del tema anterior.
   '/books': '/publicaciones',
   '/obra-literaria': '/publicaciones',
+  '/obra_literaria/novelas': '/publicaciones',
+  '/obra_literaria/cuentos': '/publicaciones',
+  '/obra_literaria/colaboraciones': '/publicaciones',
+  '/obra_literaria/articulos-academicos': '/publicaciones',
   '/html-sitemap': '/mapa',
 
   // «La alquimia de la Bestia»: ficha de la obra, sus premios y su cobertura.

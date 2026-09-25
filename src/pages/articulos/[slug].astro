@@ -36,6 +36,8 @@ const articleLd = article
         path: `/articulos/${article.slug}`,
         datePublished: article.date,
         authorName: 'Luis Diego Guillén',
+        image: article.image,
+        dateModified: article.modified,
       },
     )
   : null
@@ -48,6 +50,8 @@ const articleLd = article
       ogTitle={article.title}
       ogDescription={article.excerpt}
       description={article.excerpt}
+      ogType="article"
+      {...(article.image ? { ogImage: article.image } : {})}
     >
       {articleLd && <script is:inline type="application/ld+json" set:html={toJsonLd(articleLd)} />}
       <Section class="pt-14 pb-6">

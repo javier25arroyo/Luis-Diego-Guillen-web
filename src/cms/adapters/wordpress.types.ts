@@ -17,6 +17,7 @@ export interface WordPressPost<TAcf = Record<string, unknown>> {
   id: number
   slug: string
   date: string
+  modified?: string
   title?: WordPressRenderedField
   excerpt?: WordPressRenderedField
   content?: WordPressRenderedField
@@ -38,6 +39,7 @@ export interface WordPressPublicationAcf {
   genre?: string
   year?: string | number
   pages?: number | string
+  isbn?: string
   publisher?: string
   awards?: string
   backcover?: string
