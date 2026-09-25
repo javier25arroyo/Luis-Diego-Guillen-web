@@ -1,4 +1,5 @@
 import type { MiddlewareHandler } from 'astro'
+import { repository } from './cms'
 
 const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
 
@@ -10,6 +11,22 @@ const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3
  * Console de sept. 2026.
  */
 const DEAD_SPAM_PREFIXES = /^\/(NjjwNR|HjJ|ADWZu|x6646|4w2x7l)(\/|$)/
+
+// El WordPress anterior publicaba los ensayos en la raíz (`/<slug>/`) y Google
+// todavía los tiene indexados. Cuando el cliente republica uno como artículo
+// con el mismo slug, la URL vieja pasa sola a 301 → /articulos/<slug>, sin
+// agregarla a mano en LEGACY_REDIRECTS (astro.config.mjs). Solo se consulta
+// cuando la ruta ya dio 404, así que no toca a /autor, /contacto, etc.
+const ROOT_SLUG = /^\/([a-z0-9-]+)\/?$/
+
+export async function legacyArticleRedirect(url: string): Promise<Response | null> {
+  const { origin, pathname } = new URL(url)
+  const slug = ROOT_SLUG.exec(pathname)?.[1]
+  if (!slug) return null
+  // Si WordPress falla, se queda el 404: peor sería convertirlo en 500.
+  const article = await repository.getArticle(slug).catch(() => null)
+  return article ? Response.redirect(`${origin}/articulos/${slug}`, 301) : null
+}
 
 // CSP con 'unsafe-inline' en script-src: el sitio tiene varios <script is:inline>
 // (tema, stub de Turnstile, Clarity) sin nonce. Sigue bloqueando object-src,
@@ -140,6 +157,10 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   inFlight.set(key, pending)
   try {
     const rendered = await pending
+    if (rendered.status === 404) {
+      const redirect = await legacyArticleRedirect(request.url)
+      if (redirect) return redirect
+    }
     return new Response(rendered.body, {
       status: rendered.status,
       statusText: rendered.statusText,
