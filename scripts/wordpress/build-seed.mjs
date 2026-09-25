@@ -6,7 +6,8 @@
 //
 // Qué NO se siembra a propósito:
 //  - `year` y `pages` de las obras: el cliente aún no los aportó y deben quedar vacíos.
-//  - `nav_items`: Nav.astro arma sus enlaces con `id`, que ese campo no guarda.
+//  - `nav_items`: el menú aprobado ya es el valor por defecto del código; sembrarlo solo
+//    duplicaría lo que el cliente no necesita tocar (su orden exige aprobación).
 //  - Las muestras (p1–p6, artículos, podcasts, multimedia, reseñas ficticias).
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

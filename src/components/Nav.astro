@@ -8,7 +8,9 @@ interface Props {
 }
 
 const { site, pathname } = Astro.props
-const navItems = site.nav.filter((n) => n.id !== 'inicio')
+// El destino es `to` (lo que el cliente edita en «Ajustes del sitio → Navegación»); `id` no
+// existe en ese campo y WordPress lo rellena con nav-0, nav-1… "Inicio" ya va aparte.
+const navItems = site.nav.filter((n) => n.to !== '/')
 
 // `pathname` incluye el base path (p. ej. /Luis-Diego-Guillen-web/autor), por eso
 // se compara contra withBase(href).
@@ -27,7 +29,7 @@ function isActive(href: string): boolean {
     <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-7">
       {
         navItems.map((n) => (
-          <a href={withBase(`/${n.id}`)} class:list={['nav-link', { active: isActive(`/${n.id}`) }]}>
+          <a href={withBase(n.to)} class:list={['nav-link', { active: isActive(n.to) }]}>
             {n.label}
           </a>
         ))
@@ -47,7 +49,7 @@ function isActive(href: string): boolean {
         <a href={withBase('/')} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive('/') }]}>Inicio</a>
         {
           navItems.map((n) => (
-            <a href={withBase(`/${n.id}`)} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive(`/${n.id}`) }]}>
+            <a href={withBase(n.to)} class:list={['text-left py-2.5 px-3 rounded-token nav-link', { active: isActive(n.to) }]}>
               {n.label}
             </a>
           ))
