@@ -77,9 +77,20 @@ function authorRef(ctx: SchemaContext, authorName: string) {
   return { '@id': personId(ctx.origin), '@type': 'Person', name: authorName }
 }
 
+// Las imágenes de WordPress ya llegan absolutas; las locales (`/images/…`) no.
+const absolute = (ctx: SchemaContext, url: string) => (url.startsWith('http') ? url : `${ctx.origin}${url}`)
+
 export function articleSchema(
   ctx: SchemaContext,
-  opts: { title: string; description: string; path: string; datePublished: string; authorName: string },
+  opts: {
+    title: string
+    description: string
+    path: string
+    datePublished: string
+    authorName: string
+    image?: string
+    dateModified?: string
+  },
 ) {
   const url = `${ctx.origin}${opts.path}`
   return {
@@ -89,8 +100,10 @@ export function articleSchema(
     description: opts.description,
     url,
     mainEntityOfPage: url,
+    ...(opts.image ? { image: absolute(ctx, opts.image) } : {}),
     // Sin fecha real no se declara una vacía.
     ...(opts.datePublished ? { datePublished: opts.datePublished } : {}),
+    ...(opts.dateModified ? { dateModified: opts.dateModified } : {}),
     author: authorRef(ctx, opts.authorName),
     publisher: { '@id': personId(ctx.origin) },
   }
@@ -98,7 +111,19 @@ export function articleSchema(
 
 export function bookSchema(
   ctx: SchemaContext,
-  opts: { title: string; description: string; path: string; authorName: string; publisher: string; image?: string },
+  opts: {
+    title: string
+    description: string
+    path: string
+    authorName: string
+    publisher: string
+    image?: string
+    // Vacíos o 0 = el cliente aún no los aportó: no se declaran.
+    year?: string
+    pages?: number
+    isbn?: string
+    awards?: string[]
+  },
 ) {
   return {
     '@context': 'https://schema.org',
@@ -106,9 +131,58 @@ export function bookSchema(
     name: opts.title,
     description: opts.description,
     url: `${ctx.origin}${opts.path}`,
+    inLanguage: 'es',
     author: authorRef(ctx, opts.authorName),
-    publisher: opts.publisher,
-    ...(opts.image ? { image: opts.image.startsWith('http') ? opts.image : `${ctx.origin}${opts.image}` } : {}),
+    publisher: { '@type': 'Organization', name: opts.publisher },
+    ...(opts.image ? { image: absolute(ctx, opts.image) } : {}),
+    ...(opts.year ? { datePublished: opts.year } : {}),
+    ...(opts.pages ? { numberOfPages: opts.pages } : {}),
+    ...(opts.isbn ? { isbn: opts.isbn } : {}),
+    ...(opts.awards?.length ? { award: opts.awards } : {}),
+  }
+}
+
+// "5:16" o "1:02:03" → "PT5M16S" / "PT1H2M3S" (ISO 8601). Otro formato → undefined.
+export function isoDuration(value: string): string | undefined {
+  if (!/^\d+(:\d{1,2}){1,2}$/.test(value.trim())) return undefined
+  const [s = 0, m = 0, h = 0] = value.trim().split(':').map(Number).reverse()
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s || (!h && !m) ? `${s}S` : ''}`
+}
+
+// Id del primer video de YouTube incrustado en el HTML del cuerpo (WordPress
+// convierte en <iframe> una URL de YouTube pegada sola en un párrafo).
+export function youtubeId(html: string | undefined): string | undefined {
+  return html?.match(/<iframe[^>]+src="https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/)?.[1]
+}
+
+// Solo tiene sentido cuando el video se reproduce en la página: Google ignora
+// un VideoObject cuyo video no está incrustado (por eso no se emite para un
+// simple enlace a Facebook).
+export function videoSchema(
+  ctx: SchemaContext,
+  opts: {
+    title: string
+    description: string
+    path: string
+    datePublished: string
+    authorName: string
+    youtubeId: string
+    image?: string
+    duration?: string
+  },
+) {
+  const duration = opts.duration ? isoDuration(opts.duration) : undefined
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: opts.title,
+    description: opts.description,
+    url: `${ctx.origin}${opts.path}`,
+    thumbnailUrl: opts.image ? absolute(ctx, opts.image) : `https://i.ytimg.com/vi/${opts.youtubeId}/hqdefault.jpg`,
+    uploadDate: opts.datePublished,
+    embedUrl: `https://www.youtube.com/embed/${opts.youtubeId}`,
+    ...(duration ? { duration } : {}),
+    author: authorRef(ctx, opts.authorName),
   }
 }
 

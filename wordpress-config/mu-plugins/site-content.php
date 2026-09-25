@@ -113,6 +113,7 @@ add_action('acf/init', function () {
             ['key' => 'field_pub_genre', 'name' => 'genre', 'label' => 'Género', 'type' => 'text', 'required' => 1],
             ['key' => 'field_pub_year', 'name' => 'year', 'label' => 'Año', 'type' => 'text', 'required' => 1],
             ['key' => 'field_pub_pages', 'name' => 'pages', 'label' => 'Páginas', 'type' => 'number', 'required' => 1],
+            ['key' => 'field_pub_isbn', 'name' => 'isbn', 'label' => 'ISBN (no se muestra; lo leen los buscadores)', 'type' => 'text'],
             ['key' => 'field_pub_publisher', 'name' => 'publisher', 'label' => 'Editorial', 'type' => 'text', 'required' => 1],
             ['key' => 'field_pub_awards', 'name' => 'awards', 'label' => 'Premios (separar con ";"; enlace opcional tras " | ": «Premio X | https://…»)', 'type' => 'text'],
             ['key' => 'field_pub_backcover', 'name' => 'backcover', 'label' => 'Contraportada', 'type' => 'textarea', 'required' => 1],

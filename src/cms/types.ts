@@ -11,6 +11,10 @@ export interface Article {
   excerpt: string
   tags: string[]
   body?: string
+  // Imagen destacada de WordPress: og:image y `image` del JSON-LD.
+  image?: string
+  // Última edición (YYYY-MM-DD): `dateModified` y `<lastmod>` del sitemap.
+  modified?: string
 }
 
 export interface Publication {
@@ -21,6 +25,8 @@ export interface Publication {
   genre: string
   year: string
   pages: number
+  // Solo para el JSON-LD `Book`; no se muestra en la ficha.
+  isbn?: string
   publisher: string
   awards?: string
   backcover: string
@@ -41,6 +47,8 @@ export interface Podcast {
   plays: number
   excerpt: string
   body?: string
+  // Imagen destacada de WordPress: miniatura del `VideoObject`.
+  image?: string
 }
 
 export interface Multimedia extends Podcast {}

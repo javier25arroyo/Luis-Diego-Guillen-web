@@ -20,6 +20,7 @@ Licencia de todo el contenido de este sitio: Creative Commons Attribution-NonCom
 - Sitemap: /sitemap-index.xml
 - Sitemap de contenido dinámico (artículos, publicaciones, podcasts, multimedia, Summa Scientiae): /sitemap-content.xml
 - robots.txt: /robots.txt
+- RSS de todo lo publicado: /rss.xml
 
 ## Contacto
 

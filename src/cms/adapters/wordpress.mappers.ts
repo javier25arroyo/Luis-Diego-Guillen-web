@@ -225,6 +225,8 @@ export function mapWordPressArticle(post: WordPressPost<WordPressArticleAcf>): A
     excerpt: rendered(post.excerpt),
     tags: tagList(post.acf?.tags),
     body: renderedHtml(post.content),
+    image: featuredImage(post),
+    modified: optionalString(dateOnly(post.modified)),
   }
 }
 
@@ -244,6 +246,7 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     genre: stripHtml(post.acf?.genre),
     year: stringValue(post.acf?.year),
     pages: numberValue(post.acf?.pages),
+    isbn: optionalString(post.acf?.isbn),
     publisher: stripHtml(post.acf?.publisher),
     awards: optionalString(stripHtml(post.acf?.awards)),
     backcover: stripHtml(post.acf?.backcover),
@@ -264,6 +267,7 @@ export function mapWordPressMediaItem(post: WordPressPost<WordPressMediaAcf>): P
     plays: numberValue(post.acf?.plays),
     excerpt: post.acf?.excerpt ? stripHtml(post.acf.excerpt) : rendered(post.excerpt),
     body: renderedHtml(post.content),
+    image: featuredImage(post),
   }
 }
 

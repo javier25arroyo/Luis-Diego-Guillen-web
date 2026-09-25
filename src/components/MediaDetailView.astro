@@ -11,7 +11,7 @@ import ConversationForm from './ConversationForm.astro'
 import PrevNext from './PrevNext.astro'
 import Related from './Related.astro'
 import { repository } from '../cms'
-import { creativeWorkSchema, toJsonLd } from '../lib/schema'
+import { creativeWorkSchema, toJsonLd, videoSchema, youtubeId } from '../lib/schema'
 
 interface Props {
   kind: 'podcast' | 'multimedia'
@@ -34,18 +34,22 @@ const basePath = kind === 'podcast' ? '/podcasts' : '/multimedia'
 const listLabel = kind === 'podcast' ? 'Podcasts' : 'Multimedia'
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
-const itemLd = item
-  ? creativeWorkSchema(
-      { origin },
-      {
-        title: item.title,
-        description: item.excerpt,
-        path: `${basePath}/${item.slug}`,
-        datePublished: item.date,
-        authorName: 'Luis Diego Guillén',
-      },
-    )
+const ldBase = item
+  ? {
+      title: item.title,
+      description: item.excerpt,
+      path: `${basePath}/${item.slug}`,
+      datePublished: item.date,
+      authorName: 'Luis Diego Guillén',
+    }
   : null
+const videoId = youtubeId(item?.body)
+const itemLd =
+  item && ldBase
+    ? videoId
+      ? videoSchema({ origin }, { ...ldBase, youtubeId: videoId, image: item.image, duration: item.duration })
+      : creativeWorkSchema({ origin }, ldBase)
+    : null
 ---
 
 {
@@ -55,6 +59,7 @@ const itemLd = item
       ogTitle={item.title}
       ogDescription={item.excerpt}
       description={item.excerpt}
+      {...(item.image ? { ogImage: item.image } : {})}
     >
       {itemLd && <script is:inline type="application/ld+json" set:html={toJsonLd(itemLd)} />}
       <Section class="pt-14 pb-6">
