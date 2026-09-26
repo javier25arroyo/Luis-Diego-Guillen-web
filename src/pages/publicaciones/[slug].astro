@@ -83,6 +83,10 @@ const bookLd = pub
         authorName: 'Luis Diego Guillén',
         publisher: pub.publisher,
         image: cover,
+        year: pub.year,
+        pages: pub.pages,
+        isbn: pub.isbn,
+        awards: awardsList.map((award) => award.text),
       },
     )
   : null

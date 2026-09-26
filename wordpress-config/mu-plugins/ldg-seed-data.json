@@ -1,0 +1,238 @@
+{
+  "imageBase": "https://www.luisdiegoguillen.com",
+  "settings": {
+    "slug": "ajustes-del-sitio",
+    "title": "Ajustes del sitio",
+    "portrait": "/images/autor.webp",
+    "meta": {
+      "site_name": "Luis Diego Guillén",
+      "roles": "Psicólogo · Científico cognitivo · Escritor",
+      "tagline": "Pensar la ciencia para comprender el mundo",
+      "email": "info@luisdiegoguillen.com",
+      "license": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International",
+      "home_hero_eyebrow": "Psicólogo · Científico cognitivo · Escritor",
+      "home_hero_title": "Pensar la ciencia\npara comprender\n_el mundo_",
+      "home_hero_lead": "Página oficial del psicólogo, científico cognitivo y escritor Luis Diego Guillén, dedicada a explorar la ciencia, el pensamiento crítico y la cognición, acercando el conocimiento científico tanto a la vida cotidiana como al debate público. Su propósito es contribuir a una mejor comprensión de cómo construimos conocimiento, evaluamos la evidencia y tomamos decisiones en un mundo complejo, mediante una comunicación rigurosa, clara y abierta al diálogo democrático.",
+      "home_featured_title": "El espíritu de la ciencia",
+      "home_featured_slug": "el-espiritu-de-la-ciencia",
+      "home_image_label": "Retrato de Luis Diego Guillén",
+      "home_articles_eyebrow": "Lecturas",
+      "home_publications_eyebrow": "Obra",
+      "home_summa_eyebrow": "Proyecto",
+      "home_summa_title": "Summa _Scientiae_",
+      "home_summa_lead": "Un proyecto de divulgación y alfabetización científica dirigido a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para decidir mejor.",
+      "home_podcasts_eyebrow": "Escuchar",
+      "home_multimedia_eyebrow": "Ver",
+      "home_newsletter_eyebrow": "Manténgase al día",
+      "home_newsletter_title": "Reciba cada nueva lectura",
+      "home_newsletter_lead": "Artículos, episodios y publicaciones, directo a su correo. Sin ruido, sin uso comercial de sus datos.",
+      "author_eyebrow": "El autor",
+      "author_name": "Luis Diego Guillén",
+      "author_intro": [
+        "Psicólogo, científico cognitivo y escritor. Su trabajo se sitúa en el cruce entre la psicología del conocimiento, la divulgación científica y la alfabetización cultural.",
+        "A lo largo de su trayectoria ha defendido una idea madre: _comprender la ciencia ayuda a comprender el mundo_. No como una colección de datos, sino como una forma de pensar crítica, rigurosa y abierta al asombro, capaz de distinguir el conocimiento confiable del prejuicio, la desinformación y el pensamiento mágico.",
+        "Es el impulsor del proyecto <a href=\"/summa\">_Summa Scientiae_</a>, dedicado a fortalecer la comprensión pública de la ciencia como práctica social y herramienta para tomar decisiones informadas."
+      ],
+      "author_signature": "Luis Diego Guillén",
+      "author_portrait_label": "Retrato de Luis Diego Guillén",
+      "author_articles_cta": "Leer sus artículos",
+      "author_publications_cta": "Ver publicaciones",
+      "summa_eyebrow": "El proyecto",
+      "summa_title": "Summa _Scientiae_",
+      "summa_intro": "Un proyecto de divulgación y alfabetización científica dirigido a fortalecer la comprensión pública de la ciencia como forma de _conocimiento_, práctica social y herramienta para decidir mejor.",
+      "summa_areas": [
+        {
+          "title": "Biblioteca de la ciencia",
+          "desc": "Libros fundamentales para descubrir, comprender y disfrutar la ciencia"
+        },
+        {
+          "title": "Para comprender mejor la ciencia",
+          "desc": "Herramientas para desarrollar la curiosidad y el espíritu crítico"
+        },
+        {
+          "title": "Acceso abierto al conocimiento",
+          "desc": "Bibliotecas digitales y recursos abiertos para aprender e investigar"
+        },
+        {
+          "title": "La ciencia en imágenes y relatos",
+          "desc": "Documentales, películas y series para explorar la ciencia"
+        }
+      ],
+      "summa_resources_title": "Recursos y bibliotecas",
+      "footer_eyebrow": "Página oficial",
+      "footer_summary": "Pensar la ciencia para comprender el mundo. Psicología, ciencia cognitiva, divulgación y _pensamiento crítico_ para leer el mundo con mayor claridad.",
+      "footer_features": [
+        {
+          "label": "Obra publicada",
+          "to": "/publicaciones",
+          "icon": "book"
+        },
+        {
+          "label": "Conversaciones",
+          "to": "/podcasts",
+          "icon": "headphones"
+        },
+        {
+          "label": "Archivo multimedia",
+          "to": "/multimedia",
+          "icon": "play"
+        }
+      ],
+      "footer_columns": [
+        {
+          "title": "Explorar",
+          "links": [
+            {
+              "label": "Artículos",
+              "to": "/articulos"
+            },
+            {
+              "label": "Publicaciones",
+              "to": "/publicaciones"
+            },
+            {
+              "label": "Podcasts",
+              "to": "/podcasts"
+            },
+            {
+              "label": "Multimedia",
+              "to": "/multimedia"
+            },
+            {
+              "label": "Reseñas",
+              "to": "/resenas"
+            }
+          ]
+        },
+        {
+          "title": "Proyecto",
+          "links": [
+            {
+              "label": "Summa Scientiae",
+              "to": "/summa"
+            },
+            {
+              "label": "El autor",
+              "to": "/autor"
+            },
+            {
+              "label": "Contáctenos",
+              "to": "/contacto"
+            },
+            {
+              "label": "Suscríbase",
+              "to": "/suscribase"
+            }
+          ]
+        },
+        {
+          "title": "El sitio",
+          "links": [
+            {
+              "label": "Mapa del sitio",
+              "to": "/mapa"
+            },
+            {
+              "label": "Política del sitio",
+              "to": "/politica"
+            },
+            {
+              "label": "Privacidad",
+              "to": "/politica"
+            },
+            {
+              "label": "Participación",
+              "to": "/politica"
+            }
+          ]
+        }
+      ],
+      "footer_subscribe_label": "Suscríbase",
+      "footer_email_label": "Escribir",
+      "footer_legal": "<strong>Licencia de contenido:</strong> <a href=\"https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es\" target=\"_blank\" rel=\"noopener\">Creative Commons Atribución- No comercial- No derivada- 4.0 International</a> (<strong>CC BY-NC-ND 4.0</strong>). Este material puede ser compartido únicamente con fines educativos, académicos y de investigación no comerciales, respetando su integridad y citando al autor. La presente página es un proyecto educativo independiente sin financiamiento externo ni compromisos comerciales. No se autoriza su uso para divulgación pseudocientífica o fuera de contexto.",
+      "contact_eyebrow": "Conversemos",
+      "contact_title": "Contáctenos",
+      "contact_intro": "¿Le apasionan la ciencia, el pensamiento crítico y la divulgación del conocimiento tanto como a nosotros?<br /><br />Este espacio ha sido creado para el intercambio respetuoso de las ideas. Le invitamos a formar parte de esta comunidad de aprendizaje y conversación científica con sus preguntas, aportes y sugerencias.",
+      "contact_policy": "No se permiten ataques personales, hostigamiento, lenguaje discriminatorio, desinformación maliciosa ni spam. Cuidamos el intercambio.",
+      "policy_license": "<h2>Licencia de contenido</h2>\n<p>Todo el contenido se publica bajo licencia <strong>Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)</strong>. Queda prohibido el uso comercial, la modificación y la divulgación pseudocientífica o descontextualizada del material.</p>",
+      "policy_participation": "<h2>Política de participación y convivencia</h2>\n<p><em>Última actualización: 26 de mayo de 2026.</em></p>\n<p>Este sitio constituye un espacio de divulgación científica, reflexión crítica, creación narrativa y alfabetización cultural orientado al intercambio respetuoso de ideas en pro de la ciencia como vehículo para el bienestar de la gran familia humana.</p>\n<p>En virtud de ello, la participación de las personas lectoras es bienvenida y forma parte integral de la vocación educativa y conversacional de este proyecto. Por lo anterior, se espera de toda persona participante una conducta basada en la cortesía, la buena fe argumentativa y el respeto hacia las demás personas, tanto usuarias como autoras y colaboradoras.</p>\n<h3>1. Principios de participación</h3>\n<p>El diálogo crítico, el desacuerdo respetuoso y razonado así como el libre intercambio de perspectivas son bienvenidos y considerados parte esencial de una cultura democrática sustentada en el pensamiento científico. Sin embargo, no debe pasarse por alto que la libertad de expresión y participación no ampara conductas destinadas a degradar, hostigar, amenazar o sabotear el diálogo.</p>\n<p>La crítica fundamentada a ideas, teorías o contenidos publicados es legítima y será bienvenida; las agresiones y descalificaciones dirigidas contra las personas no lo serán. Por lo anterior, no se admitirán intervenciones que incluyan:</p>\n<ul>\n<li>Insultos, ataques personales o descalificaciones.</li>\n<li>Burlas degradantes, provocaciones hostiles o ridiculización sistemática de otras personas participantes.</li>\n<li>Acoso, hostigamiento o intimidación.</li>\n<li>Lenguaje deshumanizante, discriminatorio o humillante.</li>\n<li>Difusión intencionalmente engañosa de pseudociencia o desinformación presentada de mala fe.</li>\n<li>Tergiversación intencional de argumentos ajenos.</li>\n<li>Mensajes provocativos reiterados de contenido disruptivo, agresivo o fuera de contexto.</li>\n<li>Intentos deliberados de deteriorar el ambiente de conversación o impedir el intercambio constructivo.</li>\n<li>Spam, publicidad no autorizada o promociones ajenas al propósito educativo y divulgativo del presente sitio.</li>\n</ul>\n<h3>2. Naturaleza del contenido</h3>\n<p>Los contenidos publicados en este sitio incluyen artículos de divulgación científica, materiales educativos, podcasts, narrativa, ensayos, multimedia y otros recursos intelectuales y culturales a tono con la promoción del pensamiento crítico, el análisis racional y la alfabetización.</p>\n<p>La existencia de espacios de discusión en el presente proyecto no implica que todas las opiniones posean el mismo respaldo empírico, metodológico o académico.</p>\n<h3>3. Moderación</h3>\n<p>La administración del sitio se reserva el derecho de moderar, editar o eliminar comentarios que:</p>\n<ul>\n<li>Incumplan las normas indicadas en la presente Política.</li>\n<li>Afecten negativamente la calidad del intercambio de ideas.</li>\n</ul>\n<p>En casos de infracción reiterada tras apercibimiento o de conducta disruptiva grave, podrá restringirse temporal o permanente la participación de determinadas personas usuarias.</p>\n<h3>4. Espíritu de la comunidad</h3>\n<p>Este proyecto aspira a construir una comunidad basada en la curiosidad intelectual, el aprendizaje mutuo, la conversación reflexiva y el más alto respeto a la dignidad de las personas y los derechos humanos.</p>\n<p>Se invita por ello a las personas participantes a contribuir con preguntas, argumentos, observaciones, aportes y perspectivas que enriquezcan el diálogo colectivo y fortalezcan la construcción del conocimiento científico como lo que siempre ha sido y será: una empresa humana, crítica, democrática y profundamente colaborativa.</p>",
+      "policy_privacy": "<h2>Política de privacidad y protección de datos</h2>\n<p><em>Última actualización: 26 de mayo de 2026.</em></p>\n<p>Gracias por visitar este sitio web. En www.luisdiegoguillen.com nos apasionan la ciencia, el pensamiento crítico, la alfabetización científica y la transparencia. Por ello, la protección de sus datos personales constituye un compromiso fundamental de este proyecto.</p>\n<p>La presente Política de privacidad y protección de datos explica cómo recopilamos, utilizamos, almacenamos y protegemos la información que usted facilita mediante formularios de contacto, suscripción y otros espacios de interacción disponibles en este sitio.</p>\n<h3>1. Responsable del tratamiento de los datos</h3>\n<ul>\n<li><strong>Sitio web:</strong> www.luisdiegoguillen.com</li>\n<li><strong>Titular responsable:</strong> M.Sc. Luis Diego Guillén Martínez</li>\n<li><strong>Correo de contacto:</strong> info@luisdiegoguillen.com</li>\n</ul>\n<h3>2. Principios generales</h3>\n<p>El tratamiento de los datos personales se realiza conforme a los principios de:</p>\n<ul>\n<li>Legalidad.</li>\n<li>Transparencia.</li>\n<li>Minimización de datos.</li>\n<li>Confidencialidad.</li>\n<li>Seguridad.</li>\n<li>Uso responsable y proporcional de la información.</li>\n</ul>\n<h3>3. Fundamentación legal</h3>\n<p>La presente Política se inspira en estándares internacionales de protección de datos personales, incluyendo el Reglamento General de Protección de Datos de la Unión Europea (GDPR), así como en la legislación vigente de la República de Costa Rica.</p>\n<h3>4. Datos personales que recopilamos</h3>\n<p>Únicamente se recopila la información mínima necesaria para interactuar con las personas usuarias y brindar los servicios y contenidos propios de este proyecto. Dependiendo de la interacción realizada, podremos recopilar:</p>\n<ul>\n<li><strong>Datos de identificación:</strong> nombre y seudónimo utilizado por la persona participante.</li>\n<li><strong>Datos de contacto:</strong> dirección de correo electrónico proporcionada voluntariamente.</li>\n<li><strong>Datos técnicos y de navegación:</strong> dirección IP, cookies técnicas, información básica del navegador y del dispositivo utilizado, y datos analíticos anonimizados utilizados exclusivamente para comprender el alcance y recepción de los contenidos publicados.</li>\n</ul>\n<p>No recopilamos deliberadamente datos sensibles innecesarios ni información ajena a los fines legítimos de este sitio.</p>\n<h3>5. Finalidad del tratamiento de los datos</h3>\n<p>Los datos personales aportados serán utilizados única y exclusivamente para:</p>\n<ul>\n<li><strong>Responder consultas y comentarios:</strong> procesar y responder preguntas, observaciones, sugerencias o reportes enviados voluntariamente.</li>\n<li><strong>Enviar boletines y contenidos:</strong> compartir artículos, novedades, materiales educativos, recursos de divulgación científica y publicaciones relacionadas con los temas de interés del proyecto, únicamente cuando la persona usuaria haya otorgado su consentimiento expreso mediante suscripción voluntaria.</li>\n<li><strong>Seguridad y funcionamiento técnico:</strong> prevenir usos indebidos de la plataforma, detectar actividad maliciosa, filtrar correo no deseado y mantener la seguridad general del sitio web.</li>\n<li><strong>Estadísticas generales de uso:</strong> comprender de manera no invasiva cuáles contenidos resultan más consultados o útiles para las personas usuarias, con fines exclusivamente editoriales y de mejora del proyecto.</li>\n</ul>\n<p>Los datos personales no serán vendidos, alquilados ni comercializados bajo ninguna circunstancia.</p>\n<h3>6. Fundamento legal y consentimiento</h3>\n<p>La presente Política se fundamenta en:</p>\n<ul>\n<li>La Ley N.° 8968 de Protección de la Persona frente al Tratamiento de sus Datos Personales de la República de Costa Rica.</li>\n<li>Su reglamentación vigente.</li>\n<li>Principios internacionales de protección de datos inspirados en el Reglamento General de Protección de Datos de la Unión Europea (GDPR).</li>\n</ul>\n<p>El tratamiento de datos personales se realiza bajo el consentimiento libre, informado y explícito de la persona usuaria. Al utilizar formularios, casillas de suscripción o mecanismos de contacto de este sitio, usted declara conocer y aceptar los términos de esta Política. El consentimiento podrá retirarse en cualquier momento.</p>\n<h3>7. Conservación de los datos</h3>\n<ul>\n<li><strong>Datos de consultas y contacto:</strong> se conservarán únicamente durante el tiempo razonablemente necesario para atenderlas adecuadamente.</li>\n<li><strong>Datos de personas suscriptoras:</strong> se conservarán mientras la persona usuaria permanezca inscrita voluntariamente en la lista de distribución o hasta que solicite su eliminación.</li>\n</ul>\n<h3>8. Compartición de datos con terceros</h3>\n<p>No vendemos, alquilamos ni cedemos datos personales a terceras personas o entidades con fines comerciales o publicitarios. No obstante, el sitio puede utilizar herramientas tecnológicas de terceros indispensables para su funcionamiento, tales como:</p>\n<ul>\n<li>Servicios de alojamiento web.</li>\n<li>Herramientas de análisis estadístico.</li>\n<li>Servicios de correo electrónico y boletines.</li>\n<li>Sistemas de seguridad y protección contra spam.</li>\n</ul>\n<p>Estas herramientas operan bajo sus propias políticas de privacidad y estándares de protección de datos.</p>\n<h3>9. Derechos de las personas usuarias</h3>\n<p>Toda persona usuaria tiene derecho a ejercer control sobre sus datos personales. En virtud de lo anterior, cuando lo estime pertinente podrá:</p>\n<ul>\n<li><strong>Acceso:</strong> conocer qué información personal conserva este sitio sobre usted.</li>\n<li><strong>Rectificación:</strong> solicitar la corrección o actualización de información inexacta o desactualizada.</li>\n<li><strong>Cancelación y eliminación:</strong> solicitar la eliminación de sus datos personales cuando así lo considere pertinente.</li>\n<li><strong>Oposición o retiro del consentimiento:</strong> retirar su consentimiento o darse de baja de comunicaciones electrónicas de forma inmediata. A tal fin, todos los boletines enviados incluyen un mecanismo sencillo de desinscripción.</li>\n</ul>\n<p>Para ejercer cualquiera de estos derechos, puede enviar un mensaje indicando en el asunto \"Derechos de privacidad\" a: <a href=\"mailto:info@luisdiegoguillen.com\">info@luisdiegoguillen.com</a>. Las solicitudes razonables serán atendidas a la brevedad posible y conforme a las capacidades técnicas y obligaciones legales aplicables.</p>\n<h3>10. Cookies y tecnologías similares</h3>\n<p>Este sitio puede utilizar cookies o tecnologías equivalentes con fines técnicos, estadísticos y funcionales. Las cookies empleadas no tienen como finalidad la vigilancia invasiva, la comercialización de perfiles personales ni el rastreo abusivo de la actividad de las personas usuarias. Como persona usuaria, usted podrá en todo momento modificar o bloquear el uso de cookies desde la configuración de su navegador.</p>\n<h3>11. Seguridad de la información</h3>\n<p>El presente sitio adopta medidas razonables de seguridad técnica y administrativa para proteger la información contra accesos no autorizados, alteraciones indebidas, pérdida o uso abusivo. Sin embargo, ningún sistema digital puede garantizar seguridad absoluta.</p>\n<h3>12. Participación pública y comentarios</h3>\n<p>Los espacios de comentarios y participación disponibles en este sitio poseen naturaleza pública. Se recomienda no compartir información personal sensible dentro de dichos espacios. La participación en la plataforma se encuentra regulada además por las normas de convivencia y participación comunitaria establecidas por este proyecto en su política de Participación y convivencia.</p>\n<h3>13. Cambios en la presente Política</h3>\n<p>Nos reservamos el derecho de modificar o actualizar la presente Política para adaptarla a cambios legales, normativos, tecnológicos o editoriales. Cualquier modificación sustancial será publicada oportunamente en esta misma página junto con su correspondiente fecha de actualización.</p>\n<h3>14. Contacto</h3>\n<p>Para consultas relacionadas con privacidad, protección de datos o ejercicio de derechos vinculados a información personal, puede escribir a <a href=\"mailto:info@luisdiegoguillen.com\">info@luisdiegoguillen.com</a>.</p>",
+      "social_facebook": "https://www.facebook.com/luisdiego.guillen",
+      "social_instagram": "https://www.instagram.com/luisdiegoguillen/",
+      "social_spotify": "",
+      "social_youtube": "",
+      "social_x": "https://x.com/LuisDGuillen",
+      "social_linkedin": "https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/"
+    }
+  },
+  "publications": [
+    {
+      "slug": "la-alquimia-de-la-bestia",
+      "title": "La alquimia de la Bestia",
+      "cover": "/images/la-alquimia-de-la-bestia.webp",
+      "meta": {
+        "cat": "novelas",
+        "genre": "Novela",
+        "publisher": "Uruk Editores",
+        "awards": "Premio Nacional de Literatura Aquileo J. Echeverría 2016, categoría Novela | https://www.facebook.com/mcj.cr/photos/premio-nacional-de-literatura-aquileo-j-echeverr%C3%ADa-novela-2016-al-libro-la-alqui/1533659829985727/; Premio Academia Costarricense de la Lengua 2017, categoría Creación Literaria | https://www.asale.org/noticia/premios-academia-costarricense-de-la-lengua",
+        "backcover": "A la espera de su ejecución en una celda de la fortaleza de El Morro en La Habana, Cuba, un mercenario naval hispano costarricense narra a sus verdugos las horribles atrocidades de las cuales fue autor y testigo durante la sangrienta revuelta indígena en las montañas del sur de Costa Rica a inicios del siglo XVIII. Por medio de sus palabras, asistimos al cruel y descarnado testimonio de un lóbrego encantador de serpientes que hechiza maligno a su audiencia, guiándola desde una infancia oscura y la artera huida de la tierra natal hasta su cruento retorno para convertirse en alma de la expedición de castigo. Designio que lo llevará por los tortuosos senderos del reino de Ará a través de la locura, las llamas y la enajenación, hasta consumar en la bruma olvidada de las cordilleras paganas de Talamanca, su “blasfema conversión en lo Absoluto”.",
+        "review": "«La alquimia de la Bestia es un relato insólito, minuciosamente desarrollado, en el cual convergen recursos de órdenes muy diferentes, desde la novela histórica hasta el realismo.» — Periódico La Nación, Costa Rica, 09 de abril de 2017",
+        "buy_url": "https://urukeditores.com/libros/la-alquimia-de-la-bestia/"
+      }
+    },
+    {
+      "slug": "el-nectar-de-las-tinieblas",
+      "title": "El néctar de las tinieblas",
+      "cover": "/images/el-nectar-de-las-tinieblas.webp",
+      "meta": {
+        "cat": "novelas",
+        "genre": "Novela",
+        "publisher": "Uruk Editores",
+        "backcover": "Corre el año 1979. En el infierno de Guinea Ecuatorial, la dictadura afrofascista teñida en sangre y magia negra de Francisco Macías Nguema Biyogo agoniza con ferocidad. Sabe por boca de los espíritus en el murmullo de la noche que ha aparecido una criatura prodigiosa, hombre y mujer a partes iguales, capaz de subvertir todo lo creado. Sediento de su poder, el Caudillo no dudará en pulverizar cada pueblo y cada aldea de la martirizada nación, hasta hacerse con el temible portento y ponerlo a sus pies, ansioso por profanarle con el sortilegio maldito: «¡Tú serás mi guardián y mi maestro! ¡Contigo ya no necesitaré de embrujos ni de máscaras!».",
+        "review": "«La nueva novela de Luis Diego Guillén, El néctar de las tinieblas, revisa un capítulo de la historia donde la violencia adquiere dimensiones que sobrepasan el sueño de la razón.» — Semanario Universidad, Costa Rica, 08 de octubre de 2025",
+        "buy_url": "https://urukeditores.com/libros/el-nectar-de-las-tinieblas/"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "title": "El néctar de las tinieblas: política gore",
+      "date": "2025-10-08",
+      "meta": {
+        "source": "Semanario Universidad, Costa Rica",
+        "date_label": "08 de octubre de 2025",
+        "about": "El néctar de las tinieblas",
+        "url": "https://semanariouniversidad.com/suplementos/el-nectar-de-las-tinieblas-politica-gore/",
+        "by": "Bernabé Berrocal",
+        "excerpt": "¿Es la violencia fracaso del pensamiento, consecuencia de un salvajismo inherente? El néctar de las tinieblas hurga en lo inhumano (mediante la vejación de la corporeidad de sus personajes, precio por ser o pensar diferente) y reflexiona sobre el asidero metafísico que sustenta los genocidios de nuestros tiempos, confluencia entre fantasía y política o artilugio para la manipulación y desdeñar la existencia del otro, recordatorio de lo que el historiador camerunés Achille Mbembe denominó necropolítica: la marginación étnica y cultural para decidir quiénes deben morir.",
+        "pub_slug": "el-nectar-de-las-tinieblas"
+      }
+    },
+    {
+      "title": "Reseña de La alquimia de la Bestia",
+      "date": "2024-07-31",
+      "meta": {
+        "source": "Revista Ístmica, Universidad Nacional de Costa Rica, número 34",
+        "date_label": "31 de julio de 2024",
+        "about": "La alquimia de la Bestia",
+        "url": "https://www.revistas.una.ac.cr/index.php/istmica/article/view/20077/30902",
+        "by": "Emilio Vargas Mena",
+        "excerpt": "La alquimia de la Bestia, desde la actual perspectiva del contrapoder indígena y su saber insurrecto, puede leerse como una crítica al poder disciplinario y su saber dominante, no solo de gran valor literario, sino también histórico, pues pone en evidencia, con profundidad y dramatismo, la violencia y discriminación tanto patriarcal como racista contra los pueblos indígenas en Costa Rica, en un período álgido de su complicada historia política; violencia y discriminación que se siguen proyectando hasta hoy, incluso con asesinatos impunes de líderes indígenas en el estado republicano del siglo XXI.",
+        "pub_slug": "la-alquimia-de-la-bestia"
+      }
+    },
+    {
+      "title": "La alquimia de la Bestia: un relato insólito",
+      "date": "2017-04-09",
+      "meta": {
+        "source": "Periódico La Nación, Costa Rica",
+        "date_label": "09 de abril de 2017",
+        "about": "La alquimia de la Bestia",
+        "url": "https://www.nacion.com/viva/cultura/resena-de-la-alquimia-de-la-bestia-un-relato-insolito/ND357BRRKBEXPN7WPO6Q5YHXHY/story/",
+        "by": "Rafael Ángel Herra",
+        "excerpt": "Llegados a este punto podemos inventar una clave: La alquimia de la Bestia es un relato insólito, minuciosamente desarrollado, en el cual convergen recursos de órdenes muy diferentes, desde la novela histórica hasta el realismo, que subvierte la normalidad del comportamiento humano en la figura del protagonista, pasando por esbozos psicológicos y mágicos.",
+        "pub_slug": "la-alquimia-de-la-bestia"
+      }
+    }
+  ]
+}

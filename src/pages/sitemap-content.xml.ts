@@ -31,12 +31,12 @@ export const GET: APIRoute = async ({ site }) => {
   ])
 
   const entries = [
-    ...articles.map((a) => urlEntry(origin, `/articulos/${a.slug}`, a.date)),
+    ...articles.map((a) => urlEntry(origin, `/articulos/${a.slug}`, a.modified ?? a.date)),
     ...publications.map((p) => urlEntry(origin, `/publicaciones/${p.slug}`)),
     ...podcasts.map((p) => urlEntry(origin, `/podcasts/${p.slug}`, p.date)),
     ...multimedia.map((m) => urlEntry(origin, `/multimedia/${m.slug}`, m.date)),
     ...SUMMA_CATEGORIES.map((c) => urlEntry(origin, `/summa/${c.slug}`)),
-    ...withSummaCategory(summaEntries).map((s) => urlEntry(origin, `/summa/${s.cat.slug}/${s.slug}`, s.date)),
+    ...withSummaCategory(summaEntries).map((s) => urlEntry(origin, `/summa/${s.cat.slug}/${s.slug}`, s.modified ?? s.date)),
   ]
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`

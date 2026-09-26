@@ -21,10 +21,17 @@ export const SITE = {
   // porque ata la entidad a algo equivocado. Se retiraron dos que fallaban:
   // un perfil de LinkedIn que devuelve 404 y la portada https://www.tec.ac.cr,
   // que no es un perfil suyo sino la institución (ahora va en `worksFor`).
+  // Goodreads se añadió el 2026-09-24: su página de autor lista «La alquimia
+  // de la Bestia». X, Instagram y LinkedIn (los mismos de `SOCIAL`) los
+  // confirmó el cliente ese mismo día.
   sameAs: [
     'https://www.facebook.com/luisdiego.guillen',
+    'https://x.com/LuisDGuillen',
+    'https://www.instagram.com/luisdiegoguillen/',
+    'https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/',
     'https://urukeditores.com/autores/luis-diego-guillen/',
     'https://www.tec.ac.cr/luis-diego-guillen-martinez',
+    'https://www.goodreads.com/author/show/17162501.Luis_Diego_Guillen',
   ],
   // Empleador declarado por su perfil institucional del TEC (Departamento de
   // Orientación y Psicología, Centro Académico de Alajuela).
@@ -41,29 +48,22 @@ export const SITE = {
   knowsAbout: ['Psicología', 'Ciencia cognitiva', 'Divulgación científica', 'Alfabetización crítica', 'Pensamiento crítico'],
 }
 
-// Portadas de obras reales del autor: activos permanentes del sitio, no
-// contenido gestionado por el CMS (ver docs/superpowers/specs/2026-08-06-
-// imagenes-autor-obras-design.md). Se resuelven por slug, con prioridad sobre
-// `Publication.cover`, para que se vean igual sin importar VITE_CMS
-// (mdx o wordpress) — el adaptador WordPress no tiene campo ACF de imagen
-// para portadas.
-export const PERMANENT_COVERS: Record<string, string> = {
-  'el-nectar-de-las-tinieblas': '/images/el-nectar-de-las-tinieblas.webp',
-  'la-alquimia-de-la-bestia': '/images/la-alquimia-de-la-bestia.webp',
-}
-
-// Slugs de las mismas obras permanentes, para garantizar que la publicación
-// completa (no solo la portada) se muestre desde el código aunque el CMS
-// activo (WordPress) no tenga esas entradas o esté inalcanzable.
-export const PERMANENT_PUBLICATION_SLUGS = Object.keys(PERMANENT_COVERS)
+// Obras reales del autor (p7/p8 en src/data/publications, con su `cover` en el
+// frontmatter) y reseñas reales de `REVIEWS`. WordPress es la fuente: estas
+// copias solo respaldan al sitio cuando la API de WordPress no responde (ver
+// src/cms/index.ts). La portada en WordPress es la imagen destacada.
+export const PERMANENT_PUBLICATION_SLUGS = ['el-nectar-de-las-tinieblas', 'la-alquimia-de-la-bestia']
 
 // Redes del bloque "Síganos" del pie. Misma regla que `sameAs`: solo URLs
 // verificadas a mano, y una red sin URL no se muestra (mejor ausente que un
 // enlace roto o a un homónimo). Pendiente de confirmar con el cliente el
-// perfil de Spotify; basta con completar `url` para que aparezca. `id` es
-// también el nombre del ícono en Icon.astro.
+// perfil de Spotify. Con WordPress, el cliente edita las URL en «Ajustes del
+// sitio → Redes sociales» (campos `social_<id>`); estas son las de origen.
+// `id` es también el nombre del ícono en Icon.astro.
 export const SOCIAL: { id: string; label: string; url: string }[] = [
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/LDiegoGuillen' },
+  // Confirmado por el cliente el 2026-09-24 (antes apuntaba a /LDiegoGuillen,
+  // que no es su perfil). Es el mismo de `SITE.sameAs`.
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/luisdiego.guillen' },
   { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/luisdiegoguillen/' },
   { id: 'spotify', label: 'Spotify', url: '' },
   { id: 'youtube', label: 'YouTube', url: '' },

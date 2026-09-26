@@ -5,6 +5,8 @@ export interface WordPressRenderedField {
 export interface WordPressFeaturedMedia {
   source_url?: string
   alt_text?: string
+  // WordPress genera tamaños derivados solo si el original es mayor que ellos.
+  media_details?: { sizes?: { medium_large?: { source_url?: string } } }
 }
 
 export interface WordPressEmbedded {
@@ -15,6 +17,7 @@ export interface WordPressPost<TAcf = Record<string, unknown>> {
   id: number
   slug: string
   date: string
+  modified?: string
   title?: WordPressRenderedField
   excerpt?: WordPressRenderedField
   content?: WordPressRenderedField
@@ -36,6 +39,7 @@ export interface WordPressPublicationAcf {
   genre?: string
   year?: string | number
   pages?: number | string
+  isbn?: string
   publisher?: string
   awards?: string
   backcover?: string
@@ -109,6 +113,13 @@ export interface WordPressSiteContentAcf {
   email?: string
   license?: string
   nav_items?: WordPressSiteNavItem[]
+  // URL completa de cada red; vacío = la red no se muestra en el pie.
+  social_facebook?: string
+  social_instagram?: string
+  social_spotify?: string
+  social_youtube?: string
+  social_x?: string
+  social_linkedin?: string
   home_hero_eyebrow?: string
   home_hero_title?: string
   home_hero_lead?: string
@@ -132,6 +143,8 @@ export interface WordPressSiteContentAcf {
   author_intro?: string[]
   author_stats?: WordPressSiteStatItem[]
   author_signature?: string
+  // URL de la imagen; el mu-plugin convierte el ID de adjunto a URL.
+  author_portrait?: string
   author_portrait_label?: string
   author_articles_cta?: string
   author_publications_cta?: string

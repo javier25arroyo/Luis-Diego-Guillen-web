@@ -74,10 +74,15 @@ export class WordPressAdapter implements ContentRepository {
     return this.getSingle<WordPressPost<WordPressArticleAcf>, Article>('articulo', slug, mapWordPressArticle)
   }
 
+  // Publicaciones y reseñas son "estrictas": si WordPress no responde LANZAN en
+  // vez de devolver vacío, para que el repositorio (src/cms/index.ts) distinga
+  // "WP caído" (usa el respaldo del código) de "WP sin esa entrada" (no la
+  // resucita). El resto de tipos sigue degradando a vacío.
   async getPublications(cat?: PubCategory): Promise<Publication[]> {
     const publications = await this.getCollection<WordPressPost<WordPressPublicationAcf>, Publication>(
       'publicacion',
       mapWordPressPublication,
+      { strict: true },
     )
     return cat ? publications.filter((publication) => publication.cat === cat) : publications
   }
@@ -87,6 +92,7 @@ export class WordPressAdapter implements ContentRepository {
       'publicacion',
       slug,
       mapWordPressPublication,
+      { strict: true },
     )
   }
 
@@ -107,7 +113,7 @@ export class WordPressAdapter implements ContentRepository {
   }
 
   async getReviews(): Promise<Review[]> {
-    return this.getCollection<WordPressPost<WordPressReviewAcf>, Review>('resena', mapWordPressReview)
+    return this.getCollection<WordPressPost<WordPressReviewAcf>, Review>('resena', mapWordPressReview, { strict: true })
   }
 
   async getSummaEntries(): Promise<SummaEntry[]> {
@@ -118,13 +124,21 @@ export class WordPressAdapter implements ContentRepository {
     return this.getSingle<WordPressPost<WordPressArticleAcf>, SummaEntry>('summa', slug, mapWordPressArticle)
   }
 
-  private async getCollection<TPost, TResult>(postType: string, mapper: Mapper<TPost, TResult>): Promise<TResult[]> {
-    if (!this.baseUrl) return []
+  private async getCollection<TPost, TResult>(
+    postType: string,
+    mapper: Mapper<TPost, TResult>,
+    { strict = false } = {},
+  ): Promise<TResult[]> {
+    if (!this.baseUrl) {
+      if (strict) throw new Error('VITE_WORDPRESS_API_URL sin configurar')
+      return []
+    }
 
     try {
       const posts = await this.request<TPost[]>(`${postType}?_embed=1&per_page=${DEFAULT_PER_PAGE}`)
       return posts.map(mapper)
     } catch (error) {
+      if (strict) throw error
       console.error(`[WordPressAdapter] Fallo al listar "${postType}" desde ${this.baseUrl}:`, error)
       return []
     }
@@ -134,8 +148,12 @@ export class WordPressAdapter implements ContentRepository {
     postType: string,
     slug: string,
     mapper: Mapper<TPost, TResult>,
+    { strict = false } = {},
   ): Promise<TResult | null> {
-    if (!this.baseUrl) return null
+    if (!this.baseUrl) {
+      if (strict) throw new Error('VITE_WORDPRESS_API_URL sin configurar')
+      return null
+    }
 
     try {
       const posts = await this.request<TPost[]>(
@@ -143,6 +161,7 @@ export class WordPressAdapter implements ContentRepository {
       )
       return posts[0] ? mapper(posts[0]) : null
     } catch (error) {
+      if (strict) throw error
       console.error(`[WordPressAdapter] Fallo al buscar "${postType}" con slug "${slug}" desde ${this.baseUrl}:`, error)
       return null
     }

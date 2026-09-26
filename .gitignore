@@ -20,7 +20,7 @@
 # Astro build cache & Cloudflare output
 /.astro/
 /.wrangler/
-# Igual que arriba, pero para Workers aparte en subdirectorios (cron-warmup/).
+# Igual que arriba, pero en cualquier subdirectorio donde se ejecute wrangler.
 .wrangler/
 .dev.vars
 .dev.vars.*

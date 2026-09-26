@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets'
 import Eyebrow from './Eyebrow.astro'
 import PH from './PH.astro'
+import ContentImage from './ContentImage.astro'
 import { repository } from '../cms'
 import { withBase } from '../lib/base'
 import { emphasize } from '../lib/emphasis'
@@ -15,6 +16,10 @@ const portrait = localImage(site.author.portrait)
   {portrait ? (
     <div class="shrink-0 rounded-token overflow-hidden" style="width:92px;aspect-ratio:1/1">
       <Image src={portrait} alt={site.author.portraitLabel} loading="lazy" width={400} height={400} class="w-full h-full object-cover" />
+    </div>
+  ) : site.author.portrait ? (
+    <div class="shrink-0 rounded-token overflow-hidden" style="width:92px">
+      <ContentImage src={site.author.portrait} ratio="1/1" sizes="92px" alt={site.author.portraitLabel} />
     </div>
   ) : (
     <PH label={site.author.portraitLabel} ratio="1/1" class="shrink-0" style="width:92px" />

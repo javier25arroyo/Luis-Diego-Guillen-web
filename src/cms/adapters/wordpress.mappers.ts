@@ -140,6 +140,13 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
     email: acf.email?.trim() || DEFAULT_SITE_CONTENT.email,
     license: acf.license?.trim() || DEFAULT_SITE_CONTENT.license,
     nav: mapList(acf.nav_items, mapNavItem, DEFAULT_SITE_CONTENT.nav),
+    // A diferencia del resto de campos, un valor vacío en WordPress OCULTA la red
+    // (no restaura la del código): es la forma de quitar una red del pie. Solo
+    // una clave ausente (WordPress sin el campo) usa la del código.
+    social: DEFAULT_SITE_CONTENT.social.map((network) => {
+      const value = (acf as Record<string, unknown>)[`social_${network.id}`]
+      return typeof value === 'string' ? { ...network, url: value.trim() } : network
+    }),
     home: {
       ...DEFAULT_SITE_CONTENT.home,
       heroEyebrow: acf.home_hero_eyebrow?.trim() || DEFAULT_SITE_CONTENT.home.heroEyebrow,
@@ -168,6 +175,7 @@ export function mapWordPressSiteContent(post: WordPressPost<WordPressSiteContent
       intro: acf.author_intro?.filter(Boolean) || DEFAULT_SITE_CONTENT.author.intro,
       stats: mapList(acf.author_stats, mapStatItem, DEFAULT_SITE_CONTENT.author.stats),
       signatureLabel: acf.author_signature?.trim() || DEFAULT_SITE_CONTENT.author.signatureLabel,
+      portrait: acf.author_portrait?.trim() || DEFAULT_SITE_CONTENT.author.portrait,
       portraitLabel: acf.author_portrait_label?.trim() || DEFAULT_SITE_CONTENT.author.portraitLabel,
       articlesCta: acf.author_articles_cta?.trim() || DEFAULT_SITE_CONTENT.author.articlesCta,
       publicationsCta: acf.author_publications_cta?.trim() || DEFAULT_SITE_CONTENT.author.publicationsCta,
@@ -217,7 +225,16 @@ export function mapWordPressArticle(post: WordPressPost<WordPressArticleAcf>): A
     excerpt: rendered(post.excerpt),
     tags: tagList(post.acf?.tags),
     body: renderedHtml(post.content),
+    image: featuredImage(post),
+    modified: optionalString(dateOnly(post.modified)),
   }
+}
+
+// Portada = imagen destacada de la publicación. Se prefiere `medium_large`
+// (768 px) al original: WordPress la genera solo si el original es mayor.
+function featuredImage(post: Pick<WordPressPost, '_embedded'>): string | undefined {
+  const media = post._embedded?.['wp:featuredmedia']?.[0]
+  return optionalString(media?.media_details?.sizes?.medium_large?.source_url ?? media?.source_url)
 }
 
 export function mapWordPressPublication(post: WordPressPost<WordPressPublicationAcf>): Publication {
@@ -229,11 +246,13 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     genre: stripHtml(post.acf?.genre),
     year: stringValue(post.acf?.year),
     pages: numberValue(post.acf?.pages),
+    isbn: optionalString(post.acf?.isbn),
     publisher: stripHtml(post.acf?.publisher),
     awards: optionalString(stripHtml(post.acf?.awards)),
     backcover: stripHtml(post.acf?.backcover),
     review: optionalString(stripHtml(post.acf?.review)),
     buyUrl: optionalString(post.acf?.buy_url),
+    cover: featuredImage(post),
   }
 }
 
@@ -248,6 +267,7 @@ export function mapWordPressMediaItem(post: WordPressPost<WordPressMediaAcf>): P
     plays: numberValue(post.acf?.plays),
     excerpt: post.acf?.excerpt ? stripHtml(post.acf.excerpt) : rendered(post.excerpt),
     body: renderedHtml(post.content),
+    image: featuredImage(post),
   }
 }
 

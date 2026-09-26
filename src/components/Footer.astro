@@ -3,7 +3,6 @@ import Icon from './Icon.astro'
 import Eyebrow from './Eyebrow.astro'
 import { emphasize } from '../lib/emphasis'
 import { withBase } from '../lib/base'
-import { SOCIAL } from '../data/constants'
 import type { SiteContent } from '../cms/site-content'
 
 interface Props {
@@ -11,7 +10,7 @@ interface Props {
 }
 
 const { site } = Astro.props
-const social = SOCIAL.filter((s) => s.url)
+const social = site.social.filter((s) => s.url)
 ---
 
 <footer class="site-footer">

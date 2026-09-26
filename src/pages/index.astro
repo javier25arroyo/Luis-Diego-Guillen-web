@@ -9,6 +9,7 @@ import Eyebrow from '../components/Eyebrow.astro'
 import Button from '../components/Button.astro'
 import Icon from '../components/Icon.astro'
 import PH from '../components/PH.astro'
+import ContentImage from '../components/ContentImage.astro'
 import SectionHead from '../components/SectionHead.astro'
 import ContentCard from '../components/ContentCard.astro'
 import BookCard from '../components/BookCard.astro'
@@ -87,6 +88,16 @@ const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href
                 class="absolute inset-0 w-full h-full object-cover"
               />
             </div>
+          ) : site.author.portrait ? (
+            <ContentImage
+              src={site.author.portrait}
+              ratio="3/4"
+              sizes="(min-width: 1024px) 480px, 100vw"
+              alt={site.home.heroImageLabel}
+              loading="eager"
+              fetchpriority="high"
+              class="rounded-token"
+            />
           ) : (
             <PH label={site.home.heroImageLabel} ratio="3/4" />
           )}

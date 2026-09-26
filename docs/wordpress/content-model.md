@@ -42,6 +42,8 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas del artículo |
 
+La **imagen destacada** (opcional) es la que se ve al compartir el artículo en redes y la que leen los buscadores.
+
 ### `publicacion`
 
 | Field name | Type | Required | Uso |
@@ -50,11 +52,16 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `genre` | Text | Sí | Género o subgénero |
 | `year` | Text | Sí | Año de publicación |
 | `pages` | Number | Sí | Número de páginas |
+| `isbn` | Text | No | ISBN de la edición. No se muestra en la ficha: solo va en los datos estructurados (`Book`) que leen los buscadores |
 | `publisher` | Text | Sí | Editorial |
 | `awards` | Text | No | Premios, separados por `;`. Enlace opcional tras ` \| `: `Premio X \| https://…` |
 | `backcover` | Textarea | Sí | Texto principal de la ficha |
 | `review` | Textarea | No | Cita o reseña breve |
 | `buy_url` | URL | No | Destino del botón "Obtener" bajo la portada; sin valor, el botón abre un correo al autor |
+
+La **portada** no es un campo ACF: es la **imagen destacada** de la publicación (vertical 2:3). El frontend usa el tamaño `medium_large` que genera WordPress, o el original si es más chico. Sin imagen destacada se muestra un marcador con el título.
+
+Año, páginas, ISBN y premios también alimentan los datos estructurados `Book` de la ficha: vacíos, simplemente no se declaran.
 
 Valores válidos de `cat`:
 
@@ -73,6 +80,8 @@ Valores válidos de `cat`:
 | `plays` | Number | No | Reproducciones |
 | `excerpt` | Textarea | Sí | Resumen breve |
 
+Un enlace de Spotify o YouTube pegado solo en un párrafo del contenido se muestra como reproductor.
+
 ### `multimedia`
 
 | Field name | Type | Required | Uso |
@@ -82,7 +91,8 @@ Valores válidos de `cat`:
 | `plays` | Number | No | Reproducciones |
 | `excerpt` | Textarea | Sí | Resumen breve |
 
-### `resena`
+Un enlace de YouTube pegado solo en un párrafo del contenido se muestra como reproductor, y la página se declara como video a los buscadores (con la imagen destacada como miniatura). Un enlace de Facebook queda como enlace: WordPress no lo incrusta.
+
 
 | Field name | Type | Required | Uso |
 | --- | --- | --- | --- |
@@ -103,8 +113,8 @@ Valores válidos de `cat`:
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas de la entrada |
 
-Título, slug, extracto y contenido usan los campos nativos de WordPress
-(mismo criterio que `articulo`).
+Título, slug, extracto, contenido e imagen destacada usan los campos nativos
+de WordPress (mismo criterio que `articulo`).
 
 La categoría define la URL: `/summa/<categoría>` lista sus entradas y
 `/summa/<categoría>/<slug>` es el detalle. Nombres, frases e imágenes de las 4
@@ -147,6 +157,7 @@ Estos campos alimentan la portada, el autor, Summa, el pie de página y el conta
 | `author_intro` | Repeater o textarea | No | Párrafos de presentación |
 | `author_stats` | Repeater | No | Estadísticas del autor |
 | `author_signature` | Text | No | Nombre bajo la firma |
+| `author_portrait` | Imagen | No | Retrato del autor (portada y `/autor`); sin valor, el sitio usa el retrato incluido en el código |
 | `author_portrait_label` | Text | No | Etiqueta del retrato |
 | `author_gallery_labels` | Repeater | No | Etiquetas de imágenes secundarias |
 | `author_articles_cta` | Text | No | Botón a artículos |
@@ -163,6 +174,7 @@ Estos campos alimentan la portada, el autor, Summa, el pie de página y el conta
 | `footer_subscribe_label` | Text | No | Botón de suscripción |
 | `footer_email_label` | Text | No | Botón de correo |
 | `footer_legal` | Textarea | No | Texto legal del pie (admite HTML: `<a>`, `<strong>`) |
+| `social_facebook`, `social_instagram`, `social_spotify`, `social_youtube`, `social_x`, `social_linkedin` | URL | No | Redes del bloque «Síganos» del pie. A diferencia del resto de campos, **vacío = la red no se muestra**; solo si WordPress no trae el campo se usa la URL del código (`SOCIAL` en `src/data/constants.ts`) |
 | `contact_eyebrow` | Text | No | Eyebrow de contacto |
 | `contact_title` | Text | No | Título de contacto |
 | `contact_intro` | Textarea | No | Introducción de contacto |
@@ -173,10 +185,19 @@ Estos campos alimentan la portada, el autor, Summa, el pie de página y el conta
 
 Los tres campos `policy_*` alimentan `src/pages/politica.astro` y se insertan como HTML (`set:html`), no con la convención `_texto_` de énfasis — admiten títulos, listas y negrita desde el editor. Contenido legal aprobado por el cliente: ver [concepto-sitio-web-mandamientos.md](../concepto-sitio-web-mandamientos.md) secciones 3 y 4 para el texto canónico.
 
+## Respaldo en el código
+
+WordPress manda. Las obras «El néctar de las tinieblas» y «La alquimia de la Bestia» (`src/data/publications/p7.mdx`, `p8.mdx`) y sus reseñas reales (`REVIEWS` en `src/data/constants.ts`) existen también en el código, **solo como respaldo**: se usan únicamente cuando la API de WordPress no responde (caída, error HTTP o `VITE_WORDPRESS_API_URL` sin configurar). Si WordPress responde sin una entrada (borrador, papelera, no cargada), el sitio no la muestra: el cliente puede despublicar o cambiar esas obras.
+
+## Siembra inicial
+
+Para que el cliente encuentre en WordPress el contenido que hoy vive en el código (página «Ajustes del sitio», las dos obras con su portada, sus reseñas y el retrato del autor) existe una siembra desechable: `node scripts/wordpress/build-seed.mjs` genera `wordpress-config/mu-plugins/ldg-seed-data.json`, y `wordpress-config/mu-plugins/ldg-seed.php` añade **Herramientas → «Sembrar contenido inicial»** (solo administradores). Es idempotente: no pisa campos con valor ni recrea entradas existentes. No siembra `year` ni `pages` de las obras ni `nav_items`. Pasos en `docs/guia-wordpress-hostgator.md` §6.5.
+
 ## Reglas de slugs
 
 - No cambiar los slugs ya publicados.
 - Si se cambia un slug, actualizar también los enlaces internos y el contenido relacionado.
+- Al republicar un texto del sitio anterior como `articulo`, usar **el mismo slug que tenía** (p. ej. `la-angustia-de-la-lucidez`): su dirección vieja `/<slug>/`, la que Google tiene indexada, redirige sola con 301 a `/articulos/<slug>` (`legacyArticleRedirect` en `src/middleware.ts`).
 
 ## Relación con el frontend
 

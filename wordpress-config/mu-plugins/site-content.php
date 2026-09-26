@@ -4,7 +4,7 @@
  *
  * Mirrors docs/wordpress/content-model.md exactly. Field names, CPT rest
  * bases and the settings-page slug must stay in sync with
- * src/content/adapters/wordpress.types.ts and wordpress.mappers.ts.
+ * src/cms/adapters/wordpress.types.ts and wordpress.mappers.ts.
  */
 
 if (!defined('ABSPATH')) {
@@ -113,6 +113,7 @@ add_action('acf/init', function () {
             ['key' => 'field_pub_genre', 'name' => 'genre', 'label' => 'Género', 'type' => 'text', 'required' => 1],
             ['key' => 'field_pub_year', 'name' => 'year', 'label' => 'Año', 'type' => 'text', 'required' => 1],
             ['key' => 'field_pub_pages', 'name' => 'pages', 'label' => 'Páginas', 'type' => 'number', 'required' => 1],
+            ['key' => 'field_pub_isbn', 'name' => 'isbn', 'label' => 'ISBN (no se muestra; lo leen los buscadores)', 'type' => 'text'],
             ['key' => 'field_pub_publisher', 'name' => 'publisher', 'label' => 'Editorial', 'type' => 'text', 'required' => 1],
             ['key' => 'field_pub_awards', 'name' => 'awards', 'label' => 'Premios (separar con ";"; enlace opcional tras " | ": «Premio X | https://…»)', 'type' => 'text'],
             ['key' => 'field_pub_backcover', 'name' => 'backcover', 'label' => 'Contraportada', 'type' => 'textarea', 'required' => 1],
@@ -251,6 +252,7 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
                 ],
             ],
             ['id' => 'author_signature', 'name' => 'Autor: firma', 'type' => 'text'],
+            ['id' => 'author_portrait', 'name' => 'Autor: retrato (foto vertical 3:4, p. ej. 1200 × 1600; se ve en la portada y en /autor)', 'type' => 'single_image'],
             ['id' => 'author_portrait_label', 'name' => 'Autor: etiqueta de retrato', 'type' => 'text'],
             ['id' => 'author_articles_cta', 'name' => 'Autor: CTA a artículos', 'type' => 'text'],
             ['id' => 'author_publications_cta', 'name' => 'Autor: CTA a publicaciones', 'type' => 'text'],
@@ -294,6 +296,13 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
             ['id' => 'footer_subscribe_label', 'name' => 'Pie: botón de suscripción', 'type' => 'text'],
             ['id' => 'footer_email_label', 'name' => 'Pie: botón de correo', 'type' => 'text'],
             ['id' => 'footer_legal', 'name' => 'Pie: texto legal (admite HTML: <a>, <strong>)', 'type' => 'textarea'],
+            ['type' => 'heading', 'name' => 'Redes sociales (bloque «Síganos» del pie; URL completa, vacío = no se muestra)'],
+            ['id' => 'social_facebook', 'name' => 'Facebook', 'type' => 'url'],
+            ['id' => 'social_instagram', 'name' => 'Instagram', 'type' => 'url'],
+            ['id' => 'social_spotify', 'name' => 'Spotify', 'type' => 'url'],
+            ['id' => 'social_youtube', 'name' => 'YouTube', 'type' => 'url'],
+            ['id' => 'social_x', 'name' => 'X', 'type' => 'url'],
+            ['id' => 'social_linkedin', 'name' => 'LinkedIn', 'type' => 'url'],
             ['type' => 'heading', 'name' => 'Contacto'],
             ['id' => 'contact_eyebrow', 'name' => 'Contacto: eyebrow', 'type' => 'text'],
             ['id' => 'contact_title', 'name' => 'Contacto: título', 'type' => 'text'],
@@ -355,6 +364,11 @@ add_action('rest_api_init', function () {
                 return $area;
             }, $group_list('summa_areas'));
 
+            // Campo simple `single_image`: Meta Box guarda el ID del adjunto;
+            // el frontend espera una URL (vacío = usa el retrato del código).
+            $portrait_id = (int) get_post_meta($post_id, 'author_portrait', true);
+            $author_portrait = $portrait_id ? (wp_get_attachment_image_url($portrait_id, 'large') ?: '') : '';
+
             return [
                 'site_name' => $simple('site_name'),
                 'roles' => $simple('roles'),
@@ -385,6 +399,7 @@ add_action('rest_api_init', function () {
                 'author_intro' => $text_list('author_intro'),
                 'author_stats' => $group_list('author_stats'),
                 'author_signature' => $simple('author_signature'),
+                'author_portrait' => $author_portrait,
                 'author_portrait_label' => $simple('author_portrait_label'),
                 'author_articles_cta' => $simple('author_articles_cta'),
                 'author_publications_cta' => $simple('author_publications_cta'),
@@ -400,6 +415,12 @@ add_action('rest_api_init', function () {
                 'footer_subscribe_label' => $simple('footer_subscribe_label'),
                 'footer_email_label' => $simple('footer_email_label'),
                 'footer_legal' => $simple('footer_legal'),
+                'social_facebook' => $simple('social_facebook'),
+                'social_instagram' => $simple('social_instagram'),
+                'social_spotify' => $simple('social_spotify'),
+                'social_youtube' => $simple('social_youtube'),
+                'social_x' => $simple('social_x'),
+                'social_linkedin' => $simple('social_linkedin'),
                 'contact_eyebrow' => $simple('contact_eyebrow'),
                 'contact_title' => $simple('contact_title'),
                 'contact_intro' => $simple('contact_intro'),

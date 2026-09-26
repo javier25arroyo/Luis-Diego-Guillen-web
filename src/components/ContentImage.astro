@@ -9,12 +9,14 @@ interface Props {
   sizes: string
   alt?: string
   loading?: 'lazy' | 'eager'
+  fetchpriority?: 'high' | 'low' | 'auto'
   class?: string
 }
 
 // Imagen recortada a una proporción fija. Si existe copia optimizable en
-// src/assets/images se sirve con srcset; si no, cae a <img> normal.
-const { src, ratio, sizes, alt = '', loading = 'lazy', class: cls = '' } = Astro.props
+// src/assets/images se sirve con srcset; si no (p. ej. una imagen subida a
+// WordPress), cae a <img> normal.
+const { src, ratio, sizes, alt = '', loading = 'lazy', fetchpriority, class: cls = '' } = Astro.props
 const local = localImage(src)
 ---
 
@@ -27,10 +29,18 @@ const local = localImage(src)
         sizes={sizes}
         alt={alt}
         loading={loading}
+        fetchpriority={fetchpriority}
         class="w-full h-full object-cover"
       />
     ) : (
-      <img src={withBase(src)} alt={alt} loading={loading} decoding="async" class="w-full h-full object-cover" />
+      <img
+        src={withBase(src)}
+        alt={alt}
+        loading={loading}
+        fetchpriority={fetchpriority}
+        decoding="async"
+        class="w-full h-full object-cover"
+      />
     )
   }
 </div>
