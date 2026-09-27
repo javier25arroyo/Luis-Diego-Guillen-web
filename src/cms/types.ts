@@ -11,7 +11,7 @@ export interface Article {
   excerpt: string
   tags: string[]
   body?: string
-  // Imagen destacada de WordPress: og:image y `image` del JSON-LD.
+  // Imagen destacada de WordPress: tarjeta del listado, og:image y `image` del JSON-LD.
   image?: string
   // Última edición (YYYY-MM-DD): `dateModified` y `<lastmod>` del sitemap.
   modified?: string
@@ -47,7 +47,7 @@ export interface Podcast {
   plays: number
   excerpt: string
   body?: string
-  // Imagen destacada de WordPress: miniatura del `VideoObject`.
+  // Imagen destacada de WordPress: tarjeta del listado y miniatura del `VideoObject`.
   image?: string
 }
 
