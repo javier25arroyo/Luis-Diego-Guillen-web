@@ -12,11 +12,13 @@ interface Props {
   item: CardItem
   kind?: 'articulo' | 'podcast' | 'multimedia'
   href: string
-  // Imagen de la tarjeta; sin ella se mantiene el placeholder.
+  // Imagen de la tarjeta; por defecto, la imagen destacada del contenido.
+  // Sin ninguna de las dos se mantiene el placeholder.
   image?: string
 }
 
-const { item, kind = 'articulo', href, image } = Astro.props
+const { item, kind = 'articulo', href } = Astro.props
+const image = Astro.props.image ?? item.image
 const verb = kind === 'podcast' ? 'Escuchar' : kind === 'multimedia' ? 'Ver' : 'Leer más'
 const ph = kind === 'podcast' ? 'podcast' : kind === 'multimedia' ? 'video' : 'imagen'
 const meta = 'readTime' in item ? item.readTime : 'duration' in item ? item.duration : ''

@@ -6,6 +6,7 @@ import Breadcrumb from './Breadcrumb.astro'
 import Eyebrow from './Eyebrow.astro'
 import Icon from './Icon.astro'
 import PH from './PH.astro'
+import ContentImage from './ContentImage.astro'
 import AuthorBox from './AuthorBox.astro'
 import ConversationForm from './ConversationForm.astro'
 import PrevNext from './PrevNext.astro'
@@ -91,6 +92,13 @@ const { player, body } = extractPlayer(item?.body)
               style={player.audio ? 'height:152px' : 'aspect-ratio:16/9'}
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share"
               allowfullscreen
+            />
+          ) : item.image ? (
+            <ContentImage
+              src={item.image}
+              ratio="16/9"
+              sizes="(min-width: 1024px) 848px, 100vw"
+              loading="eager"
             />
           ) : (
             <PH
