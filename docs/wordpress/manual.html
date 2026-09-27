@@ -775,15 +775,16 @@
         <span class="kicker">Proyecto</span>
         <h3>Summa Scientiae</h3>
         <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=summa">Menú lateral → Summa Scientiae → Añadir nuevo</a></p>
-        <p class="desc">Entradas propias del proyecto de divulgación. Usan exactamente los mismos campos que los Artículos.</p>
+        <p class="desc">Entradas propias del proyecto de divulgación. Cada una sale en la página de su área — la que se abre al hacer clic en la imagen del área, en Summa Scientiae — y las tres más recientes de cada área, también en la portada de Summa.</p>
         <ul class="fields">
-          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— una de las cuatro de la tabla de abajo, escrita tal cual</span></span></li>
+          <li><span class="dot">●</span><span><span class="field-name">Categoría</span> <span class="field-hint">— elegila en la lista: una de las cuatro áreas de la tabla de abajo. Define en qué página sale la entrada</span></span></li>
           <li><span class="dot">●</span><span><span class="field-name">Tiempo de lectura</span> <span class="field-hint">— ej. "10 minutos"</span></span></li>
           <li><span class="dot optional">○</span><span><span class="field-name">Lecturas</span> <span class="field-hint">— solo números</span></span></li>
           <li><span class="dot optional">○</span><span><span class="field-name">Etiquetas</span> <span class="field-hint">— hasta 5, separadas por coma</span></span></li>
           <li><span class="dot">●</span><span><span class="field-name">Extracto</span> <span class="field-hint">— barra derecha; 1–2 frases</span></span></li>
-          <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
+          <li><span class="dot optional">○</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— solo se usa al compartir el enlace en redes (horizontal 16:9, 1920 × 1080); en el sitio la entrada lleva la imagen de su área</span></span></li>
         </ul>
+        <p class="note">Mientras un área no tenga entradas publicadas, su página dice «Aún no hay entradas publicadas». Se llena sola con la primera entrada que publiques en esa categoría.</p>
       </div>
 
       <div class="card">
@@ -833,7 +834,7 @@
           <li><span class="dot">●</span><span><span class="field-name">Resumen</span> <span class="field-hint">— 1–2 frases; es lo que se ve en los listados</span></span></li>
           <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
         </ul>
-        <p class="note">En el cuerpo van las notas del episodio. El enlace al audio ponelo como texto (<kbd>Ctrl</kbd> + <kbd>K</kbd>), no incrustado: ver la sección 07.</p>
+        <p class="note">En el cuerpo van las notas del episodio. Para el reproductor, pegá la dirección del episodio de Spotify o YouTube <strong>sola en un párrafo</strong>, sin texto alrededor: el sitio la muestra en el recuadro de arriba de la página. Sin dirección, el recuadro queda sin reproductor.</p>
       </div>
 
       <div class="card">
@@ -848,14 +849,14 @@
           <li><span class="dot">●</span><span><span class="field-name">Resumen</span> <span class="field-hint">— 1–2 frases</span></span></li>
           <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— horizontal 16:9, 1920 × 1080</span></span></li>
         </ul>
-        <p class="note">El enlace al video (YouTube, Vimeo…) ponelo como texto con <kbd>Ctrl</kbd> + <kbd>K</kbd>, no incrustado.</p>
+        <p class="note">Pegá la dirección del video de YouTube o Facebook <strong>sola en un párrafo</strong>, sin texto alrededor: el sitio la muestra en el reproductor, arriba de la página. El video de Facebook tiene que ser público. Otros sitios (Vimeo…) no se reproducen: ponelos como enlace con <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p>
       </div>
 
     </div>
 
-    <div class="block" style="margin-top: 22px;">
+    <div class="block" style="margin-top: 22px; break-inside: avoid;">
       <h3>Las cuatro categorías de Summa Scientiae</h3>
-      <p class="hint">Escribilas exactamente así en el campo Categoría de cada entrada de Summa.</p>
+      <p class="hint">Son las cuatro opciones de la lista del campo Categoría. Cada una tiene su página, con el nombre, la frase y la imagen del área: esos tres son fijos y no se editan en WordPress. Lo que se escribe son las entradas.</p>
       <table class="tbl">
         <tr><th>Categoría</th><th>De qué trata</th></tr>
         <tr><td>El espíritu de la ciencia</td><td>Principios, ideas y valores que hacen posible el conocimiento científico.</td></tr>
@@ -962,7 +963,7 @@
           <li><span class="mark">○</span><span><b>Columnas</b>, <b>Grupos</b> y <b>Portada</b> <span class="note">— se apilan sin el espaciado previsto</span></span></li>
           <li><span class="mark">○</span><span><b>Botones</b>, <b>Espaciadores</b> y <b>Separadores</b> <span class="note">— pierden forma y color</span></span></li>
           <li><span class="mark">○</span><span><b>Galería</b> y <b>Presentación</b> <span class="note">— las imágenes quedan sueltas</span></span></li>
-          <li><span class="mark">○</span><span><b>Incrustados</b> (YouTube, Spotify, X) <span class="note">— pueden desbordar el ancho en celular; poné el enlace como texto</span></span></li>
+          <li><span class="mark">○</span><span><b>Incrustados</b> (YouTube, Spotify, X) <span class="note">— pueden desbordar el ancho en celular; poné el enlace como texto. Excepción: en Podcast y Multimedia, la dirección pegada sola va al reproductor (sección 04)</span></span></li>
           <li><span class="mark">○</span><span><b>Colores</b>, <b>tamaños de letra</b>, texto centrado o justificado</span></li>
         </ul>
       </div>
@@ -1213,7 +1214,7 @@
       <li>El título está revisado y sin errores.</li>
       <li>La dirección (slug) es correcta: después de publicar ya no se cambia.</li>
       <li>Todos los campos con * están completos.</li>
-      <li>La categoría está escrita igual que en entradas anteriores (Summa: una de las cuatro categorías).</li>
+      <li>La categoría está escrita igual que en entradas anteriores (Summa: elegida en la lista).</li>
       <li>Hay 5 etiquetas o menos, separadas por coma.</li>
       <li>El Extracto o Resumen tiene una o dos frases y no repite el título.</li>
       <li>Los contadores (Lecturas, Reproducciones) tienen solo números.</li>
