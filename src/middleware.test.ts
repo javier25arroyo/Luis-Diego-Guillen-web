@@ -26,6 +26,9 @@ describe('CSP_DIRECTIVES', () => {
     expect(directives['script-src']).toContain('https://static.cloudflareinsights.com')
     expect(directives['connect-src']).toContain('https://cloudflareinsights.com')
 
+    // Reproductor de Facebook en multimedia (src/lib/player.ts).
+    expect(directives['frame-src']).toContain('https://www.facebook.com')
+
     // CMS headless (WordPress).
     expect(directives['connect-src']).toContain('https://cms.luisdiegoguillen.com')
   })

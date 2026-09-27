@@ -41,9 +41,9 @@ export const CSP_DIRECTIVES = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: https:",
   "connect-src 'self' https://cms.luisdiegoguillen.com https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com",
-  // YouTube y Spotify: WordPress convierte en <iframe> una URL suya pegada en
-  // el cuerpo de un podcast o video; sin estos orígenes la CSP lo bloquea.
-  "frame-src https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com",
+  // Reproductor de podcasts y multimedia (src/lib/player.ts): YouTube, Spotify
+  // y el plugin de video de Facebook; sin estos orígenes la CSP lo bloquea.
+  "frame-src https://challenges.cloudflare.com https://www.youtube.com https://www.youtube-nocookie.com https://open.spotify.com https://www.facebook.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

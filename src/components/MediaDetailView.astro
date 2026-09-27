@@ -12,6 +12,7 @@ import PrevNext from './PrevNext.astro'
 import Related from './Related.astro'
 import { repository } from '../cms'
 import { creativeWorkSchema, toJsonLd, videoSchema, youtubeId } from '../lib/schema'
+import { extractPlayer } from '../lib/player'
 
 interface Props {
   kind: 'podcast' | 'multimedia'
@@ -50,6 +51,7 @@ const itemLd =
       ? videoSchema({ origin }, { ...ldBase, youtubeId: videoId, image: item.image, duration: item.duration })
       : creativeWorkSchema({ origin }, ldBase)
     : null
+const { player, body } = extractPlayer(item?.body)
 ---
 
 {
@@ -81,17 +83,28 @@ const itemLd =
       </Section>
       <Section class="pb-12 max-w-4xl">
         <div class="rounded-token overflow-hidden border border-hair" style="background:var(--ink)">
-          <PH
-            label={kind === 'podcast' ? 'audio' : 'video'}
-            ratio={kind === 'podcast' ? '21/6' : '16/9'}
-            class="!rounded-none"
-            style="background:linear-gradient(135deg, var(--cover-1), var(--cover-2))"
-          />
+          {player ? (
+            <iframe
+              src={player.src}
+              title={item.title}
+              class="block w-full border-0"
+              style={player.audio ? 'height:152px' : 'aspect-ratio:16/9'}
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share"
+              allowfullscreen
+            />
+          ) : (
+            <PH
+              label={kind === 'podcast' ? 'audio' : 'video'}
+              ratio={kind === 'podcast' ? '21/6' : '16/9'}
+              class="!rounded-none"
+              style="background:linear-gradient(135deg, var(--cover-1), var(--cover-2))"
+            />
+          )}
         </div>
       </Section>
       <Section class="pb-12">
         <div class="prose mx-auto">
-          {item.body ? <div set:html={item.body} /> : <p>{item.excerpt}</p>}
+          {body ? <div set:html={body} /> : <p>{item.excerpt}</p>}
         </div>
       </Section>
       <Section class="pb-12 max-w-4xl">

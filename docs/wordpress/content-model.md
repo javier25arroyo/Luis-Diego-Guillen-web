@@ -80,7 +80,7 @@ Valores válidos de `cat`:
 | `plays` | Number | No | Reproducciones |
 | `excerpt` | Textarea | Sí | Resumen breve |
 
-Un enlace de Spotify o YouTube pegado solo en un párrafo del contenido se muestra como reproductor.
+Un enlace de Spotify, YouTube o Facebook pegado solo en un párrafo del contenido se muestra como reproductor en el recuadro de arriba de la página (sale del cuerpo). Sin enlace, el recuadro queda como placeholder.
 
 ### `multimedia`
 
@@ -91,7 +91,7 @@ Un enlace de Spotify o YouTube pegado solo en un párrafo del contenido se muest
 | `plays` | Number | No | Reproducciones |
 | `excerpt` | Textarea | Sí | Resumen breve |
 
-Un enlace de YouTube pegado solo en un párrafo del contenido se muestra como reproductor, y la página se declara como video a los buscadores (con la imagen destacada como miniatura). Un enlace de Facebook queda como enlace: WordPress no lo incrusta.
+Un enlace de YouTube o Facebook pegado solo en un párrafo del contenido se muestra como reproductor en el recuadro de arriba de la página (sale del cuerpo); si el cuerpo no tiene más texto, debajo se muestra el resumen. Solo con YouTube la página se declara como video a los buscadores (con la imagen destacada como miniatura). El video de Facebook tiene que ser público para que se reproduzca.
 
 
 | Field name | Type | Required | Uso |
