@@ -5,8 +5,13 @@ export interface WordPressRenderedField {
 export interface WordPressFeaturedMedia {
   source_url?: string
   alt_text?: string
-  // WordPress genera tamaños derivados solo si el original es mayor que ellos.
-  media_details?: { sizes?: { medium_large?: { source_url?: string } } }
+  media_details?: {
+    // Medidas del original; los tamaños derivados conservan su proporción.
+    width?: number
+    height?: number
+    // WordPress genera tamaños derivados solo si el original es mayor que ellos.
+    sizes?: { medium_large?: { source_url?: string } }
+  }
 }
 
 export interface WordPressEmbedded {

@@ -14,6 +14,8 @@ interface RelatedItem {
   cover?: string
   // Imagen apaisada (p. ej. la de la categoría de Summa).
   image?: string
+  // Proporción real de `image` si es remota (imagen destacada de WordPress).
+  imageRatio?: number
 }
 
 interface Props {
@@ -61,6 +63,7 @@ const { items, basePath } = Astro.props
               ratio="16/10"
               sizes="(min-width: 1200px) 368px, (min-width: 640px) 30vw, 100vw"
               class="rounded-token mb-3"
+              imageRatio={it.imageRatio}
             />
           ) : (
             <PH label="imagen" ratio="16/10" class="mb-3" />
