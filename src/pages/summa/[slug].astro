@@ -68,7 +68,7 @@ const entries = category ? all.filter((e) => e.cat.slug === category.slug) : []
               <ContentCard
                 item={{ ...e, category: category.name }}
                 href={`/summa/${category.slug}/${e.slug}`}
-                image={category.image}
+                image={e.image ?? category.image}
               />
             </Reveal>
           ))}
