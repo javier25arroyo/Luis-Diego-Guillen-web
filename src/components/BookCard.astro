@@ -1,9 +1,8 @@
 ---
-import { Image } from 'astro:assets'
 import Icon from './Icon.astro'
+import ContentImage from './ContentImage.astro'
 import type { Publication } from '../cms/types'
 import { withBase } from '../lib/base'
-import { localImage } from '../lib/local-images'
 
 interface Props {
   pub: Publication
@@ -13,7 +12,6 @@ interface Props {
 
 const { pub, href, transitionName } = Astro.props
 const cover = pub.cover
-const localCover = localImage(cover)
 ---
 
 <a href={withBase(href)} class="text-left group block" data-cat={pub.cat}>
@@ -22,26 +20,13 @@ const localCover = localImage(cover)
     style="aspect-ratio:2/3;box-shadow:0 14px 30px -16px var(--hairline)"
     transition:name={transitionName}
   >
-    {localCover ? (
-      <Image
-        src={localCover}
-        widths={[380, 800]}
+    {cover ? (
+      <ContentImage
+        src={cover}
+        ratio="2/3"
         sizes="(min-width: 768px) 280px, 45vw"
         alt={`Portada de «${pub.title}»`}
-        loading="lazy"
-        width={652}
-        height={1024}
-        class="absolute inset-0 w-full h-full object-cover"
-      />
-    ) : cover ? (
-      <img
-        src={withBase(cover)}
-        alt={`Portada de «${pub.title}»`}
-        loading="lazy"
-        decoding="async"
-        width={652}
-        height={1024}
-        class="absolute inset-0 w-full h-full object-cover"
+        imageRatio={pub.coverRatio}
       />
     ) : (
       <div

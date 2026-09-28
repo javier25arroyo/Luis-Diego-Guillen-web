@@ -1,8 +1,7 @@
 ---
-import { Image } from 'astro:assets'
 import { withBase } from '../../lib/base'
-import { localImage } from '../../lib/local-images'
 import Layout from '../../layouts/Layout.astro'
+import ContentImage from '../../components/ContentImage.astro'
 import Section from '../../components/Section.astro'
 import Breadcrumb from '../../components/Breadcrumb.astro'
 import Eyebrow from '../../components/Eyebrow.astro'
@@ -19,7 +18,6 @@ const { slug } = Astro.params
 const [publications, site] = await Promise.all([repository.getPublications(), repository.getSiteContent()])
 const pub = publications.find((p) => p.slug === slug) ?? null
 const cover = pub?.cover
-const localCover = localImage(cover)
 
 if (!pub) {
   Astro.response.status = 404
@@ -32,7 +30,7 @@ const related = pub
   ? publications
       .filter((p) => p.id !== pub.id)
       .slice(0, 3)
-      .map((p) => ({ slug: p.slug, category: p.genre, title: p.title, cover: p.cover }))
+      .map((p) => ({ slug: p.slug, category: p.genre, title: p.title, cover: p.cover, coverRatio: p.coverRatio }))
   : []
 
 const meta: [string, string | number][] = []
@@ -121,24 +119,15 @@ const bookLd = pub
                 style="aspect-ratio:2/3;box-shadow:0 24px 50px -20px var(--hairline)"
                 transition:name={`portada-${pub.slug}`}
               >
-                {localCover ? (
-                  <Image
-                    src={localCover}
+                {cover ? (
+                  <ContentImage
+                    src={cover}
+                    ratio="2/3"
+                    sizes="(min-width: 1024px) 440px, 100vw"
                     alt={`Portada de «${pub.title}»`}
-                    width={652}
-                    height={1024}
+                    loading="eager"
                     fetchpriority="high"
-                    class="w-full h-full object-cover"
-                  />
-                ) : cover ? (
-                  <img
-                    src={withBase(cover)}
-                    alt={`Portada de «${pub.title}»`}
-                    decoding="async"
-                    width={652}
-                    height={1024}
-                    fetchpriority="high"
-                    class="w-full h-full object-cover"
+                    imageRatio={pub.coverRatio}
                   />
                 ) : (
                   <PH

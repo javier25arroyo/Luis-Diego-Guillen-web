@@ -69,6 +69,21 @@ describe('WordPress mappers', () => {
     expect(mapWordPressArticle(base).imageRatio).toBeUndefined()
   })
 
+  it('reads the cover ratio of a publication', () => {
+    // Portada apaisada 3:2 (como la de «Gérmenes al ajillo»): se muestra completa.
+    const post: WordPressPost<WordPressPublicationAcf> = {
+      id: 76,
+      slug: 'germenes-al-ajillo',
+      date: '2026-09-20T10:00:00',
+      _embedded: {
+        'wp:featuredmedia': [
+          { source_url: 'https://cms.example.com/uploads/g.jpg', media_details: { width: 1536, height: 1024 } },
+        ],
+      },
+    }
+    expect(mapWordPressPublication(post).coverRatio).toBeCloseTo(1.5)
+  })
+
   it('maps a publication REST response to the local Publication model', () => {
     const post: WordPressPost<WordPressPublicationAcf> = {
       id: 201,

@@ -261,6 +261,7 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     review: optionalString(stripHtml(post.acf?.review)),
     buyUrl: optionalString(post.acf?.buy_url),
     cover: featuredImage(post),
+    coverRatio: featuredImageRatio(post),
   }
 }
 

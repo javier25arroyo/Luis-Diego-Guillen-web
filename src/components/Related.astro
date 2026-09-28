@@ -2,9 +2,7 @@
 import Eyebrow from './Eyebrow.astro'
 import PH from './PH.astro'
 import ContentImage from './ContentImage.astro'
-import { Image } from 'astro:assets'
 import { withBase } from '../lib/base'
-import { localImage } from '../lib/local-images'
 
 interface RelatedItem {
   slug: string
@@ -12,6 +10,8 @@ interface RelatedItem {
   title: string
   // Portada (solo publicaciones). Sin ella se mantiene el placeholder.
   cover?: string
+  // Proporción real de `cover` si es remota.
+  coverRatio?: number
   // Imagen apaisada (p. ej. la de la categoría de Summa).
   image?: string
   // Proporción real de `image` si es remota (imagen destacada de WordPress).
@@ -33,30 +33,14 @@ const { items, basePath } = Astro.props
       items.map((it) => (
         <a class="text-left group block" href={withBase(`${basePath}/${it.slug}`)}>
           {it.cover ? (
-            <div class="rounded-token overflow-hidden mb-3" style="aspect-ratio:2/3;max-width:160px">
-              {localImage(it.cover) ? (
-                <Image
-                  src={localImage(it.cover)!}
-                  widths={[380]}
-                  sizes="160px"
-                  alt={`Portada de «${it.title}»`}
-                  loading="lazy"
-                  width={652}
-                  height={1024}
-                  class="w-full h-full object-cover"
-                />
-              ) : (
-                <img
-                  src={withBase(it.cover)}
-                  alt={`Portada de «${it.title}»`}
-                  loading="lazy"
-                  decoding="async"
-                  width={652}
-                  height={1024}
-                  class="w-full h-full object-cover"
-                />
-              )}
-            </div>
+            <ContentImage
+              src={it.cover}
+              ratio="2/3"
+              sizes="160px"
+              alt={`Portada de «${it.title}»`}
+              class="rounded-token mb-3 max-w-[160px]"
+              imageRatio={it.coverRatio}
+            />
           ) : it.image ? (
             <ContentImage
               src={it.image}

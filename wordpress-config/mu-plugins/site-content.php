@@ -433,3 +433,32 @@ add_action('rest_api_init', function () {
         'schema' => null,
     ]);
 }, 100);
+
+// -----------------------------------------------------------------------
+// Featured images must stay readable over REST.
+//
+// An attachment inherits its parent's status. If the image was uploaded
+// from another post that is still a draft or sits in the trash, anonymous
+// REST reads get a 401, `_embed` drops it and the frontend shows the
+// placeholder instead of the image. When the attachment is the featured
+// image of something published it is already public on the site, so let
+// anyone read it.
+// -----------------------------------------------------------------------
+add_filter('map_meta_cap', function ($caps, $cap, $user_id, $args) {
+    if ($cap !== 'read_post' || empty($args[0])) {
+        return $caps;
+    }
+    $post = get_post($args[0]);
+    if (!$post || $post->post_type !== 'attachment') {
+        return $caps;
+    }
+    global $wpdb;
+    $featured_in_published = $wpdb->get_var($wpdb->prepare(
+        "SELECT 1 FROM {$wpdb->postmeta} m
+         JOIN {$wpdb->posts} p ON p.ID = m.post_id
+         WHERE m.meta_key = '_thumbnail_id' AND m.meta_value = %s AND p.post_status = 'publish'
+         LIMIT 1",
+        (string) $post->ID
+    ));
+    return $featured_in_published ? ['exist'] : $caps;
+}, 10, 4);

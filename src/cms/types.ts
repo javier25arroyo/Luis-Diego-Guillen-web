@@ -35,6 +35,8 @@ export interface Publication {
   backcover: string
   review?: string
   cover?: string
+  // Proporción real (ancho / alto) de `cover`; ver Article.imageRatio.
+  coverRatio?: number
   // Dónde conseguir la obra (tienda o editorial). Sin valor, el botón
   // "Obtener" abre un correo al autor.
   buyUrl?: string
