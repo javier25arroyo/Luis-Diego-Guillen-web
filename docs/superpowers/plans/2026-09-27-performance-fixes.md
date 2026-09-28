@@ -71,7 +71,8 @@ Hallazgos: `servidor-cache-swr-no-funciona`, `servidor-cache-workers-caching-nat
 - Modify: `wrangler.jsonc` (`cache.enabled`, `compatibility_date` ≥ `2026-09-26`), `src/middleware.ts` (quitar `cache.match`/`inFlight`/`cache.put` si entra la vía nativa), `src/middleware.test.ts`.
 
 **Interfaces:**
-- Produces (vía nativa): respuestas HTML 200 con `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400`; el resto sin cambios.
+- Produces (vía nativa): respuestas HTML 200 con `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400`; el resto sin cambios. Límite conocido: la caché nativa se consulta antes del Worker, así que `fbclid`/`utm_*` siguen generando un MISS por clic (aceptado; no se puede normalizar la clave sin la vía manual).
+- Al pasar `compatibility_date` a `2026-09-26`, correr `pnpm test` y revisar en `wrangler dev` el formulario de contacto y el proxy `/wp-json` (cambios de runtime entre fechas).
 - Produces (alternativa manual): `cacheKey(url: string): string` exportada de `src/middleware.ts` — quita parámetros `^(utm_|fbclid|gclid|msclkid|mc_)`, conserva `q` y `cat`; entrada guardada con `s-maxage=86400` y cabecera `x-rendered-at`; si la edad > 300 000 ms se sirve la copia y se re-renderiza con `waitUntil` (sin duplicar gracias a `inFlight`).
 
 - [ ] **Step 1 (test, vía manual):** `cacheKey('https://x/?fbclid=1&utm_source=a&q=b')` → `'https://x/?q=b'`; `cacheKey('https://x/articulos?cat=ensayos')` sin cambios.
@@ -87,12 +88,17 @@ Hallazgos: `metricas-lab-wp-imagenes-fuera-de-image`, `assets-frontend-03`, `bun
 - Modify: `astro.config.mjs` (`image.remotePatterns: [{ protocol: 'https', hostname: 'cms.luisdiegoguillen.com', pathname: '/wp-content/uploads/**' }]`), `src/cms/adapters/wordpress.mappers.ts:235-238` (`featuredImage`), `src/components/ContentImage.astro` (rama WP), `src/components/BookCard.astro:36-45`, `src/pages/publicaciones/[slug].astro:133-141`, `src/components/ContentCard.astro` + `MediaListing.astro` + `src/pages/publicaciones/index.astro` + `src/pages/summa/index.astro:56` (prop `loading`), `src/pages/summa/[slug].astro:54` (`fetchpriority="high"`).
 
 **Interfaces:**
-- Produces: `featuredImage` devuelve la URL **original** (`media.source_url`), no `medium_large`: `/_image` genera los anchos. `ContentImage` usa `<Image>` de `astro:assets` también para URLs de `cms.luisdiegoguillen.com` con `inferSize` y `widths={[480, 800, 1200]}`. `ContentCard` acepta `loading?: 'lazy' | 'eager'` (default `'lazy'`); los listados pasan `'eager'` al índice 0.
+- Produces: `featuredImage` devuelve la URL **original** (`media.source_url`), no `medium_large`: `/_image` genera los anchos. El tipo `image?: string` no cambia.
+- Produces: `heightForRatio(ratio: string, width: number): number` en `src/lib/local-images.ts` (`'16/10'`, 1200 → 750; `'2/3'`, 800 → 1200; ratio inválido → lanza).
+- `ContentImage` (rama no local): si `src` empieza con `https://cms.luisdiegoguillen.com/wp-content/uploads/`, `<Image src={src} width={1200} height={heightForRatio(ratio, 1200)} fit="cover" widths={[480, 800, 1200]} sizes={sizes} …>`; cualquier otra URL externa sigue con `<img>` plano. **No usar `inferSize`**: en SSR descargaría la imagen en cada render.
+- `ContentCard` acepta `loading?: 'lazy' | 'eager'` (default `'lazy'`) y lo pasa a `ContentImage`; `MediaListing`, `src/pages/articulos/index.astro`, `src/pages/publicaciones/index.astro` (BookCard) y `src/pages/summa/index.astro:56` pasan `'eager'` al índice 0.
 
-- [ ] **Step 1 (test):** `wordpress.mappers.test.ts` — `featuredImage` con `media_details.sizes` vacío (PNG del video) devuelve `source_url`.
-- [ ] **Step 2:** Implementar y verificar `curl /_image?href=<png del video>&w=480&f=webp` → 200, `immutable`.
-- [ ] **Step 3:** Verificar: `/multimedia` baja de ~613 KB (PNG 319 KB) a < 350 KB; LCP de `/publicaciones` sin `loading=lazy`; tarjetas y detalle no se rompen con imagen sin tamaños. Revisar cupo de transformaciones de Cloudflare Images.
-- [ ] **Step 4:** Commit.
+- [ ] **Step 1 (tests):** en `src/lib/local-images.test.ts`, `heightForRatio` con los tres casos de arriba. En `src/cms/adapters/wordpress.mappers.test.ts`, `featuredImage` (vía `mapWordPressMediaItem`) con `media_details: {}` devuelve `source_url`, y con `sizes.medium_large` también devuelve `source_url`.
+- [ ] **Step 2:** Correr `pnpm vitest run src/lib/local-images.test.ts src/cms/adapters/wordpress.mappers.test.ts` → FAIL.
+- [ ] **Step 3:** Implementar `heightForRatio`, `featuredImage`, `remotePatterns`, la rama de `ContentImage`, la misma rama en `BookCard.astro:36-45` y `publicaciones/[slug].astro:133-141` (ratio `2/3`, ancho 800), `loading` en `ContentCard` y `fetchpriority="high"` en `summa/[slug].astro:54`.
+- [ ] **Step 4:** Tests → PASS. Con `pnpm run preview:cloudflare`: `curl -sI "/_image?href=<png del video>&w=480&h=300&f=webp"` → 200.
+- [ ] **Step 5:** Verificar: `/multimedia` baja de ~613 KB (PNG 319 KB) a < 350 KB; la primera portada de `/publicaciones` sin `loading=lazy`; tarjeta y detalle se ven con una imagen sin `sizes`. Revisar el cupo de transformaciones de Cloudflare Images en el dashboard.
+- [ ] **Step 6:** Commit `Imágenes de WordPress por /_image con srcset y prioridad del LCP`.
 
 ## Prioridad 2 — carga en WordPress y terceros
 
@@ -102,29 +108,72 @@ Hallazgos: `servidor-cache-sitecontent-secuencial-duplicado`, `servidor-cache-ti
 **Files:** `src/cms/adapters/wordpress.ts:55-67,169-180`, `src/cms/index.ts`, páginas que llaman `getSiteContent` antes de un `Promise.all` (`src/pages/index.astro:20-25`, `src/pages/summa/index.astro:15-16`), `src/middleware.ts`.
 
 **Interfaces:**
-- Produces: memo de `getSiteContent()` por petición (clave: la petición; en Workers no compartir entre peticiones). Bucle de `SITE_PAGES`: pasa al siguiente slug solo con array vacío; ante excepción corta y devuelve `DEFAULT_SITE_CONTENT`. `AbortSignal.timeout(4_000)`. Un render con datos de respaldo marca `locals.degraded = true` y el middleware responde `Cache-Control: no-store`.
+- Create: `src/cms/request-scope.ts` con `AsyncLocalStorage` de `node:async_hooks` (disponible por `nodejs_compat`):
+  - `runInRequestScope<T>(fn: () => Promise<T>): Promise<T>` — abre un almacén nuevo por petición.
+  - `memoInRequest<T>(key: string, fn: () => Promise<T>): Promise<T>` — dentro de un scope devuelve la misma promesa para la misma clave; fuera de un scope llama a `fn` sin memo.
+  - `markDegraded(): void` y `isDegraded(): boolean` — bandera del scope actual.
+  - **No** compartir promesas entre peticiones: en Workers, esperar I/O iniciado por otra petición puede fallar.
+- `WordPressAdapter.getSiteContent()` pasa por `memoInRequest('siteContent', …)`. Bucle de `SITE_PAGES`: pasa al siguiente slug solo con array vacío; ante excepción llama a `markDegraded()`, corta y devuelve `DEFAULT_SITE_CONTENT`. `request()` usa `AbortSignal.timeout(4_000)`. Las colecciones que caen al respaldo (`strict` en `src/cms/index.ts`) también llaman a `markDegraded()`.
+- `src/middleware.ts` envuelve `next()` en `runInRequestScope`; si `isDegraded()`, responde con `Cache-Control: no-store` y no guarda en caché.
+- `src/pages/index.astro:20-25` y `src/pages/summa/index.astro:15-16`: `getSiteContent()` entra en el mismo `Promise.all` que el resto.
 
-- [ ] Tests: memo llama a `fetch` una sola vez para dos `getSiteContent()`; excepción en el primer slug no prueba los otros dos; timeout de 4 s.
-- [ ] Verificar con el proxy de conteo (método de la auditoría): `/` pasa de 6 llamadas / 3 oleadas a ≤ 5 / 1–2; `/autor` y `/contacto` de 2 idénticas a 1.
-- [ ] Commit.
+- [ ] **Step 1 (tests, `src/cms/request-scope.test.ts`):** dos `memoInRequest('k', fn)` en un scope → `fn` una vez; dos scopes → dos veces; fuera de scope → `fn` cada vez; `markDegraded()` en un scope no afecta a otro.
+- [ ] **Step 2 (tests, `wordpress.ts`):** con `fetch` simulado que lanza en el primer slug, `getSiteContent()` hace 1 llamada (no 3), devuelve `DEFAULT_SITE_CONTENT` y deja `isDegraded() === true`.
+- [ ] **Step 3:** Correr los tests → FAIL. Implementar. Tests → PASS.
+- [ ] **Step 4:** Verificar con el proxy de conteo (método de la auditoría): `/` pasa de 6 llamadas en 3 tandas a 5 en 1; `/autor` y `/contacto` de 2 idénticas a 1; con WordPress apagado (URL inválida en `.env` local) la página responde en < 5 s con `Cache-Control: no-store`.
+- [ ] **Step 5:** Commit `getSiteContent una vez por petición, timeout de 4 s y sin cachear renders degradados`.
 
 ### Task 6: Fachada del reproductor de Facebook
-Hallazgo: `metricas-lab-facebook-embed-eager`, `assets-frontend-06`. **File:** `src/components/MediaDetailView.astro`. Mostrar `item.image` (o placeholder) con botón «Reproducir» accesible (`<button>` con `aria-label`); al clic, reemplazar por el `<iframe>` actual. Solo para Facebook (YouTube/Spotify quedan como hoy). Verificar: ~2.3 MB menos antes del clic; el video se reproduce tras el clic (en móvil puede requerir un segundo toque, documentarlo). Commit.
+Hallazgos: `metricas-lab-facebook-embed-eager`, `assets-frontend-06` (~2.3 MB y 1.3 s de `load` antes de cualquier clic).
+
+**Files:**
+- Modify: `src/lib/player.ts`, `src/lib/player.test.ts`, `src/components/MediaDetailView.astro:83-105`
+
+**Interfaces:**
+- Consumes: `extractPlayer(html)` → `{ player?: Player; body?: string }`.
+- Produces: `Player` suma `facade: boolean` (`true` solo si `src` empieza con `https://www.facebook.com/plugins/video.php`). YouTube y Spotify quedan como hoy.
+- En `MediaDetailView`, con `player.facade`: `<button type="button" data-player-facade data-src={player.src} aria-label={`Reproducir: ${item.title}`}>` que contiene la imagen destacada (o el `PH` actual) y un ícono de play centrado. Un único listener delegado en `document` (`click` → `closest('[data-player-facade]')`), registrado una vez en el módulo, reemplaza el botón por el mismo `<iframe>` de hoy con `&autoplay=true` en `src`.
+
+- [ ] **Step 1 (test):** en `player.test.ts`, el caso de Facebook devuelve `facade: true`; el de YouTube y el de Spotify, `facade: false`.
+- [ ] **Step 2:** `pnpm vitest run src/lib/player.test.ts` → FAIL.
+- [ ] **Step 3:** Implementar `facade` y el botón con su listener.
+- [ ] **Step 4:** Tests → PASS. Verificar en el navegador: antes del clic no hay peticiones a `facebook.com`; tras el clic el video carga (en móvil puede pedir un segundo toque: anotarlo); el botón se activa con teclado (Enter/Espacio) y tiene foco visible.
+- [ ] **Step 5:** Commit `Fachada del reproductor de Facebook: el iframe carga al hacer clic`.
 
 ### Task 7: Turnstile solo en páginas con formulario y al acercarse
-Hallazgos: `metricas-lab-turnstile-global`, `assets-frontend-05`, `bundle-build-03`. **Files:** `src/layouts/Layout.astro:102-103` (quitar), `src/lib/contact-form.client.ts` (inyectar `api.js?render=explicit&onload=onTurnstileReady` una vez, solo si existe `.cf-turnstile[data-sitekey]`, con `IntersectionObserver` `rootMargin: '400px'` o primer `focusin`; tope del poll 50 intentos), `src/pages/index.astro:338` (import estático). Verificar el caso de Review Focus (dos páginas con formulario seguidas) y que el envío sigue validando. Commit.
+Hallazgos: `metricas-lab-turnstile-global`, `assets-frontend-05`, `bundle-build-03`.
+
+**Files:**
+- Modify: `src/layouts/Layout.astro:92-103` (quitar el stub, el `<script src=…api.js>` y el comentario), `src/lib/contact-form.client.ts:12-60`, `src/pages/index.astro:338` (import dinámico → estático al inicio del `<script>`)
+
+**Interfaces:**
+- Produces: `loadTurnstile(): Promise<void>` interna en `contact-form.client.ts` — inyecta una sola vez en `<head>` (que ClientRouter conserva) `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady`, define `window.onTurnstileReady` antes de inyectar, y resuelve cuando existe `window.turnstile`. Llamadas repetidas devuelven la misma promesa.
+- `renderTurnstileWidgetsWhenReady()` pasa a: sin `.cf-turnstile[data-sitekey]` → no hace nada; con widgets → `IntersectionObserver` (`rootMargin: '400px'`) sobre cada contenedor y `focusin` en su `form`; al primero de los dos, `await loadTurnstile()` y `render` de ese widget (el `WeakMap` evita el doble montaje). Se elimina el poll sin límite.
+- La CSP no cambia (el origen ya está en `script-src` y `frame-src`).
+
+- [ ] **Step 1:** Implementar.
+- [ ] **Step 2:** Verificar en el navegador: `/articulos` y `/summa` no piden `challenges.cloudflare.com`; en `/contacto` el widget aparece al hacer scroll hasta el formulario; enviar el formulario de prueba sigue validando (sin token → error «No pudimos verificar…»); navegar `/contacto` → detalle de publicación con ClientRouter: cada widget se monta una sola vez (caso de Review Focus).
+- [ ] **Step 3:** `pnpm test` y `pnpm check` en verde. Commit `Turnstile solo en páginas con formulario y al acercarse`.
 
 ## Prioridad 3 — ajustes menores
 
-### Task 8: Ajustes de zona y beacons (pasos manuales del usuario + 1 cambio)
-- Desactivar Speed Brain en el dashboard (`servidor-cache-speed-brain-rechazado`, `assets-frontend-09`): ClientRouter ya hace prefetch.
-- Un solo beacon de Web Analytics (`metricas-lab-beacon-cf-duplicado`): quitar `Layout.astro:105-112` y `VITE_CF_BEACON_TOKEN`, o apagar la inyección automática — decide el usuario cuál dataset conserva.
-- Browser Cache TTL = «Respect Existing Headers» (`servidor-cache-browser-ttl-4h`) solo si se prioriza frescura sobre velocidad de visitas repetidas.
+### Task 8: Ajustes de zona y beacons
+Hallazgos: `servidor-cache-speed-brain-rechazado`, `assets-frontend-09`, `metricas-lab-beacon-cf-duplicado`, `servidor-cache-browser-ttl-4h`.
+
+- [ ] **Step 1 (usuario, dashboard):** Speed → Optimization → desactivar Speed Brain. ClientRouter ya hace prefetch por hover, y Speed Brain responde 503 a todo prefetch en un Worker. Verificar: el HTML ya no trae la cabecera `Speculation-Rules`.
+- [ ] **Step 2 (decisión del usuario):** conservar un solo dataset de Web Analytics. Si se conserva el de la zona (token `bd4730fd…`), quitar `Layout.astro:105-112`, `VITE_CF_BEACON_TOKEN` de `.env.example` y la mención en `DEPLOY_CLOUDFLARE.md` §8. Si se conserva el manual (`fe217c4f…`), apagar la inyección automática en Web Analytics → sitio → «Automatic setup». Verificar: una sola descarga de `beacon.min.js` y un solo POST a `/cdn-cgi/rum`.
+- [ ] **Step 3 (usuario, opcional):** Browser Cache TTL = «Respect Existing Headers» solo si se prefiere frescura estricta a navegaciones repetidas más rápidas. Con Workers Caching (Task 3) la configuración de zona no afecta al HTML del Worker.
+- [ ] **Step 4:** Commit del cambio de código del Step 2, si lo hubo.
 
 ### Task 9: Detalles
-- `src/pages/articulos/index.astro:71`: `hidden={filtered.length > 0}` en el estado vacío (CLS 0.08).
-- `astro.config.mjs`: probar `build: { inlineStylesheets: 'always' }` y quedarse con él solo si el FCP de primera visita mejora (`bundle-build-06`).
-- `src/middleware.ts`: cachear también `xml` y los 404 con `s-maxage=120` tras resolver `legacyArticleRedirect` (`servidor-cache-solo-html-200`) — solo si no entró la vía nativa de la Task 3.
-- `per_page=100` en detalles (`servidor-cache-colecciones-per-page-100`): pedir por slug en `getSingle` para podcast/multimedia/summa en vez de la colección completa.
-
 Cada punto con su verificación y commit propio.
+
+- [ ] **9a — estado vacío de `/articulos`** (`metricas-lab-cls-articulos-estado-vacio`): en `src/pages/articulos/index.astro:71`, `hidden={filtered.length > 0}`. Verificar: con 0 artículos, CLS móvil de `/articulos` < 0.01 (hoy 0.08); con filtro `?q=` sin resultados, el mensaje sigue apareciendo.
+- [ ] **9b — CSS inline** (`bundle-build-06`): `build: { inlineStylesheets: 'always' }` en `astro.config.mjs`. Medir el FCP de primera visita en `/` antes y después, 3 corridas cada uno. Quedarse con el cambio solo si la mediana mejora ≥ 100 ms; si no, revertir y anotarlo en este plan.
+- [ ] **9c — XML y 404 en caché** (`servidor-cache-solo-html-200`): solo si la Task 3 terminó con la alternativa manual. En `src/middleware.ts`, cachear también `content-type` que contenga `xml`, y los 404 (después de `legacyArticleRedirect`) con `s-maxage=120`. Test en `middleware.test.ts`: un 404 sale con `s-maxage=120`. Con la vía nativa basta con poner ese `Cache-Control` en la respuesta 404.
+- [ ] **9d — tope de 100 ítems** (`servidor-cache-colecciones-per-page-100`): las páginas de detalle necesitan la colección entera (anterior/siguiente y relacionados), así que no se cambia a buscar por slug. En `getCollection` (`src/cms/adapters/wordpress.ts:130-145`), leer `X-WP-TotalPages` de la primera respuesta y pedir las páginas restantes en paralelo. Test con `fetch` simulado: 2 páginas de 100 → 200 ítems en orden; sin la cabecera → solo la primera página.
+
+## Fuera de alcance (decidido)
+
+- **Prerenderizar páginas** (`servidor-cache-prerender-vs-purga`): todas dependen de WordPress en el layout y el deploy es manual. La vía es la caché de la Task 3; una purga al publicar (`ctx.cache.purge()` con tags desde un hook de WordPress) queda para un plan aparte.
+- **Quitar ClientRouter** (`bundle-build-05`, 16.4 KB): se conserva por las transiciones y el prefetch. Con la Task 1 deja de bloquear la inicialización, que era su costo real.
