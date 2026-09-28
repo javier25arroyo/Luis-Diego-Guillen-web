@@ -15,6 +15,9 @@ export const toJsonLd = (data: unknown): string => JSON.stringify(data).replace(
 export const personId = (origin: string) => `${origin}/#person`
 export const websiteId = (origin: string) => `${origin}/#website`
 
+// Las imágenes de WordPress ya llegan absolutas; las locales (`/images/…`) no.
+const absolute = (ctx: SchemaContext, url: string) => (url.startsWith('http') ? url : `${ctx.origin}${url}`)
+
 export function websiteSchema(ctx: SchemaContext, name: string) {
   return {
     '@context': 'https://schema.org',
@@ -50,7 +53,7 @@ export function personSchema(
     description: opts.description,
     url: ctx.origin,
     mainEntityOfPage: `${ctx.origin}/autor`,
-    ...(opts.image ? { image: `${ctx.origin}${opts.image}` } : {}),
+    ...(opts.image ? { image: absolute(ctx, opts.image) } : {}),
     ...(opts.jobTitle ? { jobTitle: opts.jobTitle } : {}),
     // El empleador va en `worksFor`, no en `sameAs`: `sameAs` es para páginas
     // que hablan de ESTA persona, no para la portada de la institución.
@@ -76,9 +79,6 @@ export function personSchema(
 function authorRef(ctx: SchemaContext, authorName: string) {
   return { '@id': personId(ctx.origin), '@type': 'Person', name: authorName }
 }
-
-// Las imágenes de WordPress ya llegan absolutas; las locales (`/images/…`) no.
-const absolute = (ctx: SchemaContext, url: string) => (url.startsWith('http') ? url : `${ctx.origin}${url}`)
 
 export function articleSchema(
   ctx: SchemaContext,

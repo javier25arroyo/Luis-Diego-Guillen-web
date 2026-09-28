@@ -26,11 +26,14 @@ const {
   ogTitle = 'Luis Diego Guillén',
   ogDescription = 'Pensar la ciencia para comprender el mundo',
   ogType = 'website',
-  ogImage = SITE.image,
   noindex = false,
 } = Astro.props
 
 const site = await repository.getSiteContent()
+// Imagen por defecto al compartir y en la miniatura de Google: el mismo retrato
+// de la portada (editable en WordPress), no una copia estática que se desfase.
+const authorImage = site.author.portrait ?? SITE.image
+const ogImage = Astro.props.ogImage ?? authorImage
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
 const homeSchema = [
@@ -44,7 +47,7 @@ const homeSchema = [
       // `jobTitle` como lista de oficios reales, no la cadena decorativa con
       // separadores que se usa para mostrar en pantalla.
       jobTitle: SITE.roles.split(' · '),
-      image: SITE.image,
+      image: authorImage,
       worksFor: SITE.worksFor,
       sameAs: SITE.sameAs,
       award: SITE.award,
