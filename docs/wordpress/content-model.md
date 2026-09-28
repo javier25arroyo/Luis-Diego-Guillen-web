@@ -42,7 +42,7 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas del artículo |
 
-La **imagen destacada** (opcional) es la que se ve al compartir el artículo en redes y la que leen los buscadores.
+La **imagen destacada** (opcional) sale en la tarjeta del artículo (listados y «Contenido relacionado»), al compartirlo en redes y en lo que leen los buscadores; el detalle no la muestra. Una imagen muy distinta de su marco (vertical, cuadrada) se muestra completa sobre fondo desenfocado en lugar de recortarse (`src/lib/image-fit.ts`).
 
 ### `publicacion`
 
@@ -114,7 +114,10 @@ Un enlace de YouTube o Facebook pegado solo en un párrafo del contenido se mues
 | `tags` | Text o repeater | No | Etiquetas de la entrada |
 
 Título, slug, extracto, contenido e imagen destacada usan los campos nativos
-de WordPress (mismo criterio que `articulo`).
+de WordPress. A diferencia de `articulo`, la imagen destacada también sale en
+el encabezado de la entrada, además de en su tarjeta, en «Contenido
+relacionado» y al compartir; sin ella se usa la imagen de su categoría
+(`summaEntryImage` en `src/lib/summa.ts`).
 
 La categoría define la URL: `/summa/<categoría>` lista sus entradas y
 `/summa/<categoría>/<slug>` es el detalle. Nombres, frases e imágenes de las 4

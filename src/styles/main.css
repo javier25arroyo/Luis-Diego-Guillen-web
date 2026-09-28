@@ -256,7 +256,7 @@
      suya ampliada y desenfocada, como la imagen del chimpancé de Summa. El
      escalado del fondo esconde el borde traslúcido que deja el blur; el fondo
      oscuro del marco cubre lo que quede. */
-  .img-whole { position: relative; background: #1C1A17; }
+  .img-whole { position: relative; background: var(--cover-2); }
   .img-whole-bg {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover;
