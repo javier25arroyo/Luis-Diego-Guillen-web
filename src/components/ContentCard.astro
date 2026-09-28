@@ -12,13 +12,11 @@ interface Props {
   item: CardItem
   kind?: 'articulo' | 'podcast' | 'multimedia'
   href: string
-  // Imagen de la tarjeta; por defecto, la imagen destacada del contenido.
-  // Sin ninguna de las dos se mantiene el placeholder.
-  image?: string
 }
 
+// Sin imagen destacada se mantiene el placeholder.
 const { item, kind = 'articulo', href } = Astro.props
-const image = Astro.props.image ?? item.image
+const { image, imageRatio } = item
 const verb = kind === 'podcast' ? 'Escuchar' : kind === 'multimedia' ? 'Ver' : 'Leer más'
 const ph = kind === 'podcast' ? 'podcast' : kind === 'multimedia' ? 'video' : 'imagen'
 const meta = 'readTime' in item ? item.readTime : 'duration' in item ? item.duration : ''
@@ -27,7 +25,12 @@ const meta = 'readTime' in item ? item.readTime : 'duration' in item ? item.dura
 <a href={withBase(href)} class="card rounded-token overflow-hidden flex flex-col cursor-pointer group" style="text-decoration:none">
   {
     image ? (
-      <ContentImage src={image} ratio="16/10" sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw" />
+      <ContentImage
+        src={image}
+        ratio="16/10"
+        sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
+        imageRatio={imageRatio}
+      />
     ) : (
       <PH label={ph} ratio="16/10" class="!rounded-none" />
     )

@@ -54,6 +54,36 @@ describe('WordPress mappers', () => {
     })
   })
 
+  it('reads the featured image ratio from the original media size', () => {
+    const base: WordPressPost<WordPressArticleAcf> = { id: 102, slug: 'vertical', date: '2026-06-08T10:00:00' }
+    const withMedia = (media_details: object) => ({
+      ...base,
+      _embedded: { 'wp:featuredmedia': [{ source_url: 'https://cms.example.com/uploads/v.webp', media_details }] },
+    })
+
+    // Vertical 2:3 (como la del chimpancé antes de componerla).
+    expect(mapWordPressArticle(withMedia({ width: 1200, height: 1800 })).imageRatio).toBeCloseTo(2 / 3)
+    // Sin medidas (p. ej. un SVG) o sin imagen: sin proporción, se recorta como antes.
+    expect(mapWordPressArticle(withMedia({})).imageRatio).toBeUndefined()
+    expect(mapWordPressArticle(withMedia({ width: 0, height: 0 })).imageRatio).toBeUndefined()
+    expect(mapWordPressArticle(base).imageRatio).toBeUndefined()
+  })
+
+  it('reads the cover ratio of a publication', () => {
+    // Portada apaisada 3:2 (como la de «Gérmenes al ajillo»): se muestra completa.
+    const post: WordPressPost<WordPressPublicationAcf> = {
+      id: 76,
+      slug: 'germenes-al-ajillo',
+      date: '2026-09-20T10:00:00',
+      _embedded: {
+        'wp:featuredmedia': [
+          { source_url: 'https://cms.example.com/uploads/g.jpg', media_details: { width: 1536, height: 1024 } },
+        ],
+      },
+    }
+    expect(mapWordPressPublication(post).coverRatio).toBeCloseTo(1.5)
+  })
+
   it('maps a publication REST response to the local Publication model', () => {
     const post: WordPressPost<WordPressPublicationAcf> = {
       id: 201,

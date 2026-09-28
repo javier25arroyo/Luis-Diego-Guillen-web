@@ -12,7 +12,7 @@ import PrevNext from '../../../components/PrevNext.astro'
 import Related from '../../../components/Related.astro'
 import { repository } from '../../../cms'
 import { articleSchema, toJsonLd } from '../../../lib/schema'
-import { withSummaCategory } from '../../../lib/summa'
+import { summaEntryImage, withSummaCategory } from '../../../lib/summa'
 
 const { categoria, slug } = Astro.params
 const entries = withSummaCategory(await repository.getSummaEntries())
@@ -38,11 +38,13 @@ const related = entry
   ? entries
       .filter((x) => x.id !== entry.id)
       .slice(0, 3)
-      .map((x) => ({ slug: `${x.cat.slug}/${x.slug}`, category: x.cat.name, title: x.title, image: x.cat.image }))
+      .map((x) => ({ slug: `${x.cat.slug}/${x.slug}`, category: x.cat.name, title: x.title, ...summaEntryImage(x) }))
   : []
+// Imagen propia de la entrada o, si no trae, la de su categoría.
+const hero = entry ? summaEntryImage(entry) : null
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
-const entryLd = entry
+const entryLd = entry && hero
   ? articleSchema(
       { origin },
       {
@@ -51,7 +53,7 @@ const entryLd = entry
         path: `/summa/${entry.cat.slug}/${entry.slug}`,
         datePublished: entry.date,
         authorName: 'Luis Diego Guillén',
-        image: entry.image ?? entry.cat.image,
+        image: hero.image,
         dateModified: entry.modified,
       },
     )
@@ -59,14 +61,14 @@ const entryLd = entry
 ---
 
 {
-  entry ? (
+  entry && hero ? (
     <Layout
       title={`${entry.title} — Luis Diego Guillén`}
       ogTitle={entry.title}
       ogDescription={entry.excerpt}
       description={entry.excerpt}
       ogType="article"
-      ogImage={entry.image ?? entry.cat.image}
+      ogImage={hero.image}
     >
       {entryLd && <script is:inline type="application/ld+json" set:html={toJsonLd(entryLd)} />}
       <Section class="pt-14 pb-6">
@@ -102,11 +104,12 @@ const entryLd = entry
         </Section>
         <Section class="pb-12 max-w-4xl">
           <ContentImage
-            src={entry.cat.image}
+            src={hero.image}
             ratio="16/9"
             sizes="(min-width: 1024px) 848px, 100vw"
             loading="eager"
             class="rounded-token"
+            imageRatio={hero.imageRatio}
           />
         </Section>
         <Section class="pb-12">

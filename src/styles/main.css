@@ -251,6 +251,24 @@
     box-shadow: 0 18px 40px -16px var(--hairline);
   }
 
+  /* Imagen completa (ContentImage, src/lib/image-fit.ts): cuando recortarla
+     para llenar el marco perdería demasiado, se muestra entera sobre una copia
+     suya ampliada y desenfocada, como la imagen del chimpancé de Summa. El
+     escalado del fondo esconde el borde traslúcido que deja el blur; el fondo
+     oscuro del marco cubre lo que quede. */
+  .img-whole { position: relative; background: var(--cover-2); }
+  .img-whole-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    filter: blur(20px) brightness(0.72) saturate(1.1);
+    transform: scale(1.25);
+  }
+  .img-whole-fg {
+    position: absolute; top: 3%; left: 3%; width: 94%; height: 94%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.45));
+  }
+
   /* Placeholder image tiles */
   .ph {
     position: relative; overflow: hidden;

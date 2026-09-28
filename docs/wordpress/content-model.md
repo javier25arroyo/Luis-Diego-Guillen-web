@@ -42,7 +42,7 @@ Si existe cualquiera de esos slugs, el frontend usa esa página para el texto vi
 | `reads` | Number | No | Contador de lecturas |
 | `tags` | Text o repeater | No | Etiquetas del artículo |
 
-La **imagen destacada** (opcional) es la que se ve al compartir el artículo en redes y la que leen los buscadores.
+La **imagen destacada** (opcional) sale en la tarjeta del artículo (listados y «Contenido relacionado»), al compartirlo en redes y en lo que leen los buscadores; el detalle no la muestra. Una imagen muy distinta de su marco (vertical, cuadrada) se muestra completa sobre fondo desenfocado en lugar de recortarse (`src/lib/image-fit.ts`).
 
 ### `publicacion`
 
@@ -59,7 +59,9 @@ La **imagen destacada** (opcional) es la que se ve al compartir el artículo en 
 | `review` | Textarea | No | Cita o reseña breve |
 | `buy_url` | URL | No | Destino del botón "Obtener" bajo la portada; sin valor, el botón abre un correo al autor |
 
-La **portada** no es un campo ACF: es la **imagen destacada** de la publicación (vertical 2:3). El frontend usa el tamaño `medium_large` que genera WordPress, o el original si es más chico. Sin imagen destacada se muestra un marcador con el título.
+La **portada** no es un campo ACF: es la **imagen destacada** de la publicación (vertical 2:3). El frontend usa el tamaño `medium_large` que genera WordPress, o el original si es más chico. Sin imagen destacada se muestra un marcador con el título. Una imagen que no sea vertical (p. ej. una foto apaisada 3:2) no se recorta: se muestra completa sobre fondo desenfocado (`src/lib/image-fit.ts`).
+
+La imagen destacada tiene que poder leerse por REST sin sesión. Un adjunto hereda el estado de la entrada desde la que se subió: si esa entrada sigue en borrador o está en la papelera, la API lo oculta y el sitio muestra el marcador. El mu-plugin `site-content.php` deja leer cualquier adjunto que sea imagen destacada de algo publicado.
 
 Año, páginas, ISBN y premios también alimentan los datos estructurados `Book` de la ficha: vacíos, simplemente no se declaran.
 
@@ -114,7 +116,10 @@ Un enlace de YouTube o Facebook pegado solo en un párrafo del contenido se mues
 | `tags` | Text o repeater | No | Etiquetas de la entrada |
 
 Título, slug, extracto, contenido e imagen destacada usan los campos nativos
-de WordPress (mismo criterio que `articulo`).
+de WordPress. A diferencia de `articulo`, la imagen destacada también sale en
+el encabezado de la entrada, además de en su tarjeta, en «Contenido
+relacionado» y al compartir; sin ella se usa la imagen de su categoría
+(`summaEntryImage` en `src/lib/summa.ts`).
 
 La categoría define la URL: `/summa/<categoría>` lista sus entradas y
 `/summa/<categoría>/<slug>` es el detalle. Nombres, frases e imágenes de las 4

@@ -226,6 +226,7 @@ export function mapWordPressArticle(post: WordPressPost<WordPressArticleAcf>): A
     tags: tagList(post.acf?.tags),
     body: renderedHtml(post.content),
     image: featuredImage(post),
+    imageRatio: featuredImageRatio(post),
     modified: optionalString(dateOnly(post.modified)),
   }
 }
@@ -235,6 +236,13 @@ export function mapWordPressArticle(post: WordPressPost<WordPressArticleAcf>): A
 function featuredImage(post: Pick<WordPressPost, '_embedded'>): string | undefined {
   const media = post._embedded?.['wp:featuredmedia']?.[0]
   return optionalString(media?.media_details?.sizes?.medium_large?.source_url ?? media?.source_url)
+}
+
+// Ancho / alto del original (medium_large lo escala sin recortar, así que es
+// la misma proporción). Sin medidas, undefined: la imagen se recorta como antes.
+function featuredImageRatio(post: Pick<WordPressPost, '_embedded'>): number | undefined {
+  const { width, height } = post._embedded?.['wp:featuredmedia']?.[0]?.media_details ?? {}
+  return width && height && width > 0 && height > 0 ? width / height : undefined
 }
 
 export function mapWordPressPublication(post: WordPressPost<WordPressPublicationAcf>): Publication {
@@ -253,6 +261,7 @@ export function mapWordPressPublication(post: WordPressPost<WordPressPublication
     review: optionalString(stripHtml(post.acf?.review)),
     buyUrl: optionalString(post.acf?.buy_url),
     cover: featuredImage(post),
+    coverRatio: featuredImageRatio(post),
   }
 }
 
@@ -268,6 +277,7 @@ export function mapWordPressMediaItem(post: WordPressPost<WordPressMediaAcf>): P
     excerpt: post.acf?.excerpt ? stripHtml(post.acf.excerpt) : rendered(post.excerpt),
     body: renderedHtml(post.content),
     image: featuredImage(post),
+    imageRatio: featuredImageRatio(post),
   }
 }
 

@@ -32,3 +32,14 @@ export function withSummaCategory<T extends { category: string }>(entries: T[]) 
     return cat ? [{ ...entry, cat }] : []
   })
 }
+
+/**
+ * Imagen de una entrada: la propia (destacada de WordPress) o, si no trae,
+ * la de su categoría. La proporción solo se conoce de la propia; la de la
+ * categoría es local y ContentImage la lee de sus metadatos.
+ */
+export function summaEntryImage(entry: { image?: string; imageRatio?: number; cat: SummaCategory }) {
+  return entry.image
+    ? { image: entry.image, imageRatio: entry.imageRatio }
+    : { image: entry.cat.image, imageRatio: undefined }
+}

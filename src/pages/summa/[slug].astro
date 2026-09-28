@@ -9,7 +9,7 @@ import ContentCard from '../../components/ContentCard.astro'
 import ContentImage from '../../components/ContentImage.astro'
 import Reveal from '../../components/Reveal.astro'
 import { repository } from '../../cms'
-import { summaCategoryBySlug, withSummaCategory } from '../../lib/summa'
+import { summaCategoryBySlug, summaEntryImage, withSummaCategory } from '../../lib/summa'
 
 // Listado de una categoría editorial de Summa (concepto p. 24-31).
 const { slug } = Astro.params
@@ -66,9 +66,8 @@ const entries = category ? all.filter((e) => e.cat.slug === category.slug) : []
           {entries.map((e, i) => (
             <Reveal delay={(i % 3) * 70} class="reveal-item">
               <ContentCard
-                item={{ ...e, category: category.name }}
+                item={{ ...e, ...summaEntryImage(e), category: category.name }}
                 href={`/summa/${category.slug}/${e.slug}`}
-                image={category.image}
               />
             </Reveal>
           ))}

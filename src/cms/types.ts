@@ -13,6 +13,9 @@ export interface Article {
   body?: string
   // Imagen destacada de WordPress: tarjeta del listado, og:image y `image` del JSON-LD.
   image?: string
+  // Proporción real (ancho / alto) de `image`: decide si se recorta o se
+  // muestra completa (ver src/lib/image-fit.ts).
+  imageRatio?: number
   // Última edición (YYYY-MM-DD): `dateModified` y `<lastmod>` del sitemap.
   modified?: string
 }
@@ -32,6 +35,8 @@ export interface Publication {
   backcover: string
   review?: string
   cover?: string
+  // Proporción real (ancho / alto) de `cover`; ver Article.imageRatio.
+  coverRatio?: number
   // Dónde conseguir la obra (tienda o editorial). Sin valor, el botón
   // "Obtener" abre un correo al autor.
   buyUrl?: string
@@ -49,6 +54,8 @@ export interface Podcast {
   body?: string
   // Imagen destacada de WordPress: tarjeta del listado y miniatura del `VideoObject`.
   image?: string
+  // Proporción real (ancho / alto) de `image`; ver Article.imageRatio.
+  imageRatio?: number
 }
 
 export interface Multimedia extends Podcast {}
