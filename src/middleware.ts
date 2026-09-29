@@ -4,6 +4,23 @@ import { repository } from './cms'
 const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
 
 /**
+ * El navegador no guarda copias del HTML propio: siempre lo vuelve a pedir.
+ * El HTML apunta a `/_astro/*.css|js` con hash y cada deploy borra los del
+ * build anterior; una copia vieja (el ClientRouter pide las páginas con
+ * `fetch()`, que acepta stale-while-revalidate) salía sin estilos. Pasó con
+ * «Gérmenes al ajillo» el 28-09-2026. La Cache API del Worker lo sigue
+ * guardando 5 min con `CACHE_CONTROL`; solo cambia lo que ve el navegador.
+ */
+export function forBrowser(response: Response): Response {
+  const isHtml = (response.headers.get('content-type') || '').includes('text/html')
+  if (!isHtml || response.headers.get('cache-control') !== CACHE_CONTROL) return response
+  // Las respuestas de `cache.match()` traen headers inmutables: se copia.
+  const copy = new Response(response.body, response)
+  copy.headers.set('cache-control', 'no-cache')
+  return copy
+}
+
+/**
  * Prefijos de spam inyectado en el WordPress anterior (obituarios, mugshots,
  * directorios falsos) que Google todavía tiene indexados. La página ya
  * responde 404 real, pero 410 (Gone) es una señal más fuerte de "no va a
@@ -123,8 +140,12 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   // En `astro dev` no se cachea: miniflare sirve la copia guardada hasta 1 h
   // (stale-while-revalidate) y una edición no se vería al recargar.
   const useCache = !import.meta.env.DEV
-  const cached = useCache ? await cache.match(request) : undefined
-  if (cached) return cached
+  // La clave lleva el build: tras un deploy no se sirve HTML guardado por el
+  // anterior, que apunta a `/_astro/*` ya borrados (ver forBrowser).
+  const cacheKey = new URL(request.url)
+  cacheKey.searchParams.set('__build', __BUILD_ID__)
+  const cached = useCache ? await cache.match(cacheKey.href) : undefined
+  if (cached) return forBrowser(cached)
 
   const key = request.url
   const pending =
@@ -150,7 +171,7 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
       const body = await response.arrayBuffer()
       if (useCache && response.status === 200 && isHtml) {
         locals.cfContext.waitUntil(
-          cache.put(request, new Response(body, { status: response.status, headers: response.headers })),
+          cache.put(cacheKey.href, new Response(body, { status: response.status, headers: response.headers })),
         )
       }
       return { body, status: response.status, statusText: response.statusText, headers: response.headers }
@@ -163,11 +184,13 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
       const redirect = await legacyArticleRedirect(request.url)
       if (redirect) return redirect
     }
-    return new Response(rendered.body, {
-      status: rendered.status,
-      statusText: rendered.statusText,
-      headers: rendered.headers,
-    })
+    return forBrowser(
+      new Response(rendered.body, {
+        status: rendered.status,
+        statusText: rendered.statusText,
+        headers: rendered.headers,
+      }),
+    )
   } finally {
     inFlight.delete(key)
   }

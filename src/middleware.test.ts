@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { CSP_DIRECTIVES, legacyArticleRedirect } from './middleware'
+import { CSP_DIRECTIVES, forBrowser, legacyArticleRedirect } from './middleware'
 
 vi.mock('./cms', () => ({
   repository: {
@@ -46,5 +46,21 @@ describe('legacyArticleRedirect', () => {
   it('deja el 404 si no hay artículo con ese slug o la ruta no es de la raíz', async () => {
     expect(await legacyArticleRedirect(`${site}/no-existe/`)).toBeNull()
     expect(await legacyArticleRedirect(`${site}/summa/la-angustia-de-la-lucidez`)).toBeNull()
+  })
+})
+
+describe('forBrowser', () => {
+  const edge = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
+  const res = (contentType: string, cacheControl = edge) =>
+    new Response('x', { headers: { 'content-type': contentType, 'cache-control': cacheControl } })
+
+  it('el HTML con la caché de borde sale al navegador con no-cache', () => {
+    expect(forBrowser(res('text/html; charset=utf-8')).headers.get('cache-control')).toBe('no-cache')
+  })
+
+  it('no toca /wp-json, RSS ni un cache-control propio de la página', () => {
+    expect(forBrowser(res('application/json')).headers.get('cache-control')).toBe(edge)
+    expect(forBrowser(res('application/xml')).headers.get('cache-control')).toBe(edge)
+    expect(forBrowser(res('text/html', 'no-store')).headers.get('cache-control')).toBe('no-store')
   })
 })

@@ -155,8 +155,13 @@ El código ya envía las cabeceras necesarias para cachear en el borde de
 Cloudflare sin retener publicaciones nuevas indefinidamente (criterio de
 `BKL-06`):
 
-- `src/middleware.ts` fija `cache-control: public, max-age=0, s-maxage=300,
-  stale-while-revalidate=3600` en toda respuesta HTML sin cabecera propia.
+- `src/middleware.ts` guarda el HTML en la Cache API del Worker con
+  `cache-control: public, max-age=0, s-maxage=300,
+  stale-while-revalidate=3600` y una clave que incluye el build
+  (`__BUILD_ID__`), así que un deploy empieza con la caché vacía. Al
+  navegador (y por tanto a la zona) le manda `cache-control: no-cache`: el
+  HTML siempre se revalida y nunca se sirve una copia que apunte a
+  `/_astro/*` de un build ya borrado.
 - `src/pages/wp-json/[...path].ts` (el proxy same-origin de la REST API)
   fija la misma cabecera en sus respuestas.
 
@@ -185,12 +190,11 @@ sección 5, o durante el corte de `BKL-09`):
    `/_astro/*` no dependen de este ajuste: ya salen con
    `max-age=31536000, immutable`.
 
-Verificación: pide dos veces seguidas una misma ruta HTML o `/wp-json/...` y
+Verificación: pide dos veces seguidas una misma ruta `/wp-json/...` y
 revisa la cabecera de respuesta `cf-cache-status` — debe pasar de `MISS` (o
 `DYNAMIC`) a `HIT` en la segunda petición dentro de la ventana de 5 minutos.
-El `cache-control` del HTML que llega al navegador debe ser el del origen
-(`public, max-age=0, s-maxage=300, stale-while-revalidate=3600`), no
-`max-age=14400`.
+El HTML, en cambio, debe llegar al navegador con `cache-control: no-cache`
+(nunca `max-age=14400`); lo cachea la Cache API del Worker, no la zona.
 
 ### 6.1. Pre-calentamiento de caché (`.github/workflows/warmup.yml`)
 

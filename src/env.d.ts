@@ -1,6 +1,9 @@
 /// <reference types="astro/client" />
 /// <reference path="../worker-configuration.d.ts" />
 
+// Definido en astro.config.mjs (vite.define); ver src/middleware.ts.
+declare const __BUILD_ID__: string
+
 // `worker-configuration.d.ts` (generado por `wrangler types` a partir de
 // wrangler.jsonc) declara `namespace Cloudflare { interface Env { ... } }`
 // con los bindings/vars públicos — es el tipo de

@@ -90,5 +90,10 @@ export default defineConfig({
     // Tailwind v4 se procesa vía PostCSS (postcss.config.mjs), no con el plugin
     // de Vite: el plugin nativo de rolldown (Astro 6 / Vite 8) es incompatible
     // y rompe el build con "Missing field `tsconfigPaths`" (withastro/astro#16542).
+    define: {
+      // Parte de la clave de la caché de borde (src/middleware.ts): cada build
+      // empieza con la caché vacía.
+      __BUILD_ID__: JSON.stringify(Date.now().toString(36)),
+    },
   },
 })
