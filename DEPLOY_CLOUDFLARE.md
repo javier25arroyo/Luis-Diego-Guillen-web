@@ -176,10 +176,21 @@ sección 5, o durante el corte de `BKL-09`):
    `s-maxage=300` que ya envían `middleware.ts` y el proxy `wp-json`, en vez
    de un TTL fijo del dashboard).
 6. Guarda y despliega la regla.
+7. **Caching** → **Configuration** → **Browser Cache TTL**: `Respect Existing
+   Headers`. Con el valor por defecto (4 horas) Cloudflare reescribe el
+   `max-age=0` del HTML a `max-age=14400` y el navegador guarda la página
+   4 horas. Tras un deploy, esa copia apunta a `/_astro/*.css` de un build
+   que ya no existe y la página sale sin estilos (pasó con «Gérmenes al
+   ajillo» el 28-09-2026 al entrar desde el listado). Los assets de
+   `/_astro/*` no dependen de este ajuste: ya salen con
+   `max-age=31536000, immutable`.
 
 Verificación: pide dos veces seguidas una misma ruta HTML o `/wp-json/...` y
 revisa la cabecera de respuesta `cf-cache-status` — debe pasar de `MISS` (o
 `DYNAMIC`) a `HIT` en la segunda petición dentro de la ventana de 5 minutos.
+El `cache-control` del HTML que llega al navegador debe ser el del origen
+(`public, max-age=0, s-maxage=300, stale-while-revalidate=3600`), no
+`max-age=14400`.
 
 ### 6.1. Pre-calentamiento de caché (`.github/workflows/warmup.yml`)
 
