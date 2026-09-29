@@ -339,9 +339,18 @@ add_action('rest_api_init', function () {
                 return is_string($value) ? trim($value) : $value;
             };
 
-            $group_list = function (string $key) use ($post_id) {
+            // Sin la extensión MB Group, Meta Box guarda cada fila de un grupo
+            // editado en el panel como texto JSON (las del seed son arrays).
+            // Al guardar «Ajustes del sitio» el 29-09-2026 eso tumbó esta ruta
+            // con un TypeError; aquí se aceptan las dos formas.
+            $decode_rows = fn (array $rows) => array_values(array_filter(array_map(
+                fn ($row) => is_string($row) ? json_decode($row, true) : $row,
+                $rows
+            ), 'is_array'));
+
+            $group_list = function (string $key) use ($post_id, $decode_rows) {
                 $rows = rwmb_meta($key, ['type' => 'group'], $post_id);
-                return is_array($rows) ? array_values($rows) : [];
+                return is_array($rows) ? $decode_rows($rows) : [];
             };
 
             $text_list = function (string $key) use ($post_id) {
@@ -349,10 +358,10 @@ add_action('rest_api_init', function () {
                 return is_array($rows) ? array_values(array_filter($rows, fn ($v) => $v !== '' && $v !== null)) : [];
             };
 
-            $footer_columns = array_map(function ($col) {
+            $footer_columns = array_map(function ($col) use ($decode_rows) {
                 return [
                     'title' => $col['title'] ?? '',
-                    'links' => isset($col['links']) && is_array($col['links']) ? array_values($col['links']) : [],
+                    'links' => isset($col['links']) && is_array($col['links']) ? $decode_rows($col['links']) : [],
                 ];
             }, $group_list('footer_columns'));
 

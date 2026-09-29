@@ -25,7 +25,7 @@ export const SITE = {
   // de la Bestia». X, Instagram y LinkedIn (los mismos de `SOCIAL`) los
   // confirmó el cliente ese mismo día.
   sameAs: [
-    'https://www.facebook.com/luisdiego.guillen',
+    'https://www.facebook.com/LDiegoGuillen',
     'https://x.com/LuisDGuillen',
     'https://www.instagram.com/luisdiegoguillen/',
     'https://www.linkedin.com/in/luis-diego-guill%C3%A9n-b17086188/',
@@ -61,9 +61,10 @@ export const PERMANENT_PUBLICATION_SLUGS = ['el-nectar-de-las-tinieblas', 'la-al
 // sitio → Redes sociales» (campos `social_<id>`); estas son las de origen.
 // `id` es también el nombre del ícono en Icon.astro.
 export const SOCIAL: { id: string; label: string; url: string }[] = [
-  // Confirmado por el cliente el 2026-09-24 (antes apuntaba a /LDiegoGuillen,
-  // que no es su perfil). Es el mismo de `SITE.sameAs`.
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/luisdiego.guillen' },
+  // Cambiado a /LDiegoGuillen el 2026-09-29 a pedido del cliente (el
+  // 2026-09-24 había confirmado /luisdiego.guillen). Es el mismo de
+  // `SITE.sameAs`.
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/LDiegoGuillen' },
   { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/luisdiegoguillen/' },
   { id: 'spotify', label: 'Spotify', url: '' },
   { id: 'youtube', label: 'YouTube', url: '' },
