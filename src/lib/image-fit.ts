@@ -5,6 +5,16 @@
 // vertical o cuadrada, que perdería 44 % o más, se muestra completa.
 export const MAX_CROP = 0.3
 
+// Estas ilustraciones de Summa se muestran completas incluso cuando el recorte
+// sería pequeño, con el mismo fondo desenfocado que «El espíritu de la ciencia».
+// Rutas locales exactas: una imagen de WordPress con el mismo nombre conserva
+// el ajuste automático según sus propias dimensiones.
+const WHOLE_SUMMA_IMAGES = new Set([
+  '/images/Acceso-abierto-al-conocimiento.webp',
+  '/images/La-ciencia-en-imágenes-y-relatos.webp',
+  '/images/Psicologia-cognicion.webp',
+])
+
 /** "16/9" → 1.777…; undefined si el texto no es una proporción válida. */
 export function parseRatio(ratio: string): number | undefined {
   const [w, h] = ratio.split('/').map((n) => Number(n.trim()))
@@ -13,10 +23,11 @@ export function parseRatio(ratio: string): number | undefined {
 
 /**
  * true si llenar el marco (`object-fit: cover`) recortaría más de MAX_CROP de
- * la imagen. Sin la proporción de la imagen (ancho / alto) no se puede saber y
- * se mantiene el recorte de siempre.
+ * la imagen, o si es una ilustración local que debe conservarse completa.
+ * Sin la proporción de la imagen (ancho / alto), el resto mantiene el recorte.
  */
-export function shouldShowWhole(imageRatio: number | undefined, frameRatio: string): boolean {
+export function shouldShowWhole(imageRatio: number | undefined, frameRatio: string, src?: string): boolean {
+  if (src && WHOLE_SUMMA_IMAGES.has(src)) return true
   const frame = parseRatio(frameRatio)
   if (!frame || !imageRatio || imageRatio < 0) return false
   const cropped = 1 - Math.min(imageRatio, frame) / Math.max(imageRatio, frame)

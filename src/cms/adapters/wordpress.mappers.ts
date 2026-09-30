@@ -104,11 +104,18 @@ function mapStatItem(item: WordPressSiteStatItem, index: number) {
 }
 
 function mapSummaAreaItem(item: WordPressSiteAreaItem, index: number) {
+  const title = item.title?.trim() || ''
+  // Los recursos ya guardados en WordPress pueden no tener imagen. Se busca
+  // su ilustración por título, nunca por posición: el cliente puede reordenar
+  // las filas o añadir recursos. Una imagen elegida en WordPress tiene prioridad.
+  const defaultArea = DEFAULT_SITE_CONTENT.summa.areas.find(
+    (area) => area.title.normalize('NFC').toLowerCase() === title.normalize('NFC').toLowerCase(),
+  )
   return {
     id: item.id?.trim() || `summa-${index}`,
-    title: item.title?.trim() || '',
+    title,
     desc: item.desc?.trim() || '',
-    image: optionalString(item.image),
+    image: optionalString(item.image) ?? defaultArea?.image,
   }
 }
 
