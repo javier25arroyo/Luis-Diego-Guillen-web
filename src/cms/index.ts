@@ -9,6 +9,7 @@ import type {
   PubCategory,
   Review,
   SummaEntry,
+  ResourceEntry,
 } from './types'
 import type { SiteContent } from './site-content'
 import { PERMANENT_PUBLICATION_SLUGS, REVIEWS } from '../data/constants'
@@ -71,6 +72,14 @@ class PermanentPublicationsRepository implements ContentRepository {
 
   getSummaEntry(slug: string): Promise<SummaEntry | null> {
     return this.base.getSummaEntry(slug)
+  }
+
+  getResourceEntries(): Promise<ResourceEntry[]> {
+    return this.base.getResourceEntries()
+  }
+
+  getResourceEntry(slug: string): Promise<ResourceEntry | null> {
+    return this.base.getResourceEntry(slug)
   }
 
   getPublications(cat?: PubCategory): Promise<Publication[]> {

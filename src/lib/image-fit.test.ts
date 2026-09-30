@@ -16,6 +16,25 @@ describe('parseRatio', () => {
 })
 
 describe('shouldShowWhole', () => {
+  it.each([
+    ['Acceso-abierto-al-conocimiento.webp', 960 / 1315],
+    ['La-ciencia-en-imágenes-y-relatos.webp', 1],
+    ['Psicologia-cognicion.webp', 3 / 2],
+  ])('preserves the complete Summa illustration %s in cards and headers', (filename, imageRatio) => {
+    for (const frame of ['16/9', '16/10', '4/3']) {
+      expect(shouldShowWhole(imageRatio, frame, `/images/${filename}`)).toBe(true)
+    }
+  })
+
+  it('keeps automatic fitting for other images and remote images with the same filename', () => {
+    expect(shouldShowWhole(1280 / 853, '16/9', '/images/Biblioteca-de-la-ciencia.webp')).toBe(false)
+    expect(shouldShowWhole(1600 / 1066, '16/9', '/images/Para-comprender-mejor-la-ciencia.webp')).toBe(false)
+    expect(shouldShowWhole(3 / 2, '16/9', '/images/Ciencia-cultura-sociedad.webp')).toBe(false)
+    expect(shouldShowWhole(3 / 2, '16/9', 'https://cms.example.com/images/Psicologia-cognicion.webp')).toBe(false)
+    // El fondo del chimpancé ya forma parte del archivo original.
+    expect(shouldShowWhole(16 / 9, '16/9', '/images/El-espiritu-de-la-ciencia.webp')).toBe(false)
+  })
+
   it('keeps cropping images close to the frame ratio', () => {
     expect(shouldShowWhole(16 / 9, '16/9')).toBe(false)
     expect(shouldShowWhole(16 / 9, '16/10')).toBe(false)

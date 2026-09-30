@@ -89,6 +89,7 @@ export interface WordPressSiteStatItem {
 
 export interface WordPressSiteAreaItem {
   id?: string
+  slug?: string
   title?: string
   desc?: string
   // URL de la imagen; el mu-plugin convierte el ID de adjunto a URL.

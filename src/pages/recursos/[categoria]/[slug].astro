@@ -1,0 +1,79 @@
+---
+import Layout from '../../../layouts/Layout.astro'
+import Section from '../../../components/Section.astro'
+import Breadcrumb from '../../../components/Breadcrumb.astro'
+import Eyebrow from '../../../components/Eyebrow.astro'
+import ContentImage from '../../../components/ContentImage.astro'
+import { repository } from '../../../cms'
+import { resourceEntryImage, withResourceCategory } from '../../../lib/resources'
+import { articleSchema, toJsonLd } from '../../../lib/schema'
+import { withBase } from '../../../lib/base'
+
+const { categoria, slug } = Astro.params
+const [site, source] = await Promise.all([
+  repository.getSiteContent(),
+  slug ? repository.getResourceEntry(slug) : Promise.resolve(null),
+])
+const entry = source ? withResourceCategory([source], site.summa.areas)[0] : undefined
+if (entry && entry.cat.slug !== categoria) {
+  return Astro.redirect(withBase(`/recursos/${entry.cat.slug}/${entry.slug}`)!, 301)
+}
+if (!entry) Astro.response.status = 404
+const hero = entry ? resourceEntryImage(entry) : undefined
+const schema = entry && hero ? articleSchema({ origin: Astro.site?.origin ?? Astro.url.origin }, {
+  title: entry.title,
+  description: entry.excerpt,
+  path: `/recursos/${entry.cat.slug}/${entry.slug}`,
+  datePublished: entry.date,
+  dateModified: entry.modified,
+  authorName: site.author.name,
+  image: hero.image,
+}) : undefined
+---
+
+<Layout
+  title={`${entry?.title ?? 'Publicación no encontrada'} — Luis Diego Guillén`}
+  description={entry?.excerpt ?? 'La publicación solicitada no existe o no está publicada.'}
+  ogTitle={entry?.title}
+  ogType="article"
+  ogImage={hero?.image}
+  noindex={!entry}
+>
+  {schema && <script is:inline type="application/ld+json" set:html={toJsonLd(schema)} />}
+  <Section class="pt-14 pb-6">
+    <Breadcrumb items={[
+      { label: 'Inicio', to: '/' },
+      { label: 'Recursos y bibliotecas', to: '/summa#recursos' },
+      ...(entry ? [{ label: entry.cat.title, to: `/recursos/${entry.cat.slug}` }] : []),
+      { label: entry?.title ?? 'Publicación no encontrada' },
+    ]} />
+  </Section>
+  {entry && hero ? (
+    <article>
+      <Section class="pb-12 max-w-4xl">
+        <Eyebrow class="mb-5">{entry.cat.title}</Eyebrow>
+        <h1 class="display-l mb-6">{entry.title}</h1>
+        {(entry.date || entry.readTime) && <p class="meta text-muted mb-8">
+          {entry.date && <time datetime={entry.date}>{entry.date}</time>}
+          {entry.readTime && <span> · {entry.readTime} de lectura</span>}
+        </p>}
+        <ContentImage src={hero.image} imageRatio={hero.imageRatio} ratio="16/9" sizes="(min-width: 1024px) 848px, 100vw" loading="eager" class="rounded-token" />
+      </Section>
+      <Section class="pb-24">
+        <div class="prose mx-auto">
+          {entry.body ? <div set:html={entry.body} /> : <p>{entry.excerpt}</p>}
+          {entry.tags.length > 0 && <div class="flex flex-wrap gap-2 mt-8 not-prose">
+            {entry.tags.map((tag) => <span class="chip">#{tag}</span>)}
+          </div>}
+          <a class="btn-link inline-block mt-10" href={withBase(`/recursos/${entry.cat.slug}`)}>Volver a {entry.cat.title}</a>
+        </div>
+      </Section>
+    </article>
+  ) : (
+    <Section class="py-16 pb-24">
+      <h1 class="display-l mb-6">Publicación no encontrada</h1>
+      <p class="text-ink-2 mb-8">La publicación no existe o no está publicada.</p>
+      <a class="btn-link" href={withBase('/summa#recursos')}>Volver a Recursos y bibliotecas</a>
+    </Section>
+  )}
+</Layout>

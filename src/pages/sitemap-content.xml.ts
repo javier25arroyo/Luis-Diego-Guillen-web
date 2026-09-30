@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { repository } from '../cms'
-import { SUMMA_CATEGORIES } from '../data/constants'
+import { SUMMA_CATEGORIES, RESOURCE_CATEGORIES } from '../data/constants'
+import { withResourceCategory } from '../lib/resources'
 import { withSummaCategory } from '../lib/summa'
 
 // `@astrojs/sitemap` solo enumera rutas que Astro resuelve en build time
@@ -22,12 +23,13 @@ function urlEntry(origin: string, path: string, lastmod?: string): string {
 export const GET: APIRoute = async ({ site }) => {
   const origin = site?.origin ?? 'https://www.luisdiegoguillen.com'
 
-  const [articles, publications, podcasts, multimedia, summaEntries] = await Promise.all([
+  const [articles, publications, podcasts, multimedia, summaEntries, resources] = await Promise.all([
     repository.getArticles(),
     repository.getPublications(),
     repository.getPodcasts(),
     repository.getMultimedia(),
     repository.getSummaEntries(),
+    repository.getResourceEntries(),
   ])
 
   const entries = [
@@ -37,6 +39,8 @@ export const GET: APIRoute = async ({ site }) => {
     ...multimedia.map((m) => urlEntry(origin, `/multimedia/${m.slug}`, m.date)),
     ...SUMMA_CATEGORIES.map((c) => urlEntry(origin, `/summa/${c.slug}`)),
     ...withSummaCategory(summaEntries).map((s) => urlEntry(origin, `/summa/${s.cat.slug}/${s.slug}`, s.modified ?? s.date)),
+    ...RESOURCE_CATEGORIES.map((category) => urlEntry(origin, `/recursos/${category.slug}`)),
+    ...withResourceCategory(resources).map((entry) => urlEntry(origin, `/recursos/${entry.cat.slug}/${entry.slug}`, entry.modified ?? entry.date)),
   ]
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`

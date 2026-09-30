@@ -97,15 +97,18 @@ export const STATS: { value: string; label: string }[] = []
 
 // Las 4 "entradas" que vivían aquí (kind: 'entrada') se movieron al CPT
 // `summa` — ver docs/superpowers/specs/2026-09-13-summa-scientiae-cpt-design.md.
-// Este repetidor ahora es solo recursos externos.
+// Este repetidor configura las tarjetas; las publicaciones viven en `recurso`.
 // Frases verbatim del concepto del cliente (PDF 30-05, p. 22-23; ver
 // docs/concepto-sitio-web-mandamientos.md §7).
 export const SUMMA_AREAS = [
-  { id: 's5', title: 'Biblioteca de la ciencia', desc: 'Libros fundamentales para descubrir, comprender y disfrutar la ciencia' },
-  { id: 's6', title: 'Para comprender mejor la ciencia', desc: 'Herramientas para desarrollar la curiosidad y el espíritu crítico' },
-  { id: 's7', title: 'Acceso abierto al conocimiento', desc: 'Bibliotecas digitales y recursos abiertos para aprender e investigar' },
-  { id: 's8', title: 'La ciencia en imágenes y relatos', desc: 'Documentales, películas y series para explorar la ciencia' },
+  { id: 's5', slug: 'biblioteca-de-la-ciencia', title: 'Biblioteca de la ciencia', desc: 'Libros fundamentales para descubrir, comprender y disfrutar la ciencia', image: '/images/Biblioteca-de-la-ciencia.webp' },
+  { id: 's6', slug: 'para-comprender-mejor-la-ciencia', title: 'Para comprender mejor la ciencia', desc: 'Herramientas para desarrollar la curiosidad y el espíritu crítico', image: '/images/Para-comprender-mejor-la-ciencia.webp' },
+  { id: 's7', slug: 'acceso-abierto-al-conocimiento', title: 'Acceso abierto al conocimiento', desc: 'Bibliotecas digitales y recursos abiertos para aprender e investigar', image: '/images/Acceso-abierto-al-conocimiento.webp' },
+  { id: 's8', slug: 'la-ciencia-en-imagenes-y-relatos', title: 'La ciencia en imágenes y relatos', desc: 'Documentales, películas y series para explorar la ciencia', image: '/images/La-ciencia-en-imágenes-y-relatos.webp' },
 ]
+
+// Identificadores permanentes: editar el título de una tarjeta no cambia su URL.
+export const RESOURCE_CATEGORIES = SUMMA_AREAS
 
 // Las 4 categorías editoriales de Summa (fijas, mismo documento §7). Cada una
 // tiene su página de listado en /summa/<slug>; una entrada del CPT `summa`

@@ -46,6 +46,11 @@ add_action('init', function () {
             'plural' => 'Summa Scientiae',
             'icon' => 'dashicons-lightbulb',
         ],
+        'recurso' => [
+            'singular' => 'Entrada de recurso',
+            'plural' => 'Recursos y bibliotecas',
+            'icon' => 'dashicons-book-alt',
+        ],
     ];
 
     foreach ($cpts as $slug => $labels) {
@@ -162,6 +167,23 @@ add_action('acf/init', function () {
     ]);
 
     acf_add_local_field_group([
+        'key' => 'group_recurso',
+        'title' => 'Campos de Recursos y bibliotecas',
+        'show_in_rest' => 1,
+        'location' => [[['param' => 'post_type', 'operator' => '==', 'value' => 'recurso']]],
+        'fields' => [
+            [
+                'key' => 'field_recurso_category', 'name' => 'category', 'label' => 'Área del recurso',
+                'type' => 'select', 'required' => 1,
+                'instructions' => 'Seleccione la tarjeta de Recursos y bibliotecas donde aparecerá esta publicación.',
+                'choices' => ldg_resource_categories(),
+            ],
+            ['key' => 'field_recurso_read_time', 'name' => 'read_time', 'label' => 'Tiempo de lectura (opcional)', 'type' => 'text'],
+            ['key' => 'field_recurso_tags', 'name' => 'tags', 'label' => 'Etiquetas (separadas por coma)', 'type' => 'text'],
+        ],
+    ]);
+
+    acf_add_local_field_group([
         'key' => 'group_resena',
         'title' => 'Campos de Reseña',
         'show_in_rest' => 1,
@@ -182,6 +204,15 @@ add_action('acf/init', function () {
 // Meta Box field group: site settings page (needs repeaters, ACF free
 // doesn't have those — Meta Box's "group" field with clone=true does).
 // -----------------------------------------------------------------------
+function ldg_resource_categories() {
+    return [
+        'biblioteca-de-la-ciencia' => 'Biblioteca de la ciencia',
+        'para-comprender-mejor-la-ciencia' => 'Para comprender mejor la ciencia',
+        'acceso-abierto-al-conocimiento' => 'Acceso abierto al conocimiento',
+        'la-ciencia-en-imagenes-y-relatos' => 'La ciencia en imágenes y relatos',
+    ];
+}
+
 add_filter('rwmb_meta_boxes', function ($meta_boxes) {
     $meta_boxes[] = [
         'title' => 'Ajustes del sitio (contenido global)',
@@ -263,9 +294,10 @@ add_filter('rwmb_meta_boxes', function ($meta_boxes) {
             [
                 'id' => 'summa_areas', 'name' => 'Summa: recursos recomendados', 'type' => 'group', 'clone' => true, 'sort_clone' => true,
                 'fields' => [
+                    ['id' => 'slug', 'name' => 'Área vinculada (seleccionar antes de cambiar el título)', 'type' => 'select', 'options' => ldg_resource_categories(), 'placeholder' => 'Detectar por el título actual'],
                     ['id' => 'title', 'name' => 'Título', 'type' => 'text'],
                     ['id' => 'desc', 'name' => 'Descripción', 'type' => 'textarea'],
-                    ['id' => 'image', 'name' => 'Imagen (opcional, se muestra a la izquierda)', 'type' => 'single_image'],
+                    ['id' => 'image', 'name' => 'Imagen de la tarjeta (opcional)', 'type' => 'single_image'],
                 ],
             ],
             ['id' => 'summa_resources_title', 'name' => 'Summa: título de recursos', 'type' => 'text'],

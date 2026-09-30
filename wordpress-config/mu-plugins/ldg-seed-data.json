@@ -43,18 +43,22 @@
       "summa_areas": [
         {
           "title": "Biblioteca de la ciencia",
+          "slug": "biblioteca-de-la-ciencia",
           "desc": "Libros fundamentales para descubrir, comprender y disfrutar la ciencia"
         },
         {
           "title": "Para comprender mejor la ciencia",
+          "slug": "para-comprender-mejor-la-ciencia",
           "desc": "Herramientas para desarrollar la curiosidad y el espíritu crítico"
         },
         {
           "title": "Acceso abierto al conocimiento",
+          "slug": "acceso-abierto-al-conocimiento",
           "desc": "Bibliotecas digitales y recursos abiertos para aprender e investigar"
         },
         {
           "title": "La ciencia en imágenes y relatos",
+          "slug": "la-ciencia-en-imagenes-y-relatos",
           "desc": "Documentales, películas y series para explorar la ciencia"
         }
       ],

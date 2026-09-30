@@ -11,10 +11,11 @@ import { repository } from '../../cms'
 import { emphasize } from '../../lib/emphasis'
 import { withSummaCategory } from '../../lib/summa'
 import { SUMMA_CATEGORIES } from '../../data/constants'
+import { resourceAreaCategory } from '../../lib/resources'
 
 const site = await repository.getSiteContent()
 const entradas = withSummaCategory(await repository.getSummaEntries())
-const recursos = site.summa.areas
+const recursos = site.summa.areas.map((area) => ({ ...area, category: resourceAreaCategory(area) }))
 // Portal (concepto p. 22): cada categoría editorial con sus 3 entradas más
 // recientes; el listado completo vive en /summa/<categoría>.
 const bloques = SUMMA_CATEGORIES.map((cat) => ({
@@ -93,25 +94,37 @@ const bloques = SUMMA_CATEGORIES.map((cat) => ({
       }
     </div>
   </Section>
-  <div style="background:var(--surface)" class="border-y border-hair-soft">
+  <div id="recursos" style="background:var(--surface)" class="border-y border-hair-soft">
     <Section class="py-16">
       <Eyebrow class="mb-8">{site.summa.resourcesTitle}</Eyebrow>
       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {
-          recursos.map((s, i) => (
+          recursos.map((s, i) => {
+            const Tag = s.category ? 'a' : 'div'
+            return (
             <Reveal delay={i * 60}>
-              <div class="border border-hair-soft rounded-token p-6 h-full bg-page">
-                <Icon name="book" size={22} class="text-accent mb-4" />
-                <h3 class="display-s mb-2" style="font-size:1.1rem">
-                  {s.title}
-                </h3>
-                <p class="text-ink-2 text-sm leading-relaxed" set:html={emphasize(s.desc)} />
-              </div>
+              <Tag href={s.category ? withBase(`/recursos/${s.category.slug}`) : undefined} class="border border-hair-soft rounded-token overflow-hidden h-full bg-page flex flex-col group" style="text-decoration:none">
+                {s.image ? (
+                  <ContentImage
+                    src={s.image}
+                    ratio="16/9"
+                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
+                    class="w-full"
+                  />
+                ) : null}
+                <div class="p-6 flex flex-col flex-1">
+                  {!s.image && <Icon name="book" size={22} class="text-accent mb-4" />}
+                  <h3 class="display-s mb-2" style="font-size:1.1rem">
+                    {s.title}
+                  </h3>
+                  <p class="text-ink-2 text-sm leading-relaxed" set:html={emphasize(s.desc)} />
+                  {s.category && <span class="btn-link inline-flex items-center gap-1.5 mt-5">Ver publicaciones <Icon name="arrow" size={13} /></span>}
+                </div>
+              </Tag>
             </Reveal>
-          ))
+          )})
         }
       </div>
     </Section>
   </div>
 </Layout>
-

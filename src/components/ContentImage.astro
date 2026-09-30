@@ -24,7 +24,7 @@ interface Props {
 // fondo desenfocado de sí misma; ver src/lib/image-fit.ts.
 const { src, ratio, sizes, alt = '', loading = 'lazy', fetchpriority, class: cls = '' } = Astro.props
 const local = localImage(src)
-const whole = shouldShowWhole(local ? local.width / local.height : Astro.props.imageRatio, ratio)
+const whole = shouldShowWhole(local ? local.width / local.height : Astro.props.imageRatio, ratio, src)
 // El fondo pide la misma URL (o el mismo srcset) que la imagen: el navegador
 // la descarga una sola vez.
 const layers = whole

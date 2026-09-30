@@ -24,6 +24,31 @@ const settingsPost = (acf: WordPressSiteContentAcf): WordPressPost<WordPressSite
 })
 
 describe('WordPress mappers', () => {
+  it('recovers local resource illustrations when WordPress has only titles and descriptions', () => {
+    const areas = [...DEFAULT_SITE_CONTENT.summa.areas].reverse()
+    const site = mapWordPressSiteContent(settingsPost({
+      summa_areas: areas.map(({ title, desc }) => ({ title, desc, image: ' ' })),
+    }))
+
+    expect(site.summa.areas.map(({ image }) => image)).toEqual(areas.map(({ image }) => image))
+    expect(site.summa.areas.map(({ title }) => title)).toEqual(areas.map(({ title }) => title))
+  })
+
+  it('preserves a WordPress resource image and does not assign unrelated illustrations to new resources', () => {
+    const site = mapWordPressSiteContent(settingsPost({
+      summa_areas: [
+        { title: 'Recurso nuevo', desc: 'Descripción nueva' },
+        { title: 'Biblioteca de la ciencia', image: ' https://cms.example.com/custom.webp ' },
+        { title: ' LA CIENCIA EN IMA\u0301GENES Y RELATOS ', desc: 'Descripción editada' },
+      ],
+    }))
+
+    expect(site.summa.areas[0].image).toBeUndefined()
+    expect(site.summa.areas[1].image).toBe('https://cms.example.com/custom.webp')
+    expect(site.summa.areas[2].image).toBe('/images/La-ciencia-en-imágenes-y-relatos.webp')
+    expect(site.summa.areas[2].desc).toBe('Descripción editada')
+  })
+
   it('maps an article REST response to the local Article model', () => {
     const post: WordPressPost<WordPressArticleAcf> = {
       id: 101,

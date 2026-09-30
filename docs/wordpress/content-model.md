@@ -18,6 +18,7 @@ WordPress funciona como CMS headless. El cliente administra el contenido en Word
 | `multimedia` | `multimedia` | Videos, entrevistas y otros recursos audiovisuales |
 | `resena` | `resena` | Reseñas externas |
 | `summa` | `summa` | Entradas propias de Summa Scientiae |
+| `recurso` | `recurso` | Publicaciones de Recursos y bibliotecas, con menú propio |
 
 Cada CPT debe tener `show_in_rest=true`.
 
@@ -106,6 +107,23 @@ Un enlace de YouTube o Facebook pegado solo en un párrafo del contenido se mues
 | `excerpt` | Textarea | No | Texto completo de la reseña (fragmento aportado por la fuente) |
 | `pub_slug` | Text | No | Slug de la `publicacion` reseñada, para mostrar su portada real |
 
+### `recurso`
+
+Menú propio **Recursos y bibliotecas**, separado de Summa Scientiae. Admite título,
+editor de contenido, extracto, imagen destacada y revisiones.
+
+| Campo ACF | Tipo | Obligatorio | Descripción |
+| --- | --- | --- | --- |
+| `category` | Select | Sí | `biblioteca-de-la-ciencia`, `para-comprender-mejor-la-ciencia`, `acceso-abierto-al-conocimiento` o `la-ciencia-en-imagenes-y-relatos` |
+| `read_time` | Text | No | Tiempo de lectura |
+| `tags` | Text | No | Etiquetas separadas por comas |
+
+Cada tarjeta abre `/recursos/<área>` con las publicaciones de esa área. El detalle
+vive en `/recursos/<área>/<slug>` y muestra `content.rendered`. La imagen destacada
+tiene prioridad sobre la ilustración del área. Solo se consulta contenido público;
+una entrada inexistente devuelve 404 y una categoría incorrecta redirige a su URL
+canónica. Guía de uso y activación: [Recursos y bibliotecas](recursos-y-bibliotecas.md).
+
 ### `summa`
 
 | Field name | Type | Required | Uso |
@@ -170,7 +188,7 @@ Estos campos alimentan la portada, el autor, Summa, el pie de página y el conta
 | `summa_eyebrow` | Text | No | Eyebrow de Summa |
 | `summa_title` | Text | No | Título de Summa |
 | `summa_intro` | Textarea | No | Introducción de Summa |
-| `summa_areas` | Repeater | No | Recursos recomendados (`title`, `desc`, `image` opcional a la izquierda de la tarjeta) |
+| `summa_areas` | Repeater | No | Tarjetas de recursos (`slug` como área vinculada estable, `title`, `desc`, `image` opcional); sin imagen se usa la ilustración local del área |
 | `summa_resources_title` | Text | No | Título de recursos |
 | `footer_eyebrow` | Text | No | Eyebrow del pie |
 | `footer_summary` | Textarea | No | Resumen del sitio en el pie |

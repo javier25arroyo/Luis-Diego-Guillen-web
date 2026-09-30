@@ -1,5 +1,6 @@
 import type { Article, Multimedia, Podcast, PubCategory, Publication, Review } from '../types'
 import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
+import { resourceAreaCategory } from '../../lib/resources'
 import type {
   WordPressArticleAcf,
   WordPressMediaAcf,
@@ -104,11 +105,17 @@ function mapStatItem(item: WordPressSiteStatItem, index: number) {
 }
 
 function mapSummaAreaItem(item: WordPressSiteAreaItem, index: number) {
+  const title = item.title?.trim() || ''
+  // Los recursos ya guardados en WordPress pueden no tener imagen. Se busca
+  // su ilustración por título, nunca por posición: el cliente puede reordenar
+  // las filas o añadir recursos. Una imagen elegida en WordPress tiene prioridad.
+  const defaultArea = resourceAreaCategory(item)
   return {
     id: item.id?.trim() || `summa-${index}`,
-    title: item.title?.trim() || '',
+    slug: defaultArea?.slug,
+    title,
     desc: item.desc?.trim() || '',
-    image: optionalString(item.image),
+    image: optionalString(item.image) ?? defaultArea?.image,
   }
 }
 
