@@ -54,7 +54,7 @@ const settings = {
   summa_eyebrow: site.summa.eyebrow,
   summa_title: site.summa.title,
   summa_intro: site.summa.intro,
-  summa_areas: site.summa.areas.map(({ title, desc }) => ({ title, desc })),
+  summa_areas: site.summa.areas.map(({ slug, title, desc }) => ({ slug, title, desc })),
   summa_resources_title: site.summa.resourcesTitle,
   footer_eyebrow: site.footer.eyebrow,
   footer_summary: site.footer.summary,

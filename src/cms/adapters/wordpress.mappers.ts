@@ -1,5 +1,6 @@
 import type { Article, Multimedia, Podcast, PubCategory, Publication, Review } from '../types'
 import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
+import { resourceAreaCategory } from '../../lib/resources'
 import type {
   WordPressArticleAcf,
   WordPressMediaAcf,
@@ -108,11 +109,10 @@ function mapSummaAreaItem(item: WordPressSiteAreaItem, index: number) {
   // Los recursos ya guardados en WordPress pueden no tener imagen. Se busca
   // su ilustración por título, nunca por posición: el cliente puede reordenar
   // las filas o añadir recursos. Una imagen elegida en WordPress tiene prioridad.
-  const defaultArea = DEFAULT_SITE_CONTENT.summa.areas.find(
-    (area) => area.title.normalize('NFC').toLowerCase() === title.normalize('NFC').toLowerCase(),
-  )
+  const defaultArea = resourceAreaCategory(item)
   return {
     id: item.id?.trim() || `summa-${index}`,
+    slug: defaultArea?.slug,
     title,
     desc: item.desc?.trim() || '',
     image: optionalString(item.image) ?? defaultArea?.image,

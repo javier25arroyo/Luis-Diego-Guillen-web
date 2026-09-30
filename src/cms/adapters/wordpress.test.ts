@@ -2,6 +2,46 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { WordPressAdapter } from './wordpress'
 
 describe('WordPressAdapter', () => {
+  it('loads resource posts and their full content from their own endpoint', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      json: async () => [{
+        id: 301, slug: 'libro-recomendado', date: '2026-09-29T12:00:00',
+        title: { rendered: 'Libro recomendado' },
+        content: { rendered: '<p>Texto del cliente <a href="https://example.com/libro">Consultar libro</a></p>' },
+        acf: { category: 'biblioteca-de-la-ciencia', tags: 'libros, ciencia' },
+      }],
+    } as Response)
+    const adapter = new WordPressAdapter('https://cms.example.com/wp-json/wp/v2')
+    const entries = await adapter.getResourceEntries()
+    const entry = await adapter.getResourceEntry('libro-recomendado')
+    expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+      'https://cms.example.com/wp-json/wp/v2/recurso?_embed=1&per_page=100',
+      'https://cms.example.com/wp-json/wp/v2/recurso?_embed=1&slug=libro-recomendado&per_page=1',
+    ])
+    expect(entries).toHaveLength(1)
+    expect(entry?.category).toBe('biblioteca-de-la-ciencia')
+    expect(entry?.body).toContain('Consultar libro</a>')
+    expect(entry?.tags).toEqual(['libros', 'ciencia'])
+  })
+
+  it('does not restore removed resource posts from local samples', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true, json: async () => [] } as unknown as Response)
+    const adapter = new WordPressAdapter('https://cms.example.com/wp-json/wp/v2')
+    await expect(adapter.getResourceEntries()).resolves.toEqual([])
+    await expect(adapter.getResourceEntry('borrador')).resolves.toBeNull()
+  })
+
+  it('loads additional resource pages reported by WordPress', async () => {
+    const post = (id: number) => ({ id, slug: `recurso-${id}`, date: '', acf: { category: 'biblioteca-de-la-ciencia' } })
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify([post(1)]), { headers: { 'X-WP-TotalPages': '2' } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([post(101)]), { headers: { 'X-WP-TotalPages': '2' } }))
+    const entries = await new WordPressAdapter('https://cms.example.com/wp-json/wp/v2').getResourceEntries()
+    expect(entries.map((entry) => entry.slug)).toEqual(['recurso-1', 'recurso-101'])
+    expect(fetchMock.mock.calls[1][0]).toContain('recurso?_embed=1&per_page=100&page=2')
+  })
+
   afterEach(() => {
     vi.restoreAllMocks()
   })

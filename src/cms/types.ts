@@ -84,3 +84,4 @@ export interface Review {
 // Mismo shape que Article: las entradas de Summa Scientiae son piezas
 // editoriales igual que un artículo, solo que viven en su propio CPT/ruta.
 export type SummaEntry = Article
+export type ResourceEntry = Article

@@ -21,6 +21,7 @@ export interface StatItem {
 
 export interface SummaAreaItem {
   id: string
+  slug?: string
   title: string
   desc: string
   image?: string

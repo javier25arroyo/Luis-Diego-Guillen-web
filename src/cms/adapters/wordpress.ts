@@ -1,4 +1,4 @@
-import type { Article, Multimedia, Podcast, PubCategory, Publication, Review, SummaEntry } from '../types'
+import type { Article, Multimedia, Podcast, PubCategory, Publication, Review, SummaEntry, ResourceEntry } from '../types'
 import type { ContentRepository } from '../repository'
 import { DEFAULT_SITE_CONTENT, type SiteContent } from '../site-content'
 import {
@@ -120,6 +120,14 @@ export class WordPressAdapter implements ContentRepository {
     return this.getCollection<WordPressPost<WordPressArticleAcf>, SummaEntry>('summa', mapWordPressArticle)
   }
 
+  async getResourceEntries(): Promise<ResourceEntry[]> {
+    return this.getCollection<WordPressPost<WordPressArticleAcf>, ResourceEntry>('recurso', mapWordPressArticle, { paginate: true })
+  }
+
+  async getResourceEntry(slug: string): Promise<ResourceEntry | null> {
+    return this.getSingle<WordPressPost<WordPressArticleAcf>, ResourceEntry>('recurso', slug, mapWordPressArticle)
+  }
+
   async getSummaEntry(slug: string): Promise<SummaEntry | null> {
     return this.getSingle<WordPressPost<WordPressArticleAcf>, SummaEntry>('summa', slug, mapWordPressArticle)
   }
@@ -127,7 +135,7 @@ export class WordPressAdapter implements ContentRepository {
   private async getCollection<TPost, TResult>(
     postType: string,
     mapper: Mapper<TPost, TResult>,
-    { strict = false } = {},
+    { strict = false, paginate = false } = {},
   ): Promise<TResult[]> {
     if (!this.baseUrl) {
       if (strict) throw new Error('VITE_WORDPRESS_API_URL sin configurar')
@@ -135,7 +143,18 @@ export class WordPressAdapter implements ContentRepository {
     }
 
     try {
-      const posts = await this.request<TPost[]>(`${postType}?_embed=1&per_page=${DEFAULT_PER_PAGE}`)
+      const posts: TPost[] = []
+      let totalPages = 1
+      for (let page = 1; page <= totalPages; page++) {
+        const batch = await this.request<TPost[]>(
+          `${postType}?_embed=1&per_page=${DEFAULT_PER_PAGE}${page > 1 ? `&page=${page}` : ''}`,
+          (response) => {
+            const count = Number(response.headers?.get('X-WP-TotalPages'))
+            if (paginate && page === 1 && Number.isInteger(count) && count > 0) totalPages = count
+          },
+        )
+        posts.push(...batch)
+      }
       return posts.map(mapper)
     } catch (error) {
       if (strict) throw error
@@ -167,7 +186,7 @@ export class WordPressAdapter implements ContentRepository {
     }
   }
 
-  private async request<T>(path: string): Promise<T> {
+  private async request<T>(path: string, onResponse?: (response: Response) => void): Promise<T> {
     const response = await fetch(`${this.baseUrl}/${path}`, {
       headers: { Accept: 'application/json' },
       signal: AbortSignal.timeout(10_000),
@@ -177,6 +196,7 @@ export class WordPressAdapter implements ContentRepository {
       throw new Error(`WordPress request failed with status ${response.status}`)
     }
 
+    onResponse?.(response)
     return response.json() as Promise<T>
   }
 }
