@@ -100,12 +100,22 @@ const bloques = SUMMA_CATEGORIES.map((cat) => ({
         {
           recursos.map((s, i) => (
             <Reveal delay={i * 60}>
-              <div class="border border-hair-soft rounded-token p-6 h-full bg-page">
-                <Icon name="book" size={22} class="text-accent mb-4" />
-                <h3 class="display-s mb-2" style="font-size:1.1rem">
-                  {s.title}
-                </h3>
-                <p class="text-ink-2 text-sm leading-relaxed" set:html={emphasize(s.desc)} />
+              <div class="border border-hair-soft rounded-token overflow-hidden h-full bg-page flex flex-col">
+                {s.image ? (
+                  <ContentImage
+                    src={s.image}
+                    ratio="16/9"
+                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
+                    class="w-full"
+                  />
+                ) : null}
+                <div class="p-6 flex flex-col flex-1">
+                  {!s.image && <Icon name="book" size={22} class="text-accent mb-4" />}
+                  <h3 class="display-s mb-2" style="font-size:1.1rem">
+                    {s.title}
+                  </h3>
+                  <p class="text-ink-2 text-sm leading-relaxed" set:html={emphasize(s.desc)} />
+                </div>
               </div>
             </Reveal>
           ))
