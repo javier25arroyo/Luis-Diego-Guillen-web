@@ -586,6 +586,17 @@
   .matrix { gap: 12px; }
   .split { gap: 14px; }
   section { margin-bottom: 34px; }
+  .resource-guide { font-size: 14px; line-height: 1.5; }
+  .resource-guide .section-head { margin-bottom: 16px; }
+  .resource-guide .steps li { grid-template-columns: 32px 1fr; gap: 12px; padding-bottom: 12px; }
+  .resource-guide .step-num { width: 32px; height: 32px; }
+  .resource-guide .steps li:not(:last-child)::before { left: 15px; top: 32px; }
+  .resource-guide .step-body p { margin-top: 3px; }
+  .resource-guide .tbl { font-size: 13px; }
+  .resource-guide .tbl td, .resource-guide .tbl th { padding: 7px 10px; }
+  .resource-guide .block { margin-bottom: 18px; }
+  .print-checklist .checklist li { padding-top: 5px; padding-bottom: 5px; font-size: 0.86rem; }
+  .print-checklist footer { padding-top: 14px; gap: 6px; break-inside: avoid; }
 </style>
 </head>
 <body>
@@ -594,7 +605,8 @@
   <div class="masthead">
     <div class="eyebrow">luisdiegoguillen.com · guía interna</div>
     <h1>Bitácora <em>editorial</em></h1>
-    <p class="lead">Todo lo necesario para publicar contenido en el sitio: cómo funciona, qué tipos existen, qué campos pide cada uno, qué comandos tiene el editor, qué tamaño deben tener las imágenes y qué conviene evitar. Pensada para quien carga artículos, libros, podcasts o reseñas desde una computadora con Windows 11, sin tocar código.</p>
+    <p class="lead">Todo lo necesario para publicar contenido en el sitio: cómo funciona, qué tipos existen, qué campos pide cada uno, qué comandos tiene el editor, qué tamaño deben tener las imágenes y qué conviene evitar. Pensada para quien carga artículos, libros, podcasts, reseñas o recursos desde una computadora con Windows 11, sin tocar código.</p>
+    <p class="hint">Incluye la guía de <strong>Recursos y bibliotecas</strong> en las secciones <a href="#publicar-recursos">04A</a> y <a href="#editar-recursos">04B</a>.</p>
   </div>
 
   <div class="facts">
@@ -699,7 +711,7 @@
     <div class="section-head">
       <div class="num">03</div>
       <h2>Cómo publicar, paso a paso</h2>
-      <p>El mismo recorrido sirve para los seis tipos de contenido — solo cambia la ficha de campos del paso 6.</p>
+      <p>El mismo recorrido sirve para los siete tipos de contenido — solo cambia la ficha de campos del paso 6.</p>
     </div>
     <ol class="steps">
       <li>
@@ -708,7 +720,7 @@
       </li>
       <li>
         <span class="step-num">2</span>
-        <div class="step-body"><strong>Elegí el tipo de contenido</strong> en el menú lateral.<p>Artículos, Publicaciones, Podcast, Multimedia, Reseñas o Summa Scientiae.</p></div>
+        <div class="step-body"><strong>Elegí el tipo de contenido</strong> en el menú lateral.<p>Artículos, Publicaciones, Podcast, Multimedia, Reseñas, Summa Scientiae o Recursos y bibliotecas.</p></div>
       </li>
       <li>
         <span class="step-num">3</span>
@@ -754,7 +766,7 @@
     <div class="section-head">
       <div class="num">04</div>
       <h2>Qué podés publicar</h2>
-      <p>Seis tipos de contenido, cada uno con su propio menú y su propia ficha de campos. Escribí solo el dato, sin adornos: el sitio agrega íconos, etiquetas y formato. <span style="color:var(--accent)">●</span> completalo siempre · <span style="color:var(--hairline)">○</span> opcional.</p>
+      <p>Siete tipos de contenido, cada uno con su propio menú y su propia ficha de campos. Escribí solo el dato, sin adornos: el sitio agrega íconos, etiquetas y formato. <span style="color:var(--accent)">●</span> completalo siempre · <span style="color:var(--hairline)">○</span> opcional. Recursos y bibliotecas tiene su guía completa en la sección 04A.</p>
     </div>
     <div class="grid-cards">
 
@@ -866,11 +878,75 @@
         <tr><td>Ciencia, cultura y sociedad</td><td>Un diálogo permanente entre la ciencia y las sociedades humanas.</td></tr>
         <tr><td>Psicología y cognición</td><td>Cómo construimos nuestra vivencia del mundo.</td></tr>
       </table>
-      <h3>Recursos y bibliotecas: su propio menú</h3>
-      <p class="menu-path"><a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=recurso">Menú lateral → Recursos y bibliotecas → Añadir Entrada de recurso</a></p>
-      <p class="hint">Creá una publicación con título, contenido y extracto. En <strong>Área del recurso</strong>, elegí Biblioteca de la ciencia, Para comprender mejor la ciencia, Acceso abierto al conocimiento o La ciencia en imágenes y relatos. Podés añadir imágenes, enlaces y archivos desde el editor. La imagen destacada es opcional; sin ella se usa la ilustración del área.</p>
-      <p class="hint">Cada tarjeta abre las publicaciones de su área y cada publicación tiene su página completa. Los textos e imágenes de las cuatro tarjetas se editan en <strong>Ajustes del sitio → «Summa: recursos recomendados»</strong>: seleccioná <strong>Área vinculada</strong> antes de cambiar el título para conservar el enlace.</p>
+      <p class="hint" style="margin-top: 10px;">Las cuatro tarjetas de <strong>Recursos y bibliotecas</strong> abren sus propios listados de publicaciones. Para añadir contenido usá su menú independiente y seguí la guía 04A.</p>
     </div>
+  </section>
+
+  <!-- 04A ----------------------------------------------------------- -->
+  <section id="publicar-recursos" class="new-page resource-guide">
+    <div class="section-head">
+      <div class="num">04A · Recursos y bibliotecas</div>
+      <h2>Crear una entrada en la nueva sección</h2>
+      <p>Cada área admite varias publicaciones. El visitante entra a <strong>Summa Scientiae → Recursos y bibliotecas → tarjeta del área → publicación</strong> para leer el contenido completo.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="step-num">1</span><div class="step-body"><strong>Abrí el menú propio «Recursos y bibliotecas».</strong><p>En el menú lateral de WordPress, hacé clic en <a href="https://cms.luisdiegoguillen.com/wp-admin/post-new.php?post_type=recurso">Añadir Entrada de recurso</a> (el botón también puede decir «Añadir nuevo»).</p></div></li>
+      <li><span class="step-num">2</span><div class="step-body"><strong>Escribí el título y el contenido.</strong><p>Explicá qué recomendás, por qué es útil y cómo consultarlo. Usá párrafos, títulos H2/H3, listas e imágenes. Para añadir enlaces o un PDF, seguí la sección 04B.</p></div></li>
+      <li><span class="step-num">3</span><div class="step-body"><strong>Elegí «Área del recurso».</strong><p>Bajá a <strong>Campos de Recursos y bibliotecas</strong> y seleccioná una de las cuatro opciones de la tabla. Este campo es obligatorio y determina en qué listado aparece la entrada.</p></div></li>
+      <li><span class="step-num">4</span><div class="step-body"><strong>Completá el extracto y, si querés, una imagen.</strong><p>En la barra derecha, escribí un <strong>Extracto</strong> de una o dos frases. La <strong>Imagen destacada</strong> es opcional: si la dejás vacía, se usa la ilustración del área. El <strong>Tiempo de lectura</strong> y las <strong>Etiquetas</strong> también son opcionales.</p></div></li>
+      <li><span class="step-num">5</span><div class="step-body"><strong>Revisá y publicá.</strong><p>Guardá el borrador, comprobá el texto, el área y los enlaces. Pulsá <strong>Publicar</strong> y confirmá si WordPress lo pide. Mientras sea borrador, no aparece en el sitio público.</p></div></li>
+      <li><span class="step-num">6</span><div class="step-body"><strong>Abrí la publicación en el sitio.</strong><p>Esperá unos minutos, entrá en <a href="https://www.luisdiegoguillen.com/summa#recursos">Recursos y bibliotecas</a>, abrí la tarjeta del área y luego tu entrada. Revisá que se lean el contenido y las imágenes y que los enlaces funcionen.</p></div></li>
+    </ol>
+    <div class="block" style="margin-top: 8px;">
+      <h3>Qué área elegir</h3>
+      <table class="tbl">
+        <tr><th>Área del recurso</th><th>Qué podés incluir</th></tr>
+        <tr><td>Biblioteca de la ciencia</td><td>Libros de ciencia, recomendaciones y guías de lectura.</td></tr>
+        <tr><td>Para comprender mejor la ciencia</td><td>Explicaciones, materiales didácticos y herramientas para aprender.</td></tr>
+        <tr><td>Acceso abierto al conocimiento</td><td>Bibliotecas digitales, repositorios y materiales de acceso abierto.</td></tr>
+        <tr><td>La ciencia en imágenes y relatos</td><td>Documentales, películas, series y relatos sobre ciencia.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 04B ----------------------------------------------------------- -->
+  <section id="editar-recursos" class="new-page resource-guide">
+    <div class="section-head">
+      <div class="num">04B · Recursos y bibliotecas</div>
+      <h2>Añadir materiales y mantener el contenido</h2>
+      <p>La publicación guarda el contenido que se lee al entrar. La tarjeta del área es la puerta de acceso a todas sus publicaciones.</p>
+    </div>
+    <div class="block">
+      <h3>Enlazar un libro, una biblioteca o un video</h3>
+      <ol class="mini-steps">
+        <li>Escribí un texto claro, como <strong>Consultar el libro</strong> o <strong>Ver el documental</strong>.</li>
+        <li>Seleccioná ese texto y pulsá <kbd>Ctrl</kbd> + <kbd>K</kbd>.</li>
+        <li>Pegá la dirección completa, con <strong>https://</strong>, y confirmá con <kbd>Enter</kbd>. En esta sección usá enlaces para videos; no depende del reproductor de Multimedia.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Ofrecer un documento PDF</h3>
+      <p class="hint">En una línea nueva del editor, escribí <strong>/archivo</strong>, elegí el bloque <strong>Archivo</strong> y subí el documento o seleccionalo desde la Biblioteca de medios. Poné un nombre claro, como «Descargar guía de lectura (PDF)». Si aparece la opción de incrustarlo, desactivala para dejar un enlace de descarga sencillo. Comprobá la descarga en el sitio publicado.</p>
+    </div>
+    <div class="block">
+      <h3>Editar o retirar una publicación</h3>
+      <ol class="mini-steps">
+        <li>Abrí <strong>Recursos y bibliotecas</strong> y buscá el título en el listado.</li>
+        <li>Entrá a editar, hacé los cambios y pulsá <strong>Actualizar</strong> (o <strong>Guardar</strong>, según la versión del editor).</li>
+        <li>Para retirarla temporalmente, cambiala a <strong>Borrador</strong>. Después de actualizarse la caché, dejará de mostrarse. Podés volver a publicarla más adelante.</li>
+      </ol>
+      <p class="hint" style="margin-top: 8px;">Conservá la dirección (slug). Elegí bien el área antes de publicar: cambiarla después también cambia la dirección de la entrada.</p>
+    </div>
+    <div class="block">
+      <h3>Editar las cuatro tarjetas de acceso</h3>
+      <p class="hint">Entrá en <strong>Páginas → Ajustes del sitio → Summa: recursos recomendados</strong>. En la fila correspondiente, elegí primero <strong>Área vinculada</strong>; luego podés cambiar el <strong>Título</strong>, la <strong>Descripción</strong> o la <strong>Imagen de la tarjeta</strong>. Guardá con <strong>Actualizar</strong>. El área vinculada conserva el enlace aunque cambies el título o el orden.</p>
+    </div>
+    <table class="tbl">
+      <tr><th>Si sucede esto</th><th>Qué revisar</th></tr>
+      <tr><td>No aparece el menú nuevo</td><td>Avisale al contacto técnico para que revise la activación y el acceso de tu usuario.</td></tr>
+      <tr><td>El área aparece vacía</td><td>Comprobá que la entrada esté publicada y que tenga seleccionada esa Área del recurso.</td></tr>
+      <tr><td>Veo la ilustración del área</td><td>Es normal si no elegiste una Imagen destacada propia para la publicación.</td></tr>
+    </table>
   </section>
 
   <!-- 05 ------------------------------------------------------------ -->
@@ -1006,11 +1082,11 @@
       <h3>Tamaños por lugar</h3>
       <table class="tbl">
         <tr><th>Dónde se usa</th><th>Forma</th><th>Tamaño (píxeles)</th><th>Peso máx.</th><th>Formato</th></tr>
-        <tr><td>Imagen destacada de Artículos, Summa, Podcast y Multimedia</td><td>Horizontal 16:9</td><td><strong>1920 × 1080</strong></td><td>300 KB</td><td>JPG o WebP</td></tr>
+        <tr><td>Imagen destacada de Artículos, Summa, Recursos y bibliotecas, Podcast y Multimedia</td><td>Horizontal 16:9</td><td><strong>1920 × 1080</strong></td><td>300 KB</td><td>JPG o WebP</td></tr>
         <tr><td>Portada de una Publicación (libro)</td><td>Vertical 2:3</td><td><strong>1200 × 1800</strong></td><td>400 KB</td><td>JPG o WebP</td></tr>
         <tr><td>Imagen destacada de una Reseña</td><td>Cuadrada 1:1</td><td><strong>800 × 800</strong></td><td>150 KB</td><td>JPG o PNG</td></tr>
         <tr><td>Imagen dentro del cuerpo del texto</td><td>Libre (mejor horizontal)</td><td><strong>1600</strong> de ancho</td><td>300 KB</td><td>JPG o WebP</td></tr>
-        <tr><td>Recurso de Summa (Ajustes del sitio)</td><td>Vertical 2:3</td><td><strong>800 × 1200</strong></td><td>200 KB</td><td>JPG o WebP</td></tr>
+        <tr><td>Tarjeta de Recursos y bibliotecas (Ajustes del sitio)</td><td>Horizontal 16:9</td><td><strong>1920 × 1080</strong></td><td>300 KB</td><td>JPG o WebP</td></tr>
         <tr><td>Retrato del autor (portada y «El autor»; se sube en Ajustes del sitio → Autor: retrato)</td><td>Vertical 3:4</td><td><strong>1200 × 1600</strong></td><td>300 KB</td><td>JPG o WebP</td></tr>
       </table>
       <ul class="plain" style="margin-top: 12px;">
@@ -1123,7 +1199,7 @@
         <tr><td>Secciones de listado</td><td>Los rótulos chicos («eyebrows») sobre cada bloque de la portada.</td></tr>
         <tr><td>Newsletter</td><td>El bloque de suscripción de la portada.</td></tr>
         <tr><td>Autor</td><td>La página «El autor»: nombre, párrafos de presentación, <strong>retrato</strong> (la foto que se ve también en la portada), estadísticas y botones.</td></tr>
-        <tr><td>Summa</td><td>La página Summa Scientiae y sus recursos recomendados (título, descripción e imagen opcional).</td></tr>
+        <tr><td>Summa</td><td>La página Summa Scientiae y las tarjetas de recursos: Área vinculada, título, descripción e imagen opcional. Las publicaciones se editan en el menú Recursos y bibliotecas (04A–04B).</td></tr>
         <tr><td>Pie de página</td><td>El pie de todas las páginas, incluidos los textos legales.</td></tr>
         <tr><td>Redes sociales</td><td>Los íconos del bloque «Síganos» del pie: Facebook, Instagram, Spotify, YouTube, X y LinkedIn. Pegá la dirección completa de tu perfil (con https://).</td></tr>
         <tr><td>Contacto</td><td>La página «Contáctenos».</td></tr>
@@ -1207,7 +1283,7 @@
   </section>
 
   <!-- 12 ------------------------------------------------------------ -->
-  <section class="new-page">
+  <section class="new-page print-checklist">
     <div class="section-head">
       <div class="num">12</div>
       <h2>Lista de control antes de publicar</h2>
@@ -1217,11 +1293,11 @@
       <li>El título está revisado y sin errores.</li>
       <li>La dirección (slug) es correcta: después de publicar ya no se cambia.</li>
       <li>Todos los campos con * están completos.</li>
-      <li>La categoría está escrita igual que en entradas anteriores (Summa: elegida en la lista).</li>
+      <li>La categoría es correcta. En Summa y Recursos y bibliotecas se elige en una lista.</li>
       <li>Hay 5 etiquetas o menos, separadas por coma.</li>
       <li>El Extracto o Resumen tiene una o dos frases y no repite el título.</li>
       <li>Los contadores (Lecturas, Reproducciones) tienen solo números.</li>
-      <li>El cuerpo usa solo Párrafo, Encabezado H2/H3, Lista, Cita, Imagen y enlaces.</li>
+      <li>El cuerpo usa Párrafo, Encabezado H2/H3, Lista, Cita, Imagen y enlaces. Para documentos en Recursos y bibliotecas, Archivo (04B).</li>
       <li>El texto copiado de Word se pegó sin formato (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>).</li>
       <li>Cada imagen tiene el tamaño de la sección 08, pesa menos del máximo y su nombre va en minúsculas, sin tildes.</li>
       <li>Cada imagen tiene su Texto alternativo.</li>
