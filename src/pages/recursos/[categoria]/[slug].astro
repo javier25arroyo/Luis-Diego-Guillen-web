@@ -4,6 +4,7 @@ import Section from '../../../components/Section.astro'
 import Breadcrumb from '../../../components/Breadcrumb.astro'
 import Eyebrow from '../../../components/Eyebrow.astro'
 import ContentImage from '../../../components/ContentImage.astro'
+import ShareButtons from '../../../components/ShareButtons.astro'
 import { repository } from '../../../cms'
 import { resourceEntryImage, withResourceCategory } from '../../../lib/resources'
 import { articleSchema, toJsonLd } from '../../../lib/schema'
@@ -65,6 +66,12 @@ const schema = entry && hero ? articleSchema({ origin: Astro.site?.origin ?? Ast
           {entry.tags.length > 0 && <div class="flex flex-wrap gap-2 mt-8 not-prose">
             {entry.tags.map((tag) => <span class="chip">#{tag}</span>)}
           </div>}
+        </div>
+        {/* Fuera de .prose: sus reglas de ul/a rompen la fila de iconos. */}
+        <div class="mx-auto mt-6" style="max-width:var(--measure)">
+          <ShareButtons url={`${Astro.site?.origin ?? Astro.url.origin}${withBase(`/recursos/${entry.cat.slug}/${entry.slug}`)}`} title={entry.title} />
+        </div>
+        <div class="prose mx-auto">
           <a class="btn-link inline-block mt-10" href={withBase(`/recursos/${entry.cat.slug}`)}>Volver a {entry.cat.title}</a>
         </div>
       </Section>
