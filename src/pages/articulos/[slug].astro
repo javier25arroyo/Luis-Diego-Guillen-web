@@ -6,6 +6,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro'
 import Eyebrow from '../../components/Eyebrow.astro'
 import Icon from '../../components/Icon.astro'
 import PH from '../../components/PH.astro'
+import ContentImage from '../../components/ContentImage.astro'
 import AuthorBox from '../../components/AuthorBox.astro'
 import ConversationForm from '../../components/ConversationForm.astro'
 import PrevNext from '../../components/PrevNext.astro'
@@ -74,7 +75,19 @@ const articleLd = article
           </div>
         </Section>
         <Section class="pb-12 max-w-4xl">
-          <PH label="imagen principal" ratio="21/9" />
+          {article.image ? (
+            <ContentImage
+              src={article.image}
+              ratio="21/9"
+              sizes="(min-width: 1024px) 896px, 100vw"
+              loading="eager"
+              fetchpriority="high"
+              class="rounded-lg"
+              imageRatio={article.imageRatio}
+            />
+          ) : (
+            <PH label="imagen principal" ratio="21/9" />
+          )}
         </Section>
         <Section class="pb-12">
           <div class="prose mx-auto">
@@ -87,6 +100,14 @@ const articleLd = article
           </div>
         </Section>
       </article>
+      <script is:inline define:vars={{ id: article.id }}>
+        // Una lectura por pestaña y artículo; ver src/pages/api/view.ts.
+        const key = `read:${id}`
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, '1')
+          fetch('/api/view', { method: 'POST', body: JSON.stringify({ id }), keepalive: true }).catch(() => {})
+        }
+      </script>
       <Section class="pb-12 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
           <AuthorBox />
