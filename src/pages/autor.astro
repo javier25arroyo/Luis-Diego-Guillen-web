@@ -29,9 +29,11 @@ const portrait = localImage(site.author.portrait)
   <Section class="pb-16">
     <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
       <Reveal>
+        {/* Sin margen inferior en lg: dentro de .reveal le daba al sticky 16px
+            de recorrido y la imagen se frenaba y saltaba al hacer scroll. */}
         <div class="lg:sticky" style="top:90px">
           {portrait || site.author.portrait ? (
-            <div class="relative mb-4">
+            <div class="relative mb-4 lg:mb-0">
               {portrait ? (
                 <div class="rounded-token overflow-hidden" style="aspect-ratio:3/4">
                   <Image src={portrait} alt={site.author.portraitLabel} width={400} height={400} fetchpriority="high" class="w-full h-full object-cover" style="object-position:center" />
@@ -56,7 +58,7 @@ const portrait = localImage(site.author.portrait)
               />
             </div>
           ) : (
-            <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4" />
+            <PH label={site.author.portraitLabel} ratio="3/4" class="mb-4 lg:mb-0" />
           )}
         </div>
       </Reveal>
