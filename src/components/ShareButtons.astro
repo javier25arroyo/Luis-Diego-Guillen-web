@@ -1,0 +1,84 @@
+---
+import Icon from './Icon.astro'
+
+interface Props {
+  /** URL absoluta del contenido. */
+  url: string
+  title: string
+}
+
+const { url, title } = Astro.props
+const u = encodeURIComponent(url)
+const t = encodeURIComponent(title)
+
+// Instagram no ofrece enlace web para compartir: su botón usa la hoja de
+// compartir del sistema (donde aparece Instagram en móvil) o copia el enlace.
+const links = [
+  { id: 'facebook', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${t}&url=${u}` },
+  { id: 'linkedin', label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+  { id: 'whatsapp', label: 'WhatsApp', href: `https://wa.me/?text=${t}%20${u}` },
+  { id: 'mail', label: 'correo electrónico', href: `mailto:?subject=${t}&body=${u}` },
+]
+---
+
+<div class="share" data-share-url={url} data-share-title={title}>
+  <ul class="share__list">
+    <li>
+      <button type="button" class="share__btn share__btn--main" data-share aria-label="Compartir" title="Compartir">
+        <Icon name="share" size={18} />
+      </button>
+    </li>
+    {
+      links.map((l) => (
+        <li>
+          {l.href ? (
+            <a
+              class="share__btn"
+              href={l.href}
+              target={l.id === 'mail' ? undefined : '_blank'}
+              rel="noopener noreferrer"
+              aria-label={`Compartir por ${l.label}`}
+              title={l.label}
+            >
+              <Icon name={l.id} size={18} />
+            </a>
+          ) : (
+            <button type="button" class="share__btn" data-share aria-label={`Compartir en ${l.label}`} title={l.label}>
+              <Icon name={l.id} size={18} />
+            </button>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <span class="share__status" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  // Delegado en document: sobrevive a la navegación con view transitions.
+  document.addEventListener('click', async (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-share]') : null
+    const box = btn?.closest<HTMLElement>('.share')
+    if (!box) return
+    const url = box.dataset.shareUrl!
+    const title = box.dataset.shareTitle!
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url })
+      } catch {
+        // El usuario cerró la hoja de compartir.
+      }
+      return
+    }
+    const status = box.querySelector('.share__status')!
+    try {
+      await navigator.clipboard.writeText(url)
+      status.textContent = 'Enlace copiado'
+    } catch {
+      status.textContent = url
+    }
+    setTimeout(() => (status.textContent = ''), 3000)
+  })
+</script>
