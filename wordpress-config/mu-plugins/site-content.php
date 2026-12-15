@@ -179,6 +179,8 @@ add_action('acf/init', function () {
                 'choices' => ldg_resource_categories(),
             ],
             ['key' => 'field_recurso_read_time', 'name' => 'read_time', 'label' => 'Tiempo de lectura (opcional)', 'type' => 'text'],
+            // Mismo nombre que en artículos y Summa: el contador de contact-relay.php suma en `reads`.
+            ['key' => 'field_recurso_reads', 'name' => 'reads', 'label' => 'Vistas', 'type' => 'number'],
             ['key' => 'field_recurso_tags', 'name' => 'tags', 'label' => 'Etiquetas (separadas por coma)', 'type' => 'text'],
         ],
     ]);

@@ -116,6 +116,7 @@ editor de contenido, extracto, imagen destacada y revisiones.
 | --- | --- | --- | --- |
 | `category` | Select | Sí | `biblioteca-de-la-ciencia`, `para-comprender-mejor-la-ciencia`, `acceso-abierto-al-conocimiento` o `la-ciencia-en-imagenes-y-relatos` |
 | `read_time` | Text | No | Tiempo de lectura |
+| `reads` | Number | No | Contador de vistas (se muestra como «vistas») |
 | `tags` | Text | No | Etiquetas separadas por comas |
 
 Cada tarjeta abre `/recursos/<área>` con las publicaciones de esa área. El detalle

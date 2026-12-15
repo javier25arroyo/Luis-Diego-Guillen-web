@@ -29,8 +29,8 @@ add_action('rest_api_init', function () {
         'permission_callback' => 'ldg_relay_mail_authorized',
     ]);
 
-    // Contador de lecturas: lo llama el Worker (src/pages/api/view.ts) con el
-    // mismo secreto compartido.
+    // Contador de lecturas (artículos, Summa) y vistas (recursos): lo llama el
+    // Worker (src/pages/api/view.ts) con el mismo secreto compartido.
     register_rest_route('ldg/v1', '/view', [
         'methods' => 'POST',
         'callback' => 'ldg_count_view',
@@ -42,7 +42,7 @@ function ldg_count_view(WP_REST_Request $request)
 {
     $id = (int) $request->get_param('id');
 
-    if ($id <= 0 || !in_array(get_post_type($id), ['articulo', 'summa'], true) || get_post_status($id) !== 'publish') {
+    if ($id <= 0 || !in_array(get_post_type($id), ['articulo', 'summa', 'recurso'], true) || get_post_status($id) !== 'publish') {
         return new WP_Error('bad_request', 'Entrada inválida.', ['status' => 400]);
     }
 

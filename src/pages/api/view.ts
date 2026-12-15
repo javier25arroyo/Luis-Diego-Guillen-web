@@ -7,8 +7,8 @@ export const prerender = false
 const VIEW_URL = 'https://cms.luisdiegoguillen.com/wp-json/ldg/v1/view'
 
 /**
- * Suma una lectura a un artículo o entrada de Summa en WordPress (campo
- * `reads`). Reutiliza el secreto del relay de correo. El navegador evita
+ * Suma una lectura a un artículo, entrada de Summa o recurso en WordPress
+ * (campo `reads`). Reutiliza el secreto del relay de correo. El navegador evita
  * repetir la visita en la misma sesión; aquí solo se valida el id.
  */
 export const POST: APIRoute = async ({ request }) => {
