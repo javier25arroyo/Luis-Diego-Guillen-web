@@ -114,19 +114,33 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
       />
     )}
 
+    {/* Clarity se descarga con la primera interacción (toque, tecla o scroll),
+    no al cargar: sus ~8 cookies de terceros y su JS salían en cada visita y
+    restaban en Lighthouse (Best Practices y TTI). La cola `clarity(...)`
+    queda disponible desde el inicio. Límite: no graba las visitas que se
+    van sin tocar la página. */}
     {clarityId && (
       <script is:inline define:vars={{ clarityId }}>
-        ;(function (c, l, a, r, i, t, y) {
+        ;(function (c, l, a, r, i) {
           c[a] =
             c[a] ||
             function () {
               ;(c[a].q = c[a].q || []).push(arguments)
             }
-          t = l.createElement(r)
-          t.async = 1
-          t.src = 'https://www.clarity.ms/tag/' + i
-          y = l.getElementsByTagName(r)[0]
-          y.parentNode.insertBefore(t, y)
+          var events = ['pointerdown', 'keydown', 'scroll', 'touchstart']
+          function load() {
+            events.forEach(function (e) {
+              c.removeEventListener(e, load)
+            })
+            var t = l.createElement(r)
+            t.async = 1
+            t.src = 'https://www.clarity.ms/tag/' + i
+            var y = l.getElementsByTagName(r)[0]
+            y.parentNode.insertBefore(t, y)
+          }
+          events.forEach(function (e) {
+            c.addEventListener(e, load, { once: true, passive: true })
+          })
         })(window, document, 'clarity', 'script', clarityId)
       </script>
     )}
