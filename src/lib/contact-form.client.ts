@@ -9,10 +9,9 @@
 //   [data-error]    mensaje a mostrar cuando falla (oculto por defecto)
 // El botón de envío es el único button[type="submit"] del form.
 //
-// Turnstile se renderiza en modo explícito (ver <script render=explicit> en
-// Layout.astro) porque las páginas usan Astro View Transitions: el widget
-// debe volver a montarse en cada astro:page-load, no solo en la carga
-// inicial del documento.
+// Turnstile se renderiza en modo explícito porque las páginas usan Astro View
+// Transitions: el widget debe volver a montarse en cada astro:page-load, no
+// solo en la carga inicial del documento.
 
 declare global {
   interface Window {
@@ -36,25 +35,53 @@ function renderTurnstileWidgets(): void {
   })
 }
 
+const TURNSTILE_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady'
+let nearForm: IntersectionObserver | undefined
+
 /**
- * El script de Turnstile (api.js) es `async defer`: en la primera carga de
- * página puede no estar listo todavía cuando corre este módulo. En
- * navegaciones posteriores (View Transitions) ya está cacheado y `window.turnstile`
- * existe de inmediato.
- *
- * Si aún no cargó, se apoya en el callback `onload` del propio script (ver
- * Layout.astro) — pero ese callback se rinde en silencio si no nos encuentra
- * ~1s después de terminar de cargar, y esta función corre recién cuando
- * dispara `astro:page-load` (puede tardar más que eso). Por eso el poll de
- * abajo queda como red de seguridad: sin límite de intentos, se detiene solo
- * cuando `window.turnstile` aparece — nunca abandona en silencio.
+ * api.js (28 KB de terceros) se pide solo cuando un formulario llega a 800 px
+ * de la vista: antes salía en todas las páginas, también en las que no tienen
+ * ninguno o en las que nadie baja hasta el del pie. El margen da tiempo a que
+ * el reto invisible termine antes de que la persona escriba; si aun así no hay
+ * token, el envío avisa (ERROR_MESSAGES.turnstile).
  */
 function renderTurnstileWidgetsWhenReady(): void {
+  nearForm?.disconnect()
+  const widgets = document.querySelectorAll('.cf-turnstile[data-sitekey]')
+  if (!widgets.length) return
+  nearForm = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return
+      nearForm?.disconnect()
+      loadTurnstile()
+    },
+    { rootMargin: '800px' },
+  )
+  widgets.forEach((el) => nearForm!.observe(el))
+}
+
+/**
+ * En la primera carga api.js puede no estar listo todavía; en navegaciones
+ * posteriores (View Transitions) ya está y `window.turnstile` existe.
+ *
+ * Si aún no cargó, se apoya en el callback `onload` del propio script, pero
+ * ese callback se rinde en silencio si no nos encuentra ~1 s después de
+ * terminar de cargar. Por eso el poll de abajo queda como red de seguridad:
+ * sin límite de intentos, se detiene solo cuando `window.turnstile` aparece;
+ * nunca abandona en silencio.
+ */
+function loadTurnstile(): void {
   if (window.turnstile) {
     renderTurnstileWidgets()
     return
   }
   window.onTurnstileReady = renderTurnstileWidgets
+  if (!document.querySelector(`script[src="${TURNSTILE_SRC}"]`)) {
+    const script = document.createElement('script')
+    script.src = TURNSTILE_SRC
+    script.async = true
+    document.head.appendChild(script)
+  }
   const id = window.setInterval(() => {
     if (!window.turnstile) return
     renderTurnstileWidgets()

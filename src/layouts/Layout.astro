@@ -93,17 +93,6 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
     <link rel="preload" as="style" href={FONTS_URL} {...{ onload: "this.onload=null;this.rel='stylesheet'" }} />
     <noscript><link rel="stylesheet" href={FONTS_URL} /></noscript>
 
-    {/* Cloudflare Turnstile para los formularios de contacto/comentarios.
-    render=explicit: los widgets se montan a mano (src/lib/contact-form.client.ts)
-    porque las páginas navegan por View Transitions y el árbol se reemplaza en
-    cada astro:page-load, no solo en la carga inicial del documento.
-    El script se carga en todas las páginas (algunas no tienen ningún
-    formulario), así que se define un `onTurnstileReady` por defecto antes de
-    cargarlo: si una página con formulario lo sobreescribe después, esa
-    asignación sigue funcionando igual (ver contact-form.client.ts); si no,
-    evita la advertencia de Turnstile en consola por no encontrar el callback. */}
-    <script is:inline>window.onTurnstileReady ||= function () {}</script>
-    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileReady" async defer></script>
 
     {cfBeaconToken && (
       <script
