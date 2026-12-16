@@ -28,7 +28,7 @@ const meta = 'readTime' in item ? item.readTime : 'duration' in item ? item.dura
       <ContentImage
         src={image}
         ratio="16/10"
-        sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, 100vw"
+        sizes="(min-width: 1024px) 380px, (min-width: 768px) 50vw, calc(100vw - 48px)"
         imageRatio={imageRatio}
       />
     ) : (

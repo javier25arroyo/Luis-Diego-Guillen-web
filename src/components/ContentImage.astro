@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets'
 import { withBase } from '../lib/base'
 import { localImage } from '../lib/local-images'
-import { parseRatio, shouldShowWhole } from '../lib/image-fit'
+import { parseRatio, scaleSizes, shouldShowWhole } from '../lib/image-fit'
 
 interface Props {
   src: string
@@ -24,7 +24,13 @@ interface Props {
 // fondo desenfocado de sí misma; ver src/lib/image-fit.ts.
 const { src, ratio, sizes, alt = '', loading = 'lazy', fetchpriority, class: cls = '' } = Astro.props
 const local = localImage(src)
-const whole = shouldShowWhole(local ? local.width / local.height : Astro.props.imageRatio, ratio, src)
+const imageRatio = local ? local.width / local.height : Astro.props.imageRatio
+const whole = shouldShowWhole(imageRatio, ratio, src)
+// Completa y más estrecha que su marco (una vertical en un 16:9), la imagen se
+// ve a k veces el ancho del marco: sin escalar `sizes`, el navegador bajaba la
+// versión para el marco entero (Acceso abierto: 247 KB para verse a 140 px).
+const k = whole && imageRatio ? Math.min(1, imageRatio / (parseRatio(ratio) ?? imageRatio)) : 1
+const imgSizes = k < 1 ? scaleSizes(sizes, k) : sizes
 // Las subidas a WordPress pasan por /_image (binding de Cloudflare Images,
 // `image.remotePatterns` en astro.config.mjs): salen en webp, con srcset, del
 // mismo dominio y con caché de borde, en vez de pedirse a HostGator (otra
@@ -49,8 +55,9 @@ const layers = whole
       local ? (
         <Image
           src={local}
-          widths={[480, 800, 1200]}
-          sizes={sizes}
+          widths={[480, 640, 800, 1200]}
+          sizes={imgSizes}
+          quality={75}
           alt={layer.alt}
           aria-hidden={layer.hidden ? 'true' : undefined}
           loading={loading}
@@ -62,8 +69,9 @@ const layers = whole
           src={src}
           width={768}
           height={Math.round(768 / wpRatio)}
-          widths={[400, 768]}
-          sizes={sizes}
+          widths={[400, 640, 768]}
+          sizes={imgSizes}
+          quality={75}
           alt={layer.alt}
           aria-hidden={layer.hidden ? 'true' : undefined}
           loading={loading}

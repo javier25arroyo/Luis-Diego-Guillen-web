@@ -48,7 +48,7 @@ const hasCovers = items.some((it) => it.cover)
             <ContentImage
               src={it.image}
               ratio="16/10"
-              sizes="(min-width: 1200px) 368px, (min-width: 640px) 30vw, 100vw"
+              sizes="(min-width: 1200px) 368px, (min-width: 640px) 30vw, calc(100vw - 48px)"
               class="rounded-token mb-3"
               imageRatio={it.imageRatio}
             />

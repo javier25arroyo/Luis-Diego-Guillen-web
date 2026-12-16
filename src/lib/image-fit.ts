@@ -33,3 +33,18 @@ export function shouldShowWhole(imageRatio: number | undefined, frameRatio: stri
   const cropped = 1 - Math.min(imageRatio, frame) / Math.max(imageRatio, frame)
   return cropped > MAX_CROP
 }
+
+/**
+ * Multiplica por k cada ancho de un atributo `sizes`:
+ * "(min-width: 1024px) 280px, 100vw" → "(min-width: 1024px) calc(280px * 0.5), calc(100vw * 0.5)".
+ * Admite una condición de medio simple por entrada, como las que usa el sitio.
+ */
+export function scaleSizes(sizes: string, k: number): string {
+  return sizes
+    .split(/,\s*(?![^()]*\))/)
+    .map((part) => {
+      const [, media = '', width] = part.trim().match(/^(\([^)]*\)\s+)?(.+)$/)!
+      return `${media}calc(${width} * ${k.toFixed(2)})`
+    })
+    .join(', ')
+}

@@ -1,4 +1,5 @@
 ---
+import WpHtml from '../../../components/WpHtml.astro'
 import Layout from '../../../layouts/Layout.astro'
 import Section from '../../../components/Section.astro'
 import Breadcrumb from '../../../components/Breadcrumb.astro'
@@ -60,11 +61,11 @@ const schema = entry && hero ? articleSchema({ origin: Astro.site?.origin ?? Ast
           {entry.readTime && <span> · {entry.readTime} de lectura</span>}
           {entry.reads > 0 && <span> · {entry.reads.toLocaleString('es')} vistas</span>}
         </p>}
-        <ContentImage src={hero.image} imageRatio={hero.imageRatio} ratio="16/9" sizes="(min-width: 1024px) 848px, 100vw" loading="eager" class="rounded-token" />
+        <ContentImage src={hero.image} imageRatio={hero.imageRatio} ratio="16/9" sizes="(min-width: 1024px) 848px, calc(100vw - 48px)" loading="eager" class="rounded-token" />
       </Section>
       <Section class="pb-24">
         <div class="prose mx-auto">
-          {entry.body ? <div set:html={entry.body} /> : <p>{entry.excerpt}</p>}
+          {entry.body ? <WpHtml html={entry.body} /> : <p>{entry.excerpt}</p>}
           {entry.tags.length > 0 && <div class="flex flex-wrap gap-2 mt-8 not-prose">
             {entry.tags.map((tag) => <span class="chip">#{tag}</span>)}
           </div>}

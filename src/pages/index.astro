@@ -92,7 +92,7 @@ const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href
             <ContentImage
               src={site.author.portrait}
               ratio="3/4"
-              sizes="(min-width: 1024px) 480px, 100vw"
+              sizes="(min-width: 1024px) 480px, calc(100vw - 48px)"
               alt={site.home.heroImageLabel}
               loading="eager"
               fetchpriority="high"

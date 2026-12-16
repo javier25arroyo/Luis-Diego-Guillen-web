@@ -1,4 +1,5 @@
 ---
+import WpHtml from '../../../components/WpHtml.astro'
 import { withBase } from '../../../lib/base'
 import Layout from '../../../layouts/Layout.astro'
 import Section from '../../../components/Section.astro'
@@ -108,7 +109,7 @@ const entryLd = entry && hero
           <ContentImage
             src={hero.image}
             ratio="16/9"
-            sizes="(min-width: 1024px) 848px, 100vw"
+            sizes="(min-width: 1024px) 848px, calc(100vw - 48px)"
             loading="eager"
             class="rounded-token"
             imageRatio={hero.imageRatio}
@@ -116,7 +117,7 @@ const entryLd = entry && hero
         </Section>
         <Section class="pb-12">
           <div class="prose mx-auto">
-            {entry.body ? <div set:html={entry.body} /> : <p>{entry.excerpt}</p>}
+            {entry.body ? <WpHtml html={entry.body} /> : <p>{entry.excerpt}</p>}
             <div class="flex flex-wrap gap-2 mt-8 not-prose">
               {entry.tags.map((t) => (
                 <span class="chip">#{t}</span>

@@ -54,7 +54,7 @@ const entries = category ? all.filter((e) => e.cat.slug === category.slug) : []
           <ContentImage
             src={category.image}
             ratio="4/3"
-            sizes="(min-width: 1024px) 520px, 100vw"
+            sizes="(min-width: 1024px) 520px, calc(100vw - 48px)"
             loading="eager"
             class="rounded-token"
           />

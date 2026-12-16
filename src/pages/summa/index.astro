@@ -57,7 +57,7 @@ const bloques = SUMMA_CATEGORIES.map((cat) => ({
               <ContentImage
                 src={cat.image}
                 ratio="16/9"
-                sizes="(min-width: 1024px) 560px, 100vw"
+                sizes="(min-width: 1024px) 560px, calc(100vw - 48px)"
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : undefined}
                 class="rounded-token mb-5"
@@ -110,7 +110,7 @@ const bloques = SUMMA_CATEGORIES.map((cat) => ({
                   <ContentImage
                     src={s.image}
                     ratio="16/9"
-                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, 100vw"
+                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 50vw, calc(100vw - 48px)"
                     class="w-full"
                   />
                 ) : null}

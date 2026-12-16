@@ -1,4 +1,5 @@
 ---
+import WpHtml from './WpHtml.astro'
 import { withBase } from '../lib/base'
 import Layout from '../layouts/Layout.astro'
 import Section from './Section.astro'
@@ -97,7 +98,7 @@ const { player, body } = extractPlayer(item?.body)
             <ContentImage
               src={item.image}
               ratio="16/9"
-              sizes="(min-width: 1024px) 848px, 100vw"
+              sizes="(min-width: 1024px) 848px, calc(100vw - 48px)"
               loading="eager"
               imageRatio={item.imageRatio}
             />
@@ -113,7 +114,7 @@ const { player, body } = extractPlayer(item?.body)
       </Section>
       <Section class="pb-12">
         <div class="prose mx-auto">
-          {body ? <div set:html={body} /> : <p>{item.excerpt}</p>}
+          {body ? <WpHtml html={body} /> : <p>{item.excerpt}</p>}
         </div>
       </Section>
       <Section class="pb-12 max-w-4xl">

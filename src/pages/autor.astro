@@ -42,7 +42,7 @@ const portrait = localImage(site.author.portrait)
                 <ContentImage
                   src={site.author.portrait!}
                   ratio="3/4"
-                  sizes="(min-width: 1024px) 480px, 100vw"
+                  sizes="(min-width: 1024px) 480px, calc(100vw - 48px)"
                   alt={site.author.portraitLabel}
                   loading="eager"
                   fetchpriority="high"

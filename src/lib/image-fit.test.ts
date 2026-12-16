@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseRatio, shouldShowWhole } from './image-fit'
+import { parseRatio, scaleSizes, shouldShowWhole } from './image-fit'
 
 describe('parseRatio', () => {
   it('parses "w/h" frame ratios', () => {
@@ -60,5 +60,14 @@ describe('shouldShowWhole', () => {
     expect(shouldShowWhole(0, '16/9')).toBe(false)
     expect(shouldShowWhole(Number.NaN, '16/9')).toBe(false)
     expect(shouldShowWhole(2 / 3, 'bad')).toBe(false)
+  })
+})
+
+describe('scaleSizes', () => {
+  it('scales every width, keeping media conditions', () => {
+    expect(scaleSizes('(min-width: 1024px) 280px, (min-width: 640px) 50vw, calc(100vw - 48px)', 0.5)).toBe(
+      '(min-width: 1024px) calc(280px * 0.50), (min-width: 640px) calc(50vw * 0.50), calc(calc(100vw - 48px) * 0.50)',
+    )
+    expect(scaleSizes('92px', 0.25)).toBe('calc(92px * 0.25)')
   })
 })

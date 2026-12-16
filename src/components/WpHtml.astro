@@ -1,0 +1,36 @@
+---
+import { getImage } from 'astro:assets'
+
+interface Props {
+  html: string
+}
+
+// HTML del cuerpo de una entrada de WordPress. Sus <img> apuntaban a HostGator
+// (JPG, HTTP/1.1, sin Cache-Control); aquí pasan por /_image como las de
+// ContentImage: webp, calidad 75, del mismo dominio y con caché de borde.
+// Se conserva el `sizes` que escribe WordPress (incluye `auto` para las lazy).
+// Solo las subidas con width/height en la etiqueta, que es lo que emite el
+// editor de bloques; cualquier otra imagen queda como está.
+const UPLOADS = 'https://cms.luisdiegoguillen.com/wp-content/uploads/'
+let html = Astro.props.html
+for (const tag of new Set(html.match(/<img\b[^>]*>/g))) {
+  const src = tag.match(/\ssrc="([^"]+)"/)?.[1]
+  const width = Number(tag.match(/\swidth="(\d+)"/)?.[1])
+  const height = Number(tag.match(/\sheight="(\d+)"/)?.[1])
+  if (!src?.startsWith(UPLOADS) || !width || !height) continue
+  const image = await getImage({
+    src,
+    width,
+    height,
+    widths: [...[400, 640, 800, 1200].filter((w) => w < width), width],
+    format: 'webp',
+    quality: 75,
+  })
+  const optimized = tag
+    .replace(/\ssrcset="[^"]*"/, '')
+    .replace(/\ssrc="[^"]+"/, ` src="${image.src}" srcset="${image.srcSet.attribute}"`)
+  html = html.replaceAll(tag, optimized)
+}
+---
+
+<div set:html={html} />
