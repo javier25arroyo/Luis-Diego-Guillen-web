@@ -10,6 +10,8 @@ import AuthorBox from '../../../components/AuthorBox.astro'
 import ConversationForm from '../../../components/ConversationForm.astro'
 import PrevNext from '../../../components/PrevNext.astro'
 import Related from '../../../components/Related.astro'
+import ShareButtons from '../../../components/ShareButtons.astro'
+import ReadCounter from '../../../components/ReadCounter.astro'
 import { repository } from '../../../cms'
 import { articleSchema, toJsonLd } from '../../../lib/schema'
 import { summaEntryImage, withSummaCategory } from '../../../lib/summa'
@@ -121,8 +123,13 @@ const entryLd = entry && hero
               ))}
             </div>
           </div>
+          {/* Fuera de .prose: sus reglas de ul/a rompen la fila de iconos. */}
+          <div class="mx-auto mt-6" style="max-width:var(--measure)">
+            <ShareButtons url={`${origin}${withBase(`/summa/${entry.cat.slug}/${entry.slug}`)}`} title={entry.title} />
+          </div>
         </Section>
       </article>
+      <ReadCounter id={entry.id} />
       <Section class="pb-12 max-w-4xl">
         <div class="mx-auto" style="max-width:var(--measure)">
           <AuthorBox />

@@ -1,0 +1,16 @@
+---
+interface Props {
+  /** Id de WordPress del artículo, entrada de Summa o recurso. */
+  id: string
+}
+const { id } = Astro.props
+---
+
+<script is:inline define:vars={{ id }}>
+  // Una lectura por pestaña y entrada; ver src/pages/api/view.ts.
+  const key = `read:${id}`
+  if (!sessionStorage.getItem(key)) {
+    sessionStorage.setItem(key, '1')
+    fetch('/api/view', { method: 'POST', body: JSON.stringify({ id }), keepalive: true }).catch(() => {})
+  }
+</script>

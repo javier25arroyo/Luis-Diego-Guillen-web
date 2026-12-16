@@ -28,7 +28,31 @@ add_action('rest_api_init', function () {
         'callback' => 'ldg_relay_mail',
         'permission_callback' => 'ldg_relay_mail_authorized',
     ]);
+
+    // Contador de lecturas (artículos, Summa) y vistas (recursos): lo llama el
+    // Worker (src/pages/api/view.ts) con el mismo secreto compartido.
+    register_rest_route('ldg/v1', '/view', [
+        'methods' => 'POST',
+        'callback' => 'ldg_count_view',
+        'permission_callback' => 'ldg_relay_mail_authorized',
+    ]);
 });
+
+function ldg_count_view(WP_REST_Request $request)
+{
+    $id = (int) $request->get_param('id');
+
+    if ($id <= 0 || !in_array(get_post_type($id), ['articulo', 'summa', 'recurso'], true) || get_post_status($id) !== 'publish') {
+        return new WP_Error('bad_request', 'Entrada inválida.', ['status' => 400]);
+    }
+
+    // Lectura+escritura no atómica: un cruce simultáneo puede perder una
+    // visita, aceptable para un contador informativo.
+    $reads = (int) get_post_meta($id, 'reads', true) + 1;
+    update_post_meta($id, 'reads', $reads);
+
+    return ['ok' => true, 'reads' => $reads];
+}
 
 function ldg_relay_mail_authorized(WP_REST_Request $request): bool
 {
