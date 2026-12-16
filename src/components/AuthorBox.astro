@@ -26,7 +26,7 @@ const portrait = localImage(site.author.portrait)
   )}
   <div>
     <Eyebrow class="mb-2">Acerca del autor</Eyebrow>
-    <h4 class="display-s mb-2">{site.author.name}</h4>
+    <h2 class="display-s mb-2">{site.author.name}</h2>
     <p class="text-ink-2 text-sm leading-relaxed mb-3" set:html={emphasize(site.author.intro[0])} />
     <a class="btn-link link-draw" href={withBase('/autor')}>Conocer al autor →</a>
   </div>
