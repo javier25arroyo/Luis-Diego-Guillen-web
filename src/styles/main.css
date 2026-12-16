@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+/* Respaldo con las métricas de la fuente web mientras Google Fonts carga
+   (display=swap): sin esto el cambio de Georgia/Arial a la fuente real movía
+   el texto del hero (CLS 0.16-0.20 en / en móvil). Calculado con fontTools
+   sobre el TTF regular de Google Fonts frente a georgia.ttf y arial.ttf:
+   size-adjust = ancho medio de un texto del sitio (web / respaldo);
+   ascent/descent = hhea de la fuente web / unitsPerEm / size-adjust.
+   Límite: calibrado para Georgia y Arial (Windows, macOS); donde no existen
+   (Android) el navegador salta al siguiente de la pila, como antes. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 95.82%;
+  ascent-override: 76.7%;
+  descent-override: 27.65%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial');
+  size-adjust: 102.68%;
+  ascent-override: 94.47%;
+  descent-override: 24.35%;
+  line-gap-override: 0%;
+}
+
 /* Tokens tema claro (default) */
 :root {
   --page:          #F8F6F1;
@@ -16,8 +41,8 @@
   --danger:        #A23B2E;
   --cover-1:       #2c2922;
   --cover-2:       #1C1A17;
-  --font-display:  'Newsreader', Georgia, serif;
-  --font-body:     'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display:  'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  --font-body:     'Instrument Sans', 'Instrument Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono:     'JetBrains Mono', ui-monospace, monospace;
   --radius:        4px;
   --measure:       66ch;
