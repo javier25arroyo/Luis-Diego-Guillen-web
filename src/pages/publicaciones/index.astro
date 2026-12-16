@@ -58,7 +58,12 @@ const publications = await repository.getPublications()
       {
         publications.map((p, i) => (
           <Reveal delay={(i % 4) * 60} class="reveal-item" data-cat={p.cat} animate={false}>
-            <BookCard pub={p} href={`/publicaciones/${p.slug}`} transitionName={`portada-${p.slug}`} />
+            <BookCard
+              pub={p}
+              href={`/publicaciones/${p.slug}`}
+              transitionName={`portada-${p.slug}`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
           </Reveal>
         ))
       }

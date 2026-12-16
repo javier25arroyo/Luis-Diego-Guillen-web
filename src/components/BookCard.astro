@@ -8,9 +8,11 @@ interface Props {
   pub: Publication
   href: string
   transitionName?: string
+  /** 'eager' en la primera portada de una cuadrícula: suele ser el LCP. */
+  loading?: 'lazy' | 'eager'
 }
 
-const { pub, href, transitionName } = Astro.props
+const { pub, href, transitionName, loading = 'lazy' } = Astro.props
 const cover = pub.cover
 ---
 
@@ -27,6 +29,8 @@ const cover = pub.cover
         sizes="(min-width: 768px) 280px, 45vw"
         alt={`Portada de «${pub.title}»`}
         imageRatio={pub.coverRatio}
+        loading={loading}
+        fetchpriority={loading === 'eager' ? 'high' : undefined}
       />
     ) : (
       <div

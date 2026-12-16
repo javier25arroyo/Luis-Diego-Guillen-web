@@ -71,6 +71,10 @@ export default defineConfig({
   site: siteUrl,
   output: 'server',
   adapter: cloudflare(),
+  // Imágenes de WordPress transformadas en /_image (src/components/ContentImage.astro).
+  image: {
+    remotePatterns: [{ protocol: 'https', hostname: 'cms.luisdiegoguillen.com', pathname: '/wp-content/uploads/**' }],
+  },
   redirects: Object.fromEntries(
     Object.entries(LEGACY_REDIRECTS).map(([from, to]) => [from, { status: 301, destination: to }]),
   ),

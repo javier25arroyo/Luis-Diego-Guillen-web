@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets'
 import { withBase } from '../lib/base'
 import { localImage } from '../lib/local-images'
-import { shouldShowWhole } from '../lib/image-fit'
+import { parseRatio, shouldShowWhole } from '../lib/image-fit'
 
 interface Props {
   src: string
@@ -25,6 +25,14 @@ interface Props {
 const { src, ratio, sizes, alt = '', loading = 'lazy', fetchpriority, class: cls = '' } = Astro.props
 const local = localImage(src)
 const whole = shouldShowWhole(local ? local.width / local.height : Astro.props.imageRatio, ratio, src)
+// Las subidas a WordPress pasan por /_image (binding de Cloudflare Images,
+// `image.remotePatterns` en astro.config.mjs): salen en webp, con srcset, del
+// mismo dominio y con caché de borde, en vez de pedirse a HostGator (otra
+// conexión, sin CDN ni Cache-Control). Tope 768 px: el mapper ya entrega
+// `medium_large`, el mayor tamaño que se mostraba; el servicio no amplía.
+// Alto según la proporción real para no recortar: el encuadre lo hace el CSS.
+const wordpress = !local && src.startsWith('https://cms.luisdiegoguillen.com/wp-content/uploads/')
+const wpRatio = Astro.props.imageRatio ?? parseRatio(ratio) ?? 1
 // El fondo pide la misma URL (o el mismo srcset) que la imagen: el navegador
 // la descarga una sola vez.
 const layers = whole
@@ -42,6 +50,19 @@ const layers = whole
         <Image
           src={local}
           widths={[480, 800, 1200]}
+          sizes={sizes}
+          alt={layer.alt}
+          aria-hidden={layer.hidden ? 'true' : undefined}
+          loading={loading}
+          fetchpriority={fetchpriority}
+          class={layer.class}
+        />
+      ) : wordpress ? (
+        <Image
+          src={src}
+          width={768}
+          height={Math.round(768 / wpRatio)}
+          widths={[400, 768]}
           sizes={sizes}
           alt={layer.alt}
           aria-hidden={layer.hidden ? 'true' : undefined}
