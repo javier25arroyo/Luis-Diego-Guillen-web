@@ -84,6 +84,10 @@ export default defineConfig({
     // enlaces internos, para no dar señales contradictorias a los buscadores.
     // La raíz (`${siteUrl}/`) se conserva con barra.
     sitemap({
+      // Las fichas (artículos, publicaciones, Summa, recursos…) se renderizan
+      // en SSR y salen en src/pages/sitemap-content.xml.ts. Incluido en el
+      // índice: Search Console solo tiene enviado sitemap-index.xml y no lo veía.
+      customSitemaps: [`${siteUrl}/sitemap-content.xml`],
       serialize(item) {
         if (item.url !== `${siteUrl}/`) item.url = item.url.replace(/\/$/, '')
         return item
