@@ -19,6 +19,12 @@ check(($cpt['labels']['name'] ?? '') === 'Recursos y bibliotecas', 'Menú indepe
 check(($cpt['rest_base'] ?? '') === 'recurso' && $cpt['show_in_rest'], 'REST público');
 check(in_array('editor', $cpt['supports']) && in_array('thumbnail', $cpt['supports']), 'Editor e imagen');
 check(isset($post_types['summa']), 'Summa conserva su propio CPT');
+check(in_array('page-attributes', $post_types['publicacion']['supports']), 'Publicaciones tienen campo Orden');
+check(!in_array('page-attributes', $cpt['supports']), 'Orden solo en publicaciones');
+$request = fn(array $query) => new class($query) { function __construct(private array $q) {} function get_query_params() { return $this->q; } };
+$order = $hooks['rest_publicacion_query'][0];
+check($order(['orderby' => 'date'], $request([]))['orderby'] === ['menu_order' => 'ASC', 'date' => 'DESC'], 'Orden del cliente, luego fecha');
+check($order(['orderby' => 'title'], $request(['orderby' => 'title']))['orderby'] === 'title', 'orderby explícito se respeta');
 $group = $groups['group_recurso'] ?? [];
 check(($group['location'][0][0]['value'] ?? '') === 'recurso', 'Campos solo de recurso');
 $category = $group['fields'][0] ?? [];
