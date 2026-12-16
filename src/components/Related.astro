@@ -24,11 +24,14 @@ interface Props {
 }
 
 const { items, basePath } = Astro.props
+// Las portadas miden 160px: en 3 columnas iguales dejaban un hueco enorme
+// entre ellas, así que se agrupan en columnas del ancho de la portada.
+const hasCovers = items.some((it) => it.cover)
 ---
 
 <div>
   <Eyebrow class="mb-6">Contenido relacionado</Eyebrow>
-  <div class="grid sm:grid-cols-3 gap-6">
+  <div class:list={['grid gap-6', hasCovers ? 'grid-cols-[repeat(auto-fill,160px)]' : 'sm:grid-cols-3']}>
     {
       items.map((it) => (
         <a class="text-left group block" href={withBase(`${basePath}/${it.slug}`)}>
