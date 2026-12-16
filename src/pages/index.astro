@@ -57,24 +57,24 @@ const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href
   <Section class="pt-20 pb-16 lg:pt-28 lg:pb-24">
     <div class="grid lg:grid-cols-[1.25fr_0.75fr] gap-12 items-center">
       <div>
-        <Reveal><Eyebrow class="mb-6" style="font-size:13px">{site.home.heroEyebrow}</Eyebrow></Reveal>
-        <Reveal delay={80}>
+        <Reveal animate={false}><Eyebrow class="mb-6" style="font-size:13px">{site.home.heroEyebrow}</Eyebrow></Reveal>
+        <Reveal delay={80} animate={false}>
           <h1 class="display-xl mb-4">{site.siteName}</h1>
         </Reveal>
-        <Reveal delay={150}>
+        <Reveal delay={150} animate={false}>
           <p class="display-m mb-7" set:html={heroTaglineHtml}></p>
         </Reveal>
-        <Reveal delay={220}>
+        <Reveal delay={220} animate={false}>
           <p class="lede measure mb-9">{site.home.heroLead}</p>
         </Reveal>
-        <Reveal delay={290}>
+        <Reveal delay={290} animate={false}>
           <div class="flex flex-wrap gap-3">
             <Button icon="arrow" href="/articulos">Explorar artículos</Button>
             <Button variant="ghost" href={withBase('/summa')}><span set:html={emphasize(site.home.summaTitle)}></span></Button>
           </div>
         </Reveal>
       </div>
-      <Reveal delay={200}>
+      <Reveal delay={200} animate={false}>
         <HeroWrap class="relative text-left w-full block" href={heroFeaturedHref}>
           {heroPortrait ? (
             <div class="relative overflow-hidden rounded-token" style="aspect-ratio:3/4">
@@ -218,7 +218,7 @@ const newsHref = (href: string) => (href.startsWith('/') ? withBase(href) : href
         {
           site.summa.areas.slice(0, 4).map((s, idx) => (
             <a class="bg-ink-block p-7 text-left transition-colors block" style="background:var(--ink)" href={withBase('/summa')}>
-              <span class="meta block mb-2" style="color:var(--accent-soft)">
+              <span class="meta block mb-2 accent-on-ink">
                 0{idx + 1}
               </span>
               <span class="display-s block" style="font-size:1.05rem;color:var(--page)">

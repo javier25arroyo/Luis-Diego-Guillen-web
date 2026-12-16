@@ -37,7 +37,7 @@ const entries = category
             <h1 class="display-l mb-5">{category.title}</h1>
             <p class="lede measure">{category.desc}</p>
           </div>
-          <ContentImage src={category.image} ratio="16/9" sizes="(min-width: 1024px) 520px, 100vw" loading="eager" class="rounded-token" />
+          <ContentImage src={category.image} ratio="16/9" sizes="(min-width: 1024px) 520px, 100vw" loading="eager" fetchpriority="high" class="rounded-token" />
         </div>
         {entries.length === 0 && <p class="text-ink-2">Aún no hay publicaciones en esta área.</p>}
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7" data-resource-grid>

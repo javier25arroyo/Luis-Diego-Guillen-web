@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { CSP_DIRECTIVES, forBrowser, legacyArticleRedirect } from './middleware'
+import { CACHE_CONTROL, CSP_DIRECTIVES, forBrowser, isFresh, legacyArticleRedirect } from './middleware'
 
 vi.mock('./cms', () => ({
   repository: {
@@ -50,7 +50,7 @@ describe('legacyArticleRedirect', () => {
 })
 
 describe('forBrowser', () => {
-  const edge = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
+  const edge = CACHE_CONTROL
   const res = (contentType: string, cacheControl = edge) =>
     new Response('x', { headers: { 'content-type': contentType, 'cache-control': cacheControl } })
 
@@ -62,5 +62,20 @@ describe('forBrowser', () => {
     expect(forBrowser(res('application/json')).headers.get('cache-control')).toBe(edge)
     expect(forBrowser(res('application/xml')).headers.get('cache-control')).toBe(edge)
     expect(forBrowser(res('text/html', 'no-store')).headers.get('cache-control')).toBe('no-store')
+  })
+})
+
+describe('isFresh', () => {
+  const stored = (renderedAt?: number) =>
+    new Response('x', { headers: renderedAt === undefined ? {} : { 'x-rendered-at': String(renderedAt) } })
+
+  it('una copia de menos de 5 min se sirve sin renovar; pasado ese tiempo, se renueva', () => {
+    const now = 1_000_000_000
+    expect(isFresh(stored(now - 299_000), now)).toBe(true)
+    expect(isFresh(stored(now - 300_000), now)).toBe(false)
+  })
+
+  it('una copia sin marca (guardada antes de este cambio) cuenta como vieja', () => {
+    expect(isFresh(stored())).toBe(false)
   })
 })

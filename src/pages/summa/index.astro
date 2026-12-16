@@ -58,6 +58,8 @@ const bloques = SUMMA_CATEGORIES.map((cat) => ({
                 src={cat.image}
                 ratio="16/9"
                 sizes="(min-width: 1024px) 560px, 100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
                 class="rounded-token mb-5"
               />
               <h2 class="display-m mb-2 group-hover:text-accent" style="transition:color 200ms">

@@ -1,7 +1,22 @@
 import type { MiddlewareHandler } from 'astro'
 import { repository } from './cms'
 
-const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600'
+/**
+ * La Cache API del Worker ignora `stale-while-revalidate`: con `s-maxage=300`
+ * cada copia moría a los 5 min y, con el poco tráfico del sitio, casi toda
+ * visita encontraba el caché vacío y esperaba a WordPress (RUM de Cloudflare,
+ * dic. 2026: TTFB p75 ≈ 2 s). Ahora la copia se guarda 7 días y la frescura
+ * se decide aquí con `x-rendered-at`: pasados FRESH_MS se sirve igual y se
+ * re-renderiza en segundo plano. Una edición en WordPress se ve tras 5 min
+ * más una visita, como antes.
+ */
+export const CACHE_CONTROL = 'public, max-age=0, s-maxage=604800'
+const FRESH_MS = 300_000
+
+/** true si la copia guardada tiene menos de FRESH_MS. Sin marca: vieja. */
+export function isFresh(cached: Response, now = Date.now()): boolean {
+  return now - Number(cached.headers.get('x-rendered-at')) < FRESH_MS
+}
 
 /**
  * El navegador no guarda copias del HTML propio: siempre lo vuelve a pedir.
@@ -9,7 +24,7 @@ const CACHE_CONTROL = 'public, max-age=0, s-maxage=300, stale-while-revalidate=3
  * build anterior; una copia vieja (el ClientRouter pide las páginas con
  * `fetch()`, que acepta stale-while-revalidate) salía sin estilos. Pasó con
  * «Gérmenes al ajillo» el 28-09-2026. La Cache API del Worker lo sigue
- * guardando 5 min con `CACHE_CONTROL`; solo cambia lo que ve el navegador.
+ * guardando con `CACHE_CONTROL`; solo cambia lo que ve el navegador.
  */
 export function forBrowser(response: Response): Response {
   const isHtml = (response.headers.get('content-type') || '').includes('text/html')
@@ -113,8 +128,8 @@ const inFlight = new Map<string, Promise<RenderedResponse>>()
  * (HostGator) sin protección. La Cache API funciona igual en `*.workers.dev`
  * hoy y en el dominio final después del corte.
  *
- * `s-maxage=300` (5 min) evita retener publicaciones nuevas indefinidamente
- * (criterio de BKL-06); `stale-while-revalidate` la revalida en segundo plano.
+ * La frescura de 5 min (FRESH_MS) evita retener publicaciones nuevas
+ * (criterio de BKL-06); pasado ese tiempo la copia se renueva en segundo plano.
  */
 export const onRequest: MiddlewareHandler = async (context, next) => {
   const { request, locals } = context
@@ -144,13 +159,14 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   // anterior, que apunta a `/_astro/*` ya borrados (ver forBrowser).
   const cacheKey = new URL(request.url)
   cacheKey.searchParams.set('__build', __BUILD_ID__)
-  const cached = useCache ? await cache.match(cacheKey.href) : undefined
-  if (cached) return forBrowser(cached)
-
   const key = request.url
-  const pending =
-    inFlight.get(key) ??
-    (async (): Promise<RenderedResponse> => {
+
+  // Render deduplicado por URL (ver inFlight) que deja la copia en caché. Lo
+  // usan la petición que no encuentra copia y el refresco en segundo plano.
+  const render = (): Promise<RenderedResponse> => {
+    const existing = inFlight.get(key)
+    if (existing) return existing
+    const pending = (async (): Promise<RenderedResponse> => {
       const response = await next()
       const contentType = response.headers.get('content-type') || ''
       const isHtml = contentType.includes('text/html')
@@ -170,28 +186,36 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
       // used"), que es exactamente lo que causaba 500s bajo carga real.
       const body = await response.arrayBuffer()
       if (useCache && response.status === 200 && isHtml) {
+        response.headers.set('x-rendered-at', String(Date.now()))
         locals.cfContext.waitUntil(
           cache.put(cacheKey.href, new Response(body, { status: response.status, headers: response.headers })),
         )
       }
       return { body, status: response.status, statusText: response.statusText, headers: response.headers }
     })()
-
-  inFlight.set(key, pending)
-  try {
-    const rendered = await pending
-    if (rendered.status === 404) {
-      const redirect = await legacyArticleRedirect(request.url)
-      if (redirect) return redirect
-    }
-    return forBrowser(
-      new Response(rendered.body, {
-        status: rendered.status,
-        statusText: rendered.statusText,
-        headers: rendered.headers,
-      }),
-    )
-  } finally {
-    inFlight.delete(key)
+    inFlight.set(key, pending)
+    pending.finally(() => inFlight.delete(key)).catch(() => {})
+    return pending
   }
+
+  const cached = useCache ? await cache.match(cacheKey.href) : undefined
+  if (cached) {
+    // Vieja: se sirve igual y se renueva sin hacer esperar a nadie. Si
+    // WordPress falla, la copia anterior sigue en caché.
+    if (!isFresh(cached)) locals.cfContext.waitUntil(render().catch(() => {}))
+    return forBrowser(cached)
+  }
+
+  const rendered = await render()
+  if (rendered.status === 404) {
+    const redirect = await legacyArticleRedirect(request.url)
+    if (redirect) return redirect
+  }
+  return forBrowser(
+    new Response(rendered.body, {
+      status: rendered.status,
+      statusText: rendered.statusText,
+      headers: rendered.headers,
+    }),
+  )
 }

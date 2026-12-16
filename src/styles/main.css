@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+/* Respaldo con las métricas de la fuente web mientras Google Fonts carga
+   (display=swap): sin esto el cambio de Georgia/Arial a la fuente real movía
+   el texto del hero (CLS 0.16-0.20 en / en móvil). Calculado con fontTools
+   sobre el TTF regular de Google Fonts frente a georgia.ttf y arial.ttf:
+   size-adjust = ancho medio de un texto del sitio (web / respaldo);
+   ascent/descent = hhea de la fuente web / unitsPerEm / size-adjust.
+   Límite: calibrado para Georgia y Arial (Windows, macOS); donde no existen
+   (Android) el navegador salta al siguiente de la pila, como antes. */
+@font-face {
+  font-family: 'Newsreader Fallback';
+  src: local('Georgia');
+  size-adjust: 95.82%;
+  ascent-override: 76.7%;
+  descent-override: 27.65%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial');
+  size-adjust: 102.68%;
+  ascent-override: 94.47%;
+  descent-override: 24.35%;
+  line-gap-override: 0%;
+}
+
 /* Tokens tema claro (default) */
 :root {
   --page:          #F8F6F1;
@@ -16,8 +41,8 @@
   --danger:        #A23B2E;
   --cover-1:       #2c2922;
   --cover-2:       #1C1A17;
-  --font-display:  'Newsreader', Georgia, serif;
-  --font-body:     'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display:  'Newsreader', 'Newsreader Fallback', Georgia, serif;
+  --font-body:     'Instrument Sans', 'Instrument Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono:     'JetBrains Mono', ui-monospace, monospace;
   --radius:        4px;
   --measure:       66ch;
@@ -119,8 +144,15 @@
      --accent-deep (pensado para fondo claro) en modo oscuro. Sin esto,
      --accent normal cae a 3.2:1 sobre el fondo invertido (falla AA 4.5:1);
      verificado 4.9:1+ en ambos temas con este cambio. */
-  .bg-ink-block .accent-em { color: var(--accent-soft); }
-  [data-theme='dark'] .bg-ink-block .accent-em { color: var(--accent-deep); }
+  .bg-ink-block .accent-em,
+  .bg-ink-block .link-draw,
+  .accent-on-ink { color: var(--accent-soft); }
+  [data-theme='dark'] .bg-ink-block .accent-em,
+  [data-theme='dark'] .bg-ink-block .link-draw,
+  [data-theme='dark'] .accent-on-ink { color: var(--accent-deep); }
+  /* --accent del tema oscuro queda en ~4.1:1 sobre --surface-2 (#2D2A26):
+     aclararlo con --ink lo sube por encima de 4.5:1 con los cuatro acentos. */
+  [data-theme='dark'] .bg-surface-2 .eyebrow { color: color-mix(in oklab, var(--accent), var(--ink) 25%); }
 
   /* Display type roles */
   .eyebrow {
@@ -602,7 +634,9 @@
     max-width: 42rem;
     color: color-mix(in oklab, var(--page) 85%, transparent);
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    /* 12px: es el texto más largo de las páginas cortas y Lighthouse pide que
+       al menos el 60 % del texto mida ≥ 12px (auditoría font-size). */
+    font-size: 0.75rem;
     line-height: 1.7;
   }
   .site-footer__legal p {
@@ -730,6 +764,11 @@
     flex-shrink: 0;
     display: inline-flex;
     padding: 10px;
+    /* Encima de los enlaces que se desplazan: su caja sigue midiendo lo que
+       el texto aunque el viewport los recorte, y axe (target-size) daba el
+       botón por tapado. */
+    position: relative;
+    z-index: 1;
   }
   .news-marquee__toggle[aria-pressed="true"] [data-when="playing"],
   .news-marquee__toggle:not([aria-pressed="true"]) [data-when="paused"] {
@@ -745,6 +784,14 @@
     .news-marquee__track[aria-hidden="true"],
     .news-marquee__toggle { display: none; }
   }
+}
+
+/* En la capa de utilidades para ganarle a `text-muted` de Tailwind. Texto
+   atenuado dentro de un bloque invertido (migas de pan de la cabecera de
+   Summa): --muted de un tema cae a ~3:1 sobre el fondo del otro; mezclar
+   --page con el fondo (--ink) da ≥ 4.5:1 en ambos temas. */
+@layer utilities {
+  .bg-ink-block .text-muted { color: color-mix(in oklab, var(--page) 65%, var(--ink)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

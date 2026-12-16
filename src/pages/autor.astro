@@ -28,7 +28,7 @@ const portrait = localImage(site.author.portrait)
   </Section>
   <Section class="pb-16">
     <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-12 items-start">
-      <Reveal>
+      <Reveal animate={false}>
         {/* Sin margen inferior en lg: dentro de .reveal le daba al sticky 16px
             de recorrido y la imagen se frenaba y saltaba al hacer scroll. */}
         <div class="lg:sticky" style="top:90px">
@@ -62,7 +62,7 @@ const portrait = localImage(site.author.portrait)
           )}
         </div>
       </Reveal>
-      <Reveal delay={120}>
+      <Reveal delay={120} animate={false}>
         <Eyebrow class="mb-5">{site.author.eyebrow}</Eyebrow>
         <h1 class="display-l mb-6">{site.author.name}</h1>
         <div class="prose">
