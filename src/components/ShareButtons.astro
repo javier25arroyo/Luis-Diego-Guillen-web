@@ -30,7 +30,7 @@ const links = [
 ]
 ---
 
-<div class="share" data-share-url={url} data-share-title={title}>
+<div class="share" role="group" aria-label={`Compartir «${title}»`} data-share-url={url} data-share-title={title}>
   <ul class="share__list">
     <li>
       <button type="button" class="share__btn share__btn--main" data-share aria-label="Compartir" title="Compartir">
