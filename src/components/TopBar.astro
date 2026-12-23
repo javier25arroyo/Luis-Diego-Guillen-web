@@ -73,13 +73,23 @@ const { site } = Astro.props
     }
   }
 
-  updateToggles(false)
+  function cycleTheme() {
+    if ((window as any).__ldg) (window as any).__ldg.cycle()
+  }
 
-  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if ((window as any).__ldg) (window as any).__ldg.cycle()
+  // cycleTheme es siempre la misma función: addEventListener ignora la
+  // repetida, así que llamar varias veces a initToggles no duplica el clic.
+  function initToggles() {
+    updateToggles(false)
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', cycleTheme)
     })
-  })
+  }
+
+  // Ya mismo, porque el primer astro:page-load espera a que carguen las
+  // imágenes; y en cada transición, porque ClientRouter reemplaza la barra.
+  initToggles()
+  document.addEventListener('astro:page-load', initToggles)
 
   document.addEventListener('ldg-theme', () => updateToggles())
 </script>
