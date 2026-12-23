@@ -12,6 +12,7 @@ import AuthorBox from './AuthorBox.astro'
 import ConversationForm from './ConversationForm.astro'
 import PrevNext from './PrevNext.astro'
 import Related from './Related.astro'
+import ShareButtons from './ShareButtons.astro'
 import { repository } from '../cms'
 import { creativeWorkSchema, toJsonLd, videoSchema, youtubeId } from '../lib/schema'
 import { extractPlayer } from '../lib/player'
@@ -115,6 +116,10 @@ const { player, body } = extractPlayer(item?.body)
       <Section class="pb-12">
         <div class="prose mx-auto">
           {body ? <WpHtml html={body} /> : <p>{item.excerpt}</p>}
+        </div>
+        {/* Fuera de .prose: sus reglas de ul/a rompen la fila de iconos. */}
+        <div class="mx-auto mt-6" style="max-width:var(--measure)">
+          <ShareButtons url={`${origin}${withBase(`${basePath}/${item.slug}`)}`} title={item.title} />
         </div>
       </Section>
       <Section class="pb-12 max-w-4xl">
