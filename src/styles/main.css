@@ -1,8 +1,45 @@
 @import "tailwindcss";
 
-/* Respaldo con las métricas de la fuente web mientras Google Fonts carga
-   (display=swap): sin esto el cambio de Georgia/Arial a la fuente real movía
-   el texto del hero (CLS 0.16-0.20 en / en móvil). Calculado con fontTools
+/* Fuentes del sitio (scripts/build-fonts.py), precargadas en Layout.astro.
+   Las palabras saltaban al llegar cada fuente (el nombre del hero 18px y el
+   texto cambiaba de línea). Ahora un script de Layout.astro marca <html> con
+   `data-fonts`: "wait" retiene el primer pintado hasta tenerlas y "late", si
+   tardan demasiado, deja esa página con el respaldo para que nada se mueva. */
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../assets/fonts/newsreader.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../assets/fonts/newsreader-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('../assets/fonts/instrument-sans.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Respaldo con las métricas de la fuente web para quien no la recibe a tiempo:
+   el texto ocupa casi lo mismo que con la fuente real. Calculado con fontTools
    sobre el TTF regular de Google Fonts frente a georgia.ttf y arial.ttf:
    size-adjust = ancho medio de un texto del sitio (web / respaldo);
    ascent/descent = hhea de la fuente web / unitsPerEm / size-adjust.
@@ -23,6 +60,14 @@
   ascent-override: 94.47%;
   descent-override: 24.35%;
   line-gap-override: 0%;
+}
+
+/* Estados de carga de las fuentes (ver el comentario de arriba). */
+:root[data-fonts='wait'] body { visibility: hidden; }
+:root[data-fonts='late'] {
+  --font-display: 'Newsreader Fallback', Georgia, serif;
+  --font-body: 'Instrument Sans Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, monospace;
 }
 
 /* Tokens tema claro (default) */

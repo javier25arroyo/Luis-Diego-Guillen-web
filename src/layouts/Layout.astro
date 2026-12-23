@@ -9,6 +9,10 @@ import { withBase } from '../lib/base'
 import { repository } from '../cms'
 import { websiteSchema, personSchema, toJsonLd } from '../lib/schema'
 import { SITE } from '../data/constants'
+import newsreader from '../assets/fonts/newsreader.woff2?url'
+import newsreaderItalic from '../assets/fonts/newsreader-italic.woff2?url'
+import instrumentSans from '../assets/fonts/instrument-sans.woff2?url'
+import jetbrainsMono from '../assets/fonts/jetbrains-mono.woff2?url'
 
 interface Props {
   title?: string
@@ -56,8 +60,8 @@ const homeSchema = [
   ),
 ]
 
-const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+// Se precargan para que lleguen a la vez que el CSS (ver @font-face en main.css).
+const FONTS = [newsreader, newsreaderItalic, instrumentSans, jetbrainsMono]
 
 // Cloudflare Web Analytics (BKL-14): sin cookies, sin librería. Se activa
 // solo cuando existe el token del sitio (Cloudflare Dashboard → Analytics &
@@ -88,11 +92,7 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
 
     <script is:inline type="application/ld+json" set:html={toJsonLd(homeSchema)} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href={FONTS_URL} {...{ onload: "this.onload=null;this.rel='stylesheet'" }} />
-    <noscript><link rel="stylesheet" href={FONTS_URL} /></noscript>
-
+    {FONTS.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
 
     {cfBeaconToken && (
       <script
@@ -227,6 +227,32 @@ const clarityId = import.meta.env.VITE_CLARITY_ID
     </script>
   </head>
   <body>
+    {/* Primer pintado con las fuentes ya puestas, para que las palabras no
+    salten al llegar. Va al inicio de <body> porque necesita el CSS cargado
+    (@font-face). Tope de 400 ms: si no llegan, la página se queda con la letra
+    de respaldo; la navegación siguiente (ClientRouter) borra `data-fonts` y ya
+    usa las del sitio. Sin JS no se retiene nada. */}
+    <script is:inline>
+      ;(function () {
+        var root = document.documentElement
+        if (!document.fonts) return
+        root.dataset.fonts = 'wait'
+        function show(late) {
+          if (root.dataset.fonts !== 'wait') return
+          if (late) root.dataset.fonts = 'late'
+          else delete root.dataset.fonts
+        }
+        Promise.all(
+          ['1em Newsreader', 'italic 1em Newsreader', '1em "Instrument Sans"', '1em "JetBrains Mono"'].map(function (f) {
+            return document.fonts.load(f)
+          }),
+        ).then(
+          function () { show(false) },
+          function () { show(true) },
+        )
+        setTimeout(show, 400, true)
+      })()
+    </script>
     <a
       href="#main-content"
       class="btn btn-primary sr-only focus:not-sr-only fixed! top-2 left-2 z-50"
