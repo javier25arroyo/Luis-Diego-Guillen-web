@@ -39,6 +39,9 @@ export const SITE = {
     name: 'Instituto Tecnológico de Costa Rica',
     url: 'https://www.tec.ac.cr',
   },
+  // De la biografía que escribió el cliente (concepto del 30-05-2026, «El autor»);
+  // coincide con su ficha en Uruk Editores. Es donde nació, no un consultorio.
+  birthPlace: 'San José, Costa Rica',
   // Retrato del autor ya presente en el repo; da a la entidad una imagen propia.
   image: '/images/autor.webp',
   award: [
