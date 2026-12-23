@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { articleSchema, bookSchema, isoDuration, personSchema, reviewSchema, videoSchema, youtubeId } from './schema'
+import { articleSchema, bookSchema, isoDuration, personId, personSchema, profilePageSchema, reviewSchema, videoSchema, youtubeId } from './schema'
 
 describe('personSchema', () => {
   it('generates rich Knowledge Graph attributes', () => {
@@ -18,6 +18,18 @@ describe('personSchema', () => {
     expect(result.sameAs).toEqual(['https://linkedin.com'])
     expect(result.award).toEqual(['Premio'])
     expect(result.knowsAbout).toEqual(['Ciencia'])
+  })
+})
+
+describe('profilePageSchema', () => {
+  it('apunta al mismo nodo Person que declara el sitio', () => {
+    const ctx = { origin: 'https://test.com' }
+    const person = personSchema(ctx, { name: 'Luis Diego', description: 'D', birthPlace: 'San José, Costa Rica' })
+    const page = profilePageSchema(ctx, 'Luis Diego')
+    expect(page.mainEntity['@id']).toBe(person['@id'])
+    expect(page.mainEntity['@id']).toBe(personId(ctx.origin))
+    expect(page.url).toBe(person.mainEntityOfPage)
+    expect(person.birthPlace).toEqual({ '@type': 'Place', name: 'San José, Costa Rica' })
   })
 })
 

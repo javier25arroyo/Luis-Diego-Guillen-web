@@ -42,6 +42,7 @@ export function personSchema(
     knowsAbout?: string[];
     image?: string;
     worksFor?: { name: string; url: string };
+    birthPlace?: string;
   },
 ) {
   return {
@@ -66,6 +67,7 @@ export function personSchema(
           },
         }
       : {}),
+    ...(opts.birthPlace ? { birthPlace: { '@type': 'Place', name: opts.birthPlace } } : {}),
     ...(opts.sameAs ? { sameAs: opts.sameAs } : {}),
     ...(opts.award ? { award: opts.award } : {}),
     ...(opts.knowsAbout ? { knowsAbout: opts.knowsAbout } : {}),
@@ -78,6 +80,21 @@ export function personSchema(
 // nombre sin depender de que el crawler resuelva la referencia.
 function authorRef(ctx: SchemaContext, authorName: string) {
   return { '@id': personId(ctx.origin), '@type': 'Person', name: authorName }
+}
+
+// Declara /autor como la página de perfil de la persona (el nodo Person completo
+// ya va en todas las páginas desde Layout; aquí se referencia por `@id`).
+export function profilePageSchema(ctx: SchemaContext, name: string) {
+  const url = `${ctx.origin}/autor`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': url,
+    url,
+    inLanguage: 'es',
+    isPartOf: { '@id': websiteId(ctx.origin) },
+    mainEntity: authorRef(ctx, name),
+  }
 }
 
 export function articleSchema(

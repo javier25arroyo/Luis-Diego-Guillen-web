@@ -12,17 +12,20 @@ import Signature from '../components/Signature.astro'
 import { repository } from '../cms'
 import { emphasize, plain } from '../lib/emphasis'
 import { localImage } from '../lib/local-images'
+import { profilePageSchema, toJsonLd } from '../lib/schema'
 
 const site = await repository.getSiteContent()
 const portrait = localImage(site.author.portrait)
+const origin = Astro.site ? Astro.site.origin : Astro.url.origin
 ---
 
 <Layout
-  title={`${site.author.name} — ${site.roles}`}
+  title={`${site.author.name} (Costa Rica) — ${site.roles}`}
   description={plain(site.author.intro[0])}
   ogTitle={site.author.name}
   ogDescription={site.roles}
 >
+  <script is:inline type="application/ld+json" set:html={toJsonLd(profilePageSchema({ origin }, site.author.name))} />
   <Section class="pt-14 pb-6">
     <Breadcrumb items={[{ label: 'Inicio', to: '/' }, { label: 'El autor' }]} />
   </Section>

@@ -49,7 +49,7 @@ const social = site.social.filter((s) => s.url)
     <div class="site-footer__grid">
       <div class="site-footer__brand">
         <a class="site-footer__brand-name" href={withBase('/')}>{site.siteName}</a>
-        <p>{site.roles}</p>
+        <p><a class="site-footer__link" href={withBase('/autor')}>{site.roles}</a></p>
         <a class="site-footer__mail" href={`mailto:${site.email}`}>
           <Icon name="mail" size={14} />
           {site.email}
