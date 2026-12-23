@@ -69,8 +69,8 @@ export async function legacyArticleRedirect(url: string): Promise<Response | nul
 export const CSP_DIRECTIVES = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://*.clarity.ms",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: https:",
   "connect-src 'self' https://cms.luisdiegoguillen.com https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com",
   // Reproductor de podcasts y multimedia (src/lib/player.ts): YouTube, Spotify
