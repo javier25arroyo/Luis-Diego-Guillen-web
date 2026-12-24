@@ -114,7 +114,27 @@ manual (`workflow_dispatch`). Ese workflow instala dependencias, ejecuta
 Actions y publica con `pnpm exec wrangler deploy` usando los secrets de
 Cloudflare.
 
-Estado verificado en GitHub:
+### Migración a la cuenta del cliente (en curso desde el 2026-12-23)
+
+El sitio pasa de la cuenta personal del desarrollador a la cuenta de Cloudflare
+del cliente (`info@luisdiegoguillen.com`). Hasta cambiar los nameservers en
+GoDaddy, producción sigue en la cuenta anterior.
+
+- Account ID nuevo: `78b56cecb9573a124166c965f1ea09d8`.
+- Zone ID nuevo: `3929c95f9606e7734a02eef343e1e357`.
+- Nameservers nuevos: `lauryn.ns.cloudflare.com` y `stanley.ns.cloudflare.com`.
+- Nameservers anteriores (rollback): `marty.ns.cloudflare.com` y
+  `zelda.ns.cloudflare.com`.
+- Dirección de prueba, tras el primer deploy:
+  `https://luis-diego-guillen.luisdiegoguillen.workers.dev`.
+- `VITE_TURNSTILE_SITEKEY`: `0x4AAAAAAG_KK4Iimk1Lv6Oz`.
+- `VITE_CF_BEACON_TOKEN`: `f830170759664efca51fd1c0912631f8`.
+- La ruta `www.luisdiegoguillen.com/*` hacia el Worker se crea en la zona nueva
+  después del primer deploy y antes de cambiar los nameservers.
+- El KV `SUBSCRIBERS` se copia después del corte. No borrar nada de la cuenta
+  anterior hasta verificarlo.
+
+Estado de la cuenta anterior, verificado en GitHub:
 
 - Repositorio: `javier25arroyo/Luis-Diego-Guillen-web` (privado).
 - Rama por defecto: `main`.
