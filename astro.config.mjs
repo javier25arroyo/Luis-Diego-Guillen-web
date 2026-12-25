@@ -78,6 +78,10 @@ export default defineConfig({
   redirects: Object.fromEntries(
     Object.entries(LEGACY_REDIRECTS).map(([from, to]) => [from, { status: 301, destination: to }]),
   ),
+  // El CSS va dentro del HTML: Microsoft Clarity vuelve a pedir el archivo de
+  // la visita grabada, y cada deploy borra el anterior (/_astro/*.css con hash),
+  // así que los mapas térmicos y las grabaciones salían sin estilos.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     mdx(),
     // El sitemap emite la misma forma sin barra final que el canonical y los
