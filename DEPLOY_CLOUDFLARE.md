@@ -114,7 +114,29 @@ manual (`workflow_dispatch`). Ese workflow instala dependencias, ejecuta
 Actions y publica con `pnpm exec wrangler deploy` usando los secrets de
 Cloudflare.
 
-Estado verificado en GitHub:
+### Migración a la cuenta del cliente (corte hecho el 2026-12-28)
+
+El sitio pasa de la cuenta personal del desarrollador a la cuenta de Cloudflare
+del cliente (`info@luisdiegoguillen.com`). Los nameservers se cambiaron en
+GoDaddy el 2026-12-28 y la zona nueva quedó activa a las 20:28 UTC.
+
+- Account ID nuevo: `78b56cecb9573a124166c965f1ea09d8`.
+- Zone ID nuevo: `3929c95f9606e7734a02eef343e1e357`.
+- Nameservers nuevos: `lauryn.ns.cloudflare.com` y `stanley.ns.cloudflare.com`.
+- Nameservers anteriores (rollback): `marty.ns.cloudflare.com` y
+  `zelda.ns.cloudflare.com`.
+- Dirección `workers.dev` del Worker nuevo:
+  `https://luis-diego-guillen.luisdiegoguillen.workers.dev`.
+- `VITE_TURNSTILE_SITEKEY`: `0x4AAAAAAG_KK4Iimk1Lv6Oz`.
+- `VITE_CF_BEACON_TOKEN`: `f830170759664efca51fd1c0912631f8`.
+- La ruta `www.luisdiegoguillen.com/*` de la zona nueva apunta al Worker.
+- El KV `SUBSCRIBERS` se copió el 2026-12-28 con las fechas originales.
+- La cuenta personal del desarrollador es miembro de la cuenta del cliente con
+  el rol Administrator.
+- La cuenta anterior se conserva como respaldo hasta confirmar que todo está
+  estable.
+
+Estado de la cuenta anterior, verificado en GitHub:
 
 - Repositorio: `javier25arroyo/Luis-Diego-Guillen-web` (privado).
 - Rama por defecto: `main`.

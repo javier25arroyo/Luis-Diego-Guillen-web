@@ -27,8 +27,8 @@
 	// intento previo (ver dist/@astrojs/cloudflare/wrangler.js). Declararlo con su
 	// id real evita el provisioning y reutiliza el namespace existente.
 	"kv_namespaces": [
-		{ "binding": "SUBSCRIBERS", "id": "866bf1c2438b44d3a898f1e4771e16d8" },
-		{ "binding": "SESSION", "id": "0a0d99f9f2cf4ebc9ced597412a3e1df" }
+		{ "binding": "SUBSCRIBERS", "id": "9b04bfd0ee6d498fa6e4974e890e1835" },
+		{ "binding": "SESSION", "id": "99bbee62d67245428f8e70634de30306" }
 	]
 	// TURNSTILE_SITEKEY es pública y NO va aquí como "var" de Workers: se
 	// resuelve como var de build (VITE_TURNSTILE_SITEKEY, leída con
