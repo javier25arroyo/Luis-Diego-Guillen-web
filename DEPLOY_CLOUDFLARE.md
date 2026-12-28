@@ -130,8 +130,11 @@ GoDaddy el 2026-12-28 y la zona nueva quedó activa a las 20:28 UTC.
 - `VITE_TURNSTILE_SITEKEY`: `0x4AAAAAAG_KK4Iimk1Lv6Oz`.
 - `VITE_CF_BEACON_TOKEN`: `f830170759664efca51fd1c0912631f8`.
 - La ruta `www.luisdiegoguillen.com/*` de la zona nueva apunta al Worker.
-- Pendiente: copiar el KV `SUBSCRIBERS` de la cuenta anterior. No borrar nada
-  de esa cuenta hasta verificarlo.
+- El KV `SUBSCRIBERS` se copió el 2026-12-28 con las fechas originales.
+- La cuenta personal del desarrollador es miembro de la cuenta del cliente con
+  el rol Administrator.
+- La cuenta anterior se conserva como respaldo hasta confirmar que todo está
+  estable.
 
 Estado de la cuenta anterior, verificado en GitHub:
 
