@@ -3,24 +3,9 @@ import { env } from 'cloudflare:workers'
 import { repository } from '../../cms'
 import { verifyTurnstile } from '../../lib/turnstile'
 import { EMAIL_RE, json, getClientIp } from '../../lib/http-form'
+import { escapeHtml, sendRelayMail } from '../../lib/relay-mail'
 
 export const prerender = false
-
-// El From va en el subdominio `cms` (servido por HostGator), no en la raíz
-// del dominio: la raíz tiene SPF "-all" para Microsoft 365 (ver
-// GUIA_CORTE_PRODUCCION.md) y un correo "From: @luisdiegoguillen.com"
-// enviado desde el servidor de HostGator fallaría esa verificación.
-const FROM_ADDRESS = 'formulario@cms.luisdiegoguillen.com'
-const RELAY_URL = 'https://cms.luisdiegoguillen.com/wp-json/ldg/v1/relay-mail'
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
 
 /**
  * Recibe los formularios de contacto/comentarios del sitio (página de
@@ -91,23 +76,13 @@ export const POST: APIRoute = async (ctx) => {
   `
 
   try {
-    const relayResponse = await fetch(RELAY_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Relay-Secret': env.CONTACT_RELAY_SECRET },
-      body: JSON.stringify({
-        to: site.email,
-        from_email: FROM_ADDRESS,
-        from_name: 'Formulario web',
-        reply_to_email: email,
-        reply_to_name: name,
-        subject,
-        html,
-      }),
-      signal: AbortSignal.timeout(10_000),
+    await sendRelayMail({
+      to: site.email,
+      fromName: 'Formulario web',
+      replyTo: { email, name },
+      subject,
+      html,
     })
-    if (!relayResponse.ok) {
-      throw new Error(`relay respondió ${relayResponse.status}`)
-    }
   } catch (error) {
     console.error('Fallo al enviar correo de formulario:', error)
     return json({ ok: false, error: 'send' }, 502)
