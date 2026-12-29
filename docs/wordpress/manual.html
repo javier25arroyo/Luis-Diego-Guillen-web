@@ -2,7 +2,9 @@
 <!--
   Fuente de /Manual.pdf (Bitácora editorial, guía del cliente para WordPress).
   Regenerar el PDF (Windows, necesita conexión para Google Fonts):
-    & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=15000 --print-to-pdf="Manual.pdf" "file:///D:/GitHub/Trabajo.Freelance/WebSite - Diego/docs/wordpress/manual.html"
+    & "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --generate-pdf-document-outline --virtual-time-budget=15000 --print-to-pdf="Manual.pdf" "file:///D:/GitHub/Trabajo.Freelance/WebSite - Diego/docs/wordpress/manual.html"
+  Los números de página del índice (data-page del índice) son fijos: Chrome no los calcula. Si cambia la
+  paginación, actualizarlos y volver a generar el PDF.
   Campos y etiquetas: wordpress-config/mu-plugins/site-content.php.
   Tamaños de imagen: proporciones de los componentes (ContentCard y Related 16/10, encabezado de Summa y de
   podcast/multimedia sin reproductor 16/9, BookCard 2/3). Una imagen muy distinta de su marco se muestra
@@ -120,6 +122,16 @@
   }
   .facts dd.mono { font-size: 0.92rem; word-break: break-word; }
   .facts dd .soft { color: var(--ink-2); font-weight: 400; }
+
+  /* ---------- Índice ---------- */
+  .toc { margin: 0 0 48px; }
+  .toc h2 { font-size: 1.5rem; margin: 0 0 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc li { border-top: 1px solid var(--hairline-soft); }
+  .toc li.sub { padding-left: 24px; }
+  .toc a { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; padding: 5px 0; align-items: baseline; color: var(--ink); text-decoration: none; }
+  .toc a:hover { color: var(--accent-deep); }
+  .toc-num { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: var(--accent-deep); }
 
   /* ---------- Section headers ---------- */
   section { margin-bottom: 56px; }
@@ -565,7 +577,13 @@
 
 <style>
   /* --- Ajustes solo para impresion --- */
-  @page { size: Letter; margin: 14mm 13mm 15mm; }
+  @page {
+    size: Letter; margin: 14mm 13mm 15mm;
+    @bottom-right { content: counter(page); font: 9pt "JetBrains Mono", monospace; color: #6E6558; }
+  }
+  .toc { break-inside: avoid; }
+  #cambiar-orden { break-before: page; }
+  .toc a::after { content: attr(data-page); font-size: 0.85rem; color: var(--ink-2); }
   html, body { background: #FFFFFF !important; }
   .sheet { max-width: none; padding: 0 !important; }
 
@@ -636,8 +654,29 @@
     </dl>
   </div>
 
+  <nav class="toc" aria-labelledby="indice">
+    <h2 id="indice">Índice</h2>
+    <ol>
+      <li><a href="#seccion-01" data-page="3"><span class="toc-num">01</span><span>Cómo funciona el sitio</span></a></li>
+      <li><a href="#seccion-02" data-page="3"><span class="toc-num">02</span><span>Antes de empezar en Windows 11</span></a></li>
+      <li><a href="#seccion-03" data-page="4"><span class="toc-num">03</span><span>Cómo publicar, paso a paso</span></a></li>
+      <li><a href="#seccion-04" data-page="6"><span class="toc-num">04</span><span>Qué podés publicar</span></a></li>
+      <li class="sub"><a href="#cambiar-orden" data-page="9"><span class="toc-num"></span><span>Cómo cambiar el orden</span></a></li>
+      <li class="sub"><a href="#publicar-recursos" data-page="11"><span class="toc-num">04A</span><span>Recursos y bibliotecas: crear una entrada en la nueva sección</span></a></li>
+      <li class="sub"><a href="#editar-recursos" data-page="12"><span class="toc-num">04B</span><span>Recursos y bibliotecas: añadir materiales y mantener el contenido</span></a></li>
+      <li><a href="#seccion-05" data-page="13"><span class="toc-num">05</span><span>Estados de una entrada</span></a></li>
+      <li><a href="#seccion-06" data-page="14"><span class="toc-num">06</span><span>Comandos del editor</span></a></li>
+      <li><a href="#seccion-07" data-page="16"><span class="toc-num">07</span><span>Qué se ve bien y qué no</span></a></li>
+      <li><a href="#seccion-08" data-page="18"><span class="toc-num">08</span><span>Imágenes: tamaños y preparación</span></a></li>
+      <li><a href="#seccion-09" data-page="21"><span class="toc-num">09</span><span>La página «Ajustes del sitio»</span></a></li>
+      <li><a href="#seccion-10" data-page="23"><span class="toc-num">10</span><span>Buenas prácticas y qué no tocar</span></a></li>
+      <li><a href="#seccion-11" data-page="24"><span class="toc-num">11</span><span>Si algo sale mal</span></a></li>
+      <li><a href="#seccion-12" data-page="25"><span class="toc-num">12</span><span>Lista de control antes de publicar</span></a></li>
+    </ol>
+  </nav>
+
   <!-- 01 ------------------------------------------------------------ -->
-  <section>
+  <section id="seccion-01">
     <div class="section-head">
       <div class="num">01</div>
       <h2>Cómo funciona el sitio</h2>
@@ -668,7 +707,7 @@
   </section>
 
   <!-- 02 ------------------------------------------------------------ -->
-  <section class="long">
+  <section id="seccion-02" class="long">
     <div class="section-head">
       <div class="num">02</div>
       <h2>Antes de empezar en Windows 11</h2>
@@ -707,7 +746,7 @@
   </section>
 
   <!-- 03 ------------------------------------------------------------ -->
-  <section class="long">
+  <section id="seccion-03" class="long">
     <div class="section-head">
       <div class="num">03</div>
       <h2>Cómo publicar, paso a paso</h2>
@@ -762,7 +801,7 @@
   </section>
 
   <!-- 04 ------------------------------------------------------------ -->
-  <section class="long">
+  <section id="seccion-04" class="long">
     <div class="section-head">
       <div class="num">04</div>
       <h2>Qué podés publicar</h2>
@@ -819,7 +858,7 @@
           <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— la portada, vertical 2:3, 1200 × 1800</span></span></li>
         </ul>
         <p class="note">El cuerpo del editor no se muestra en el sitio: todo sale de los campos.</p>
-        <p class="note"><strong>Orden de las publicaciones.</strong> Ver <a href="#cambiar-orden">Cómo cambiar el orden</a>, al final de esta sección.</p>
+        <p class="note"><strong>Orden de las publicaciones.</strong> Ver <a href="#cambiar-orden">Cómo cambiar el orden</a>, más abajo en esta sección.</p>
       </div>
 
       <div class="card">
@@ -990,7 +1029,7 @@
   </section>
 
   <!-- 05 ------------------------------------------------------------ -->
-  <section>
+  <section id="seccion-05">
     <div class="section-head">
       <div class="num">05</div>
       <h2>Estados de una entrada</h2>
@@ -1005,7 +1044,7 @@
   </section>
 
   <!-- 06 ------------------------------------------------------------ -->
-  <section class="new-page">
+  <section id="seccion-06" class="new-page">
     <div class="section-head">
       <div class="num">06</div>
       <h2>Comandos del editor</h2>
@@ -1054,7 +1093,7 @@
   </section>
 
   <!-- 07 ------------------------------------------------------------ -->
-  <section class="long">
+  <section id="seccion-07" class="long">
     <div class="section-head">
       <div class="num">07</div>
       <h2>Qué se ve bien y qué no</h2>
@@ -1111,7 +1150,7 @@
   </section>
 
   <!-- 08 ------------------------------------------------------------ -->
-  <section class="long new-page">
+  <section id="seccion-08" class="long new-page">
     <div class="section-head">
       <div class="num">08</div>
       <h2>Imágenes: tamaños y preparación</h2>
@@ -1223,7 +1262,7 @@
   </section>
 
   <!-- 09 ------------------------------------------------------------ -->
-  <section class="long">
+  <section id="seccion-09" class="long">
     <div class="section-head">
       <div class="num">09</div>
       <h2>La página «Ajustes del sitio»</h2>
@@ -1271,7 +1310,7 @@
   </section>
 
   <!-- 10 ------------------------------------------------------------ -->
-  <section>
+  <section id="seccion-10">
     <div class="section-head">
       <div class="num">10</div>
       <h2>Buenas prácticas y qué no tocar</h2>
@@ -1305,7 +1344,7 @@
   </section>
 
   <!-- 11 ------------------------------------------------------------ -->
-  <section>
+  <section id="seccion-11">
     <div class="section-head">
       <div class="num">11</div>
       <h2>Si algo sale mal</h2>
@@ -1323,7 +1362,7 @@
   </section>
 
   <!-- 12 ------------------------------------------------------------ -->
-  <section class="new-page print-checklist">
+  <section id="seccion-12" class="new-page print-checklist">
     <div class="section-head">
       <div class="num">12</div>
       <h2>Lista de control antes de publicar</h2>
