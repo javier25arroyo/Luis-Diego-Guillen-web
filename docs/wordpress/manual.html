@@ -819,7 +819,7 @@
           <li><span class="dot">●</span><span><span class="field-name">Imagen destacada</span> <span class="field-hint">— la portada, vertical 2:3, 1200 × 1800</span></span></li>
         </ul>
         <p class="note">El cuerpo del editor no se muestra en el sitio: todo sale de los campos.</p>
-        <p class="note"><strong>Orden de las publicaciones.</strong> En la barra derecha, en <strong>Atributos</strong>, escribí un número en <strong>Orden</strong>: el menor sale primero (1, 2, 3…). Si dos tienen el mismo número, sale antes la más reciente; si no usás el campo, el orden es por fecha. Si el plugin «Simple Page Ordering» está instalado, también podés arrastrar las filas en Publicaciones → Todas las publicaciones. Vale para toda la web: el listado, la portada y los botones de anterior/siguiente.</p>
+        <p class="note"><strong>Orden de las publicaciones.</strong> Ver <a href="#cambiar-orden">Cómo cambiar el orden</a>, al final de esta sección.</p>
       </div>
 
       <div class="card">
@@ -867,6 +867,42 @@
         <p class="note">Pegá la dirección del video de YouTube o Facebook <strong>sola en un párrafo</strong>, sin texto alrededor: el sitio la muestra en el reproductor, arriba de la página. El video de Facebook tiene que ser público. Otros sitios (Vimeo…) no se reproducen: ponelos como enlace con <kbd>Ctrl</kbd> + <kbd>K</kbd>.</p>
       </div>
 
+    </div>
+
+    <div class="block" id="cambiar-orden" style="margin-top: 22px;">
+      <h3>Cómo cambiar el orden</h3>
+      <p class="hint">Lo último que publicás sale primero, sin hacer nada. Si querés otro orden, se cambia desde el listado, sin abrir la entrada.</p>
+      <ol class="mini-steps">
+        <li><strong>Abrí el listado</strong> en el menú lateral, por ejemplo <a href="https://cms.luisdiegoguillen.com/wp-admin/edit.php?post_type=resena">Reseñas</a> o <a href="https://cms.luisdiegoguillen.com/wp-admin/edit.php?post_type=publicacion">Publicaciones</a>.</li>
+        <li><strong>Pasá el mouse sobre el título</strong> y hacé clic en <strong>Edición rápida</strong>.</li>
+        <li><strong>Cambiá la Fecha o el Orden</strong>, según el tipo de contenido (abajo está cuál usar).</li>
+        <li><strong>Hacé clic en Actualizar</strong> y esperá hasta 5 minutos para verlo en el sitio.</li>
+      </ol>
+      <div class="split" style="margin-top: 16px;">
+        <div class="panel">
+          <h3>Publicaciones: campo Orden</h3>
+          <ul>
+            <li>El número <strong>menor sale primero</strong>: 1, 2, 3…</li>
+            <li><strong>Numeralas todas.</strong> Las que no tocaste tienen 0, y el 0 sale antes que el 1.</li>
+            <li>Una publicación nueva también empieza en 0: sale primera hasta que le pongas número.</li>
+            <li>Si dos tienen el mismo número, sale antes la de fecha más reciente.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Reseñas y los demás tipos: campo Fecha</h3>
+          <ul>
+            <li>La fecha <strong>más reciente sale primero</strong>.</li>
+            <li>Para subir una entrada, ponele una fecha posterior a la de la que está arriba. Para bajarla, una anterior.</li>
+            <li><strong>No pongas una fecha futura</strong>: la entrada queda «Programada» y desaparece del sitio hasta ese día.</li>
+            <li>En los demás tipos, esa fecha es la que ve el lector.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="convention">
+        <h3>En Reseñas hay dos fechas distintas</h3>
+        <p>El campo <strong>Fecha (texto)</strong> de la ficha es solo lo que se lee en la página, por ejemplo «16 de octubre de 2025». <strong>No cambia el orden.</strong> El orden lo da la <strong>Fecha</strong> de WordPress, la de Edición rápida.</p>
+        <p>Ejemplo: si hoy cargás una reseña que salió en 2018, va a quedar primera. Para mandarla a su lugar, ponele en Edición rápida la fecha de 2018.</p>
+      </div>
     </div>
 
     <div class="block" style="margin-top: 22px; break-inside: avoid;">
