@@ -103,12 +103,18 @@ const ERROR_MESSAGES: Record<string, string> = {
 }
 const DEFAULT_ERROR = 'Ocurrió un error inesperado. Inténtelo de nuevo.'
 
+// Varias páginas inicializan los formularios en cada astro:page-load. Con dos
+// manejadores, un clic enviaría dos veces el mismo token de Turnstile, que es
+// de un solo uso, y el servidor lo rechazaría.
+const initializedForms = new WeakSet<Element>()
+
 function initForm(root: Element, endpoint: string): void {
   const form = root.querySelector<HTMLFormElement>('[data-form]')
   const success = root.querySelector<HTMLElement>('[data-success]')
   const error = root.querySelector<HTMLElement>('[data-error]')
   const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]')
-  if (!form || !success) return
+  if (!form || !success || initializedForms.has(form)) return
+  initializedForms.add(form)
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
