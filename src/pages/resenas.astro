@@ -10,10 +10,10 @@ import ShareButtons from '../components/ShareButtons.astro'
 import { repository } from '../cms'
 import { reviewSchema, toJsonLd } from '../lib/schema'
 import { withBase } from '../lib/base'
+import { groupReviews } from '../lib/reviews'
 import type { Review } from '../cms/types'
 
 const [reviews, publications] = await Promise.all([repository.getReviews(), repository.getPublications()])
-const pubBySlug = new Map(publications.map((p) => [p.slug, p]))
 
 // Antes cada reseña era una tarjeta suelta con su propia miniatura: si un
 // mismo libro tenía 2 reseñas (como "La alquimia de la Bestia"), su portada
@@ -21,37 +21,15 @@ const pubBySlug = new Map(publications.map((p) => [p.slug, p]))
 // placeholder genérico de otra tarjeta — se veía descuidado en desktop.
 // Agrupar por obra muestra la portada una sola vez y deja las reseñas de ese
 // libro apiladas como citas de contraportada.
-interface PressGroup {
-  slug: string
-  title: string
-  genre: string
-  cover?: string
-  reviews: Review[]
-}
-const groups: PressGroup[] = []
-const groupBySlug = new Map<string, PressGroup>()
-const others: Review[] = []
-for (const r of reviews) {
-  const pub = r.pubSlug ? pubBySlug.get(r.pubSlug) : undefined
-  if (!pub) {
-    others.push(r)
-    continue
-  }
-  let group = groupBySlug.get(pub.slug)
-  if (!group) {
-    group = { slug: pub.slug, title: pub.title, genre: pub.genre, cover: pub.cover, reviews: [] }
-    groupBySlug.set(pub.slug, group)
-    groups.push(group)
-  }
-  group.reviews.push(r)
-}
+const groups = groupReviews(reviews, publications)
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin
 // Las reseñas no tienen ficha propia: el enlace compartido lleva a su ancla.
 const anchor = (r: Review) => `resena-${r.id}`
 const shareUrl = (r: Review) => `${origin}${withBase('/resenas')}#${anchor(r)}`
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}/
-const reviewSchemas = groups.flatMap((g) =>
+// Solo las obras con ficha propia: el esquema necesita la URL del libro.
+const reviewSchemas = groups.filter((g) => g.slug).flatMap((g) =>
   g.reviews
     .filter((r): r is Review & { excerpt: string } => Boolean(r.excerpt))
     .map((r) =>
@@ -90,10 +68,13 @@ const reviewSchemas = groups.flatMap((g) =>
 
     <div class="flex flex-col gap-10">
       {
-        groups.map((g, gi) => (
+        groups.map((g, gi) => {
+          const href = g.slug && withBase(`/publicaciones/${g.slug}`)
+          const Wrapper = href ? 'a' : 'div'
+          return (
           <Reveal delay={gi * 80}>
             <article class="press-group">
-              <a href={withBase(`/publicaciones/${g.slug}`)} class="press-group__cover" aria-label={`Ver ficha de ${g.title}`}>
+              <Wrapper href={href} class="press-group__cover" aria-label={href && `Ver ficha de ${g.title}`}>
                 {g.cover ? (
                   <img
                     src={withBase(g.cover)}
@@ -107,14 +88,14 @@ const reviewSchemas = groups.flatMap((g) =>
                 ) : (
                   <PH label="portada" ratio="2/3" class="!rounded-none w-full" />
                 )}
-              </a>
+              </Wrapper>
               <div class="press-group__body">
-                <a href={withBase(`/publicaciones/${g.slug}`)} class="press-group__heading group">
-                  <span class="meta text-muted">{g.genre}</span>
+                <Wrapper href={href} class:list={['press-group__heading', { group: href }]}>
+                  {g.genre && <span class="meta text-muted">{g.genre}</span>}
                   <h2 class="display-m group-hover:text-accent" style="transition:color 200ms">
                     {g.title}
                   </h2>
-                </a>
+                </Wrapper>
                 <ul class="press-group__quotes">
                   {g.reviews.map((r) => {
                     const hasLink = Boolean(r.url) && r.url !== '#'
@@ -155,35 +136,10 @@ const reviewSchemas = groups.flatMap((g) =>
               </div>
             </article>
           </Reveal>
-        ))
+          )
+        })
       }
     </div>
-
-    {others.length > 0 && (
-      <div class="mt-14">
-        <Eyebrow class="mb-5">Otras menciones</Eyebrow>
-        <ul class="press-others">
-          {others.map((r, i) => (
-            <Reveal delay={i * 60}>
-              <li id={anchor(r)} class="press-others__item review-anchor">
-                <h3 class="display-s" style="font-size:1.05rem">
-                  {r.title}
-                </h3>
-                <p class="text-ink-2 text-sm mt-1">
-                  sobre <span style="font-style:italic">{r.about}</span>
-                </p>
-                <p class="meta text-muted mt-2">
-                  {r.source} · {r.date}
-                </p>
-                <div class="mt-4">
-                  <ShareButtons url={shareUrl(r)} title={r.title} />
-                </div>
-              </li>
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    )}
   </Section>
 </Layout>
 
@@ -240,6 +196,8 @@ const reviewSchemas = groups.flatMap((g) =>
     font-size: 1.1rem;
     line-height: 1.55;
     color: var(--ink);
+    /* Conserva los párrafos escritos en WordPress. */
+    white-space: pre-line;
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -255,15 +213,6 @@ const reviewSchemas = groups.flatMap((g) =>
     .press-group__cover {
       width: 130px;
     }
-  }
-
-  .press-others {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 1.75rem 2rem;
-    list-style: none;
-    padding: 0;
-    margin: 0;
   }
 </style>
 

@@ -103,7 +103,7 @@ Un enlace de YouTube o Facebook pegado solo en un párrafo del contenido se mues
 | --- | --- | --- | --- |
 | `source` | Text | Sí | Medio o revista |
 | `date_label` | Text | Sí | Fecha legible para audiencia |
-| `about` | Text | Sí | Obra reseñada |
+| `about` | Text | Sí | Título de la obra reseñada, igual que en Publicaciones: con él se reconoce el libro si `pub_slug` queda vacío |
 | `url` | URL | Sí | Enlace externo |
 | `by` | Text | No | Persona autora de la reseña (crítico/a), no la de la obra |
 | `excerpt` | Textarea | No | Texto completo de la reseña (fragmento aportado por la fuente) |

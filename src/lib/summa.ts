@@ -2,7 +2,7 @@ import { SUMMA_CATEGORIES } from '../data/constants'
 
 export type SummaCategory = (typeof SUMMA_CATEGORIES)[number]
 
-function slugify(text: string): string {
+export function slugify(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
