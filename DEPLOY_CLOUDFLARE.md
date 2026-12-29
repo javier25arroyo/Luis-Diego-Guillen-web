@@ -51,7 +51,7 @@ Además hay bindings runtime del Worker:
 - `TURNSTILE_SECRET`: secreto runtime. Se configura con
   `wrangler secret put TURNSTILE_SECRET` en producción y con `.dev.vars` en
   local; no va en `.env.example` ni en `wrangler.jsonc`.
-- `CONTACT_RELAY_SECRET`: secreto runtime que usa `src/pages/api/contact.ts`
+- `CONTACT_RELAY_SECRET`: secreto runtime que usa `src/lib/relay-mail.ts`
   para autenticarse contra el endpoint `POST /wp-json/ldg/v1/relay-mail` de
   `cms.luisdiegoguillen.com` (mu-plugin `contact-relay.php`). Reemplaza al
   binding `send_email` de Cloudflare: Email Sending exige el plan Workers
@@ -349,7 +349,9 @@ Cloudflare:
 Smoke test mínimo:
 
 - Enviar `/contacto` y confirmar correo entregado a `SITE.email`.
-- Enviar `/suscribase` y confirmar que el correo queda en KV `SUBSCRIBERS`.
+- Enviar `/suscribase` con un correo que no esté en la lista y confirmar que
+  queda en KV `SUBSCRIBERS`, que llega el aviso a `SITE.email` y que llega la
+  confirmación al suscriptor. Un correo ya suscrito no recibe nada.
 - Repetir con token Turnstile inválido y confirmar respuesta 400.
 
 ## 9. Rollback
