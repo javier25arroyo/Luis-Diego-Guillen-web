@@ -19,8 +19,9 @@ const [reviews, publications] = await Promise.all([repository.getReviews(), repo
 // mismo libro tenía 2 reseñas (como "La alquimia de la Bestia"), su portada
 // se repetía dos veces lado a lado, y una portada real podía caer junto a un
 // placeholder genérico de otra tarjeta — se veía descuidado en desktop.
-// Agrupar por obra muestra la portada una sola vez y deja las reseñas de ese
-// libro apiladas como citas de contraportada.
+// Agrupar las reseñas seguidas de una misma obra muestra su portada una sola vez
+// y las apila como citas de contraportada, sin alterar el orden: siempre de la
+// última publicada a la más antigua.
 const groups = groupReviews(reviews, publications)
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin

@@ -23,12 +23,13 @@ describe('groupReviews', () => {
     ).toEqual([['el-nectar', ['3', '2', '1']]])
   })
 
-  it('la reseña más reciente encabeza la página y su libro', () => {
+  it('orden descendente estricto: un libro se repite antes que adelantar una reseña vieja', () => {
     expect(
       ids([review('4', 'La alquimia de la Bestia'), review('3', '', 'el-nectar'), review('2', '', 'la-alquimia')]),
     ).toEqual([
-      ['la-alquimia', ['4', '2']],
+      ['la-alquimia', ['4']],
       ['el-nectar', ['3']],
+      ['la-alquimia', ['2']],
     ])
   })
 

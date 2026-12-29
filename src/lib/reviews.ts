@@ -11,9 +11,10 @@ export interface ReviewGroup {
 }
 
 /**
- * Agrupa las reseñas por obra conservando el orden de entrada (WordPress las
- * entrega de la más nueva a la más antigua): la última reseña encabeza su
- * libro, y su libro encabeza la página.
+ * Conserva estrictamente el orden de entrada (WordPress las entrega de la última
+ * publicada a la más antigua) y solo junta bajo una portada las reseñas
+ * CONSECUTIVAS de la misma obra. Un libro puede aparecer más de una vez: el
+ * cliente pidió que el orden cronológico mande sobre la agrupación.
  *
  * El slug de la publicación es opcional en WordPress y suele quedar vacío; en
  * ese caso la obra se reconoce por su título («Obra reseñada», obligatorio).
@@ -21,20 +22,22 @@ export interface ReviewGroup {
 export function groupReviews(reviews: Review[], publications: Publication[]): ReviewGroup[] {
   const bySlug = new Map(publications.map((p) => [p.slug, p]))
   const byTitle = new Map(publications.map((p) => [slugify(p.title), p]))
-  const groups = new Map<string, ReviewGroup>()
+  const groups: ReviewGroup[] = []
+  let lastKey: string | undefined
 
   for (const review of reviews) {
     const about = slugify(review.about)
     const pub = bySlug.get(review.pubSlug ?? '') ?? byTitle.get(about)
     const key = pub ? `pub:${pub.slug}` : `obra:${about || review.id}`
-    let group = groups.get(key)
-    if (!group) {
-      group = pub
-        ? { slug: pub.slug, title: pub.title, genre: pub.genre, cover: pub.cover, reviews: [] }
-        : { title: review.about || review.title, reviews: [] }
-      groups.set(key, group)
+    if (key !== lastKey) {
+      groups.push(
+        pub
+          ? { slug: pub.slug, title: pub.title, genre: pub.genre, cover: pub.cover, reviews: [] }
+          : { title: review.about || review.title, reviews: [] },
+      )
+      lastKey = key
     }
-    group.reviews.push(review)
+    groups[groups.length - 1].reviews.push(review)
   }
-  return [...groups.values()]
+  return groups
 }
