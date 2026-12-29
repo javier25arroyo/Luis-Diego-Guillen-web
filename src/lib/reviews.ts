@@ -11,10 +11,10 @@ export interface ReviewGroup {
 }
 
 /**
- * Conserva estrictamente el orden de entrada (WordPress las entrega de la última
- * publicada a la más antigua) y solo junta bajo una portada las reseñas
+ * Conserva estrictamente el orden de entrada (el que da WordPress: campo «Orden»
+ * y, a igual valor, de la última publicada a la más antigua) y solo junta bajo una portada las reseñas
  * CONSECUTIVAS de la misma obra. Un libro puede aparecer más de una vez: el
- * cliente pidió que el orden cronológico mande sobre la agrupación.
+ * cliente pidió que su orden mande sobre la agrupación.
  *
  * El slug de la publicación es opcional en WordPress y suele quedar vacío; en
  * ese caso la obra se reconoce por su título («Obra reseñada», obligatorio).

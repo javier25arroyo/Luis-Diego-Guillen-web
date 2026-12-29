@@ -20,8 +20,7 @@ const [reviews, publications] = await Promise.all([repository.getReviews(), repo
 // se repetía dos veces lado a lado, y una portada real podía caer junto a un
 // placeholder genérico de otra tarjeta — se veía descuidado en desktop.
 // Agrupar las reseñas seguidas de una misma obra muestra su portada una sola vez
-// y las apila como citas de contraportada, sin alterar el orden: siempre de la
-// última publicada a la más antigua.
+// y las apila como citas de contraportada, sin alterar el orden que da WordPress.
 const groups = groupReviews(reviews, publications)
 
 const origin = Astro.site ? Astro.site.origin : Astro.url.origin

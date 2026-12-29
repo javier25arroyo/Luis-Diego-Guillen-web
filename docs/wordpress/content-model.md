@@ -66,7 +66,7 @@ La imagen destacada tiene que poder leerse por REST sin sesión. Un adjunto here
 
 Año, páginas, ISBN y premios también alimentan los datos estructurados `Book` de la ficha: vacíos, simplemente no se declaran.
 
-El **orden** lo fija el cliente con el campo nativo «Orden» (`menu_order`, bloque «Atributos» de la barra derecha): número menor, primero. A igual valor, la más reciente primero, que es el orden de hoy mientras nadie lo use. El mu-plugin `site-content.php` lo aplica a la REST (`rest_publicacion_query`), así que lo siguen el listado y su filtro por categoría, las 4 de la portada y «anterior/siguiente» del detalle. Para ordenar arrastrando en el listado de Publicaciones se recomienda el plugin gratuito «Simple Page Ordering», que escribe en ese mismo campo (probar al instalarlo: no se ha verificado con este tipo de contenido).
+El **orden** lo fija el cliente con el campo nativo «Orden» (`menu_order`, bloque «Atributos» de la barra derecha): número menor, primero. A igual valor, la más reciente primero, que es el orden de hoy mientras nadie lo use. Las reseñas usan el mismo campo y la misma regla (`rest_resena_query`). El mu-plugin `site-content.php` lo aplica a la REST (`rest_publicacion_query`), así que lo siguen el listado y su filtro por categoría, las 4 de la portada y «anterior/siguiente» del detalle. Para ordenar arrastrando en el listado de Publicaciones se recomienda el plugin gratuito «Simple Page Ordering», que escribe en ese mismo campo (probar al instalarlo: no se ha verificado con este tipo de contenido).
 
 Valores válidos de `cat`:
 

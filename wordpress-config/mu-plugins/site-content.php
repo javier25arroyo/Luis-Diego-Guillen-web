@@ -76,7 +76,7 @@ add_action('init', function () {
             // el plugin de arrastrar y soltar «Simple Page Ordering».
             'supports' => array_merge(
                 ['title', 'editor', 'excerpt', 'thumbnail', 'revisions'],
-                $slug === 'publicacion' ? ['page-attributes'] : []
+                in_array($slug, ['publicacion', 'resena'], true) ? ['page-attributes'] : []
             ),
             'has_archive' => true,
         ]);
@@ -84,16 +84,18 @@ add_action('init', function () {
 });
 
 // -----------------------------------------------------------------------
-// Orden de las publicaciones: el que fija el cliente con «Orden» (menor
+// Orden de publicaciones y reseñas: el que fija el cliente con «Orden» (menor
 // primero); a igual valor, la más reciente primero. Una petición con
 // `orderby` explícito conserva su orden.
 // -----------------------------------------------------------------------
-add_filter('rest_publicacion_query', function ($args, $request) {
-    if (!array_key_exists('orderby', $request->get_query_params())) {
-        $args['orderby'] = ['menu_order' => 'ASC', 'date' => 'DESC'];
-    }
-    return $args;
-}, 10, 2);
+foreach (['publicacion', 'resena'] as $ldg_ordered_type) {
+    add_filter("rest_{$ldg_ordered_type}_query", function ($args, $request) {
+        if (!array_key_exists('orderby', $request->get_query_params())) {
+            $args['orderby'] = ['menu_order' => 'ASC', 'date' => 'DESC'];
+        }
+        return $args;
+    }, 10, 2);
+}
 
 // -----------------------------------------------------------------------
 // ACF field groups: one per CPT, all simple fields (no repeaters needed).
